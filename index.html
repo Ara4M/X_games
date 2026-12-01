@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>10秒ミニゲーム工房 | ブラウザでサクッと遊べるミニゲーム一覧</title>
+  <meta name="description" content="10秒でルールがわかり、30秒で決着！スマホ・PCですぐ遊べる無料ブラウザミニゲーム集。" />
+  <meta property="og:title" content="10秒ミニゲーム工房" />
+  <meta property="og:description" content="日常あるある × 極端な物理＆インフレ！無料ブラウザミニゲーム一覧。" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+
+  <!-- =========================================================
+       Google Analytics 4 (GA4)
+       ※ G-XXXXXXXXXX を自分の測定IDに書き換えてください
+       ========================================================= -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag() { dataLayer.push(arguments); }
+    gtag('js', new Date());
+    gtag('config', 'G-XXXXXXXXXX');
+
+    function trackEvent(eventName, params = {}) {
+      if (typeof window.gtag === 'function') {
+        window.gtag('event', eventName, params);
+      } else {
+        console.debug('[trackEvent]', eventName, params);
+      }
+    }
+  </script>
+
+  <!-- =========================================================
+       Google AdSense ベースコード
+       ※ ca-pub-XXXXXXXXXXXXXXXX を自分のパブリッシャーIDに書き換えてください
+       ========================================================= -->
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-XXXXXXXXXXXXXXXX"
+    crossorigin="anonymous"></script>
+
+  <style>
+    :root {
+      --bg-deep: #0b0f19;
+      --bg-card: #131c2e;
+      --bg-card-hover: #19253d;
+      --border-subtle: rgba(255, 255, 255, 0.09);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent-primary: #38bdf8;
+      --accent-gold: #fbbf24;
+      --accent-pink: #f43f5e;
+      --radius-lg: 18px;
+      --radius-md: 12px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100dvh;
+      background: radial-gradient(circle at top center, #182542 0%, var(--bg-deep) 58%);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic", Meiryo, sans-serif;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 0 16px;
+    }
+
+    /* ---------- ヒーローヘッダー ---------- */
+    .hero {
+      padding: 36px 0 24px;
+      text-align: center;
+    }
+
+    .hero-badge {
+      display: inline-block;
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: var(--accent-gold);
+      background: rgba(251, 191, 36, 0.12);
+      border: 1px solid rgba(251, 191, 36, 0.3);
+      margin-bottom: 12px;
+    }
+
+    .hero h1 {
+      margin: 0 0 10px;
+      font-size: clamp(1.7rem, 5vw, 2.5rem);
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      background: linear-gradient(135deg, #ffffff 0%, #7dd3fc 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero p {
+      margin: 0 auto 18px;
+      max-width: 560px;
+      color: var(--text-muted);
+      font-size: 0.96rem;
+      line-height: 1.6;
+    }
+
+    .hero-meta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .stat-pill {
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border-subtle);
+      font-size: 0.82rem;
+      color: var(--text-main);
+      font-weight: 700;
+    }
+
+    .x-follow-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: #0f1419;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #ffffff;
+      text-decoration: none;
+      font-size: 0.82rem;
+      font-weight: 700;
+      transition: transform 0.14s ease, background 0.15s ease;
+    }
+
+    .x-follow-pill:hover {
+      background: #1d2630;
+      transform: translateY(-1px);
+    }
+
+    /* ---------- フィルター / 検索バー ---------- */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      margin: 8px 0 22px;
+    }
+
+    .search-input {
+      flex: 1 1 220px;
+      max-width: 340px;
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-subtle);
+      background: rgba(15, 23, 42, 0.85);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 0.9rem;
+      outline: none;
+    }
+
+    .search-input:focus {
+      border-color: var(--accent-primary);
+    }
+
+    .tag-filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .tag-btn {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border-subtle);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .tag-btn.active,
+    .tag-btn:hover {
+      background: rgba(56, 189, 248, 0.18);
+      border-color: var(--accent-primary);
+      color: #ffffff;
+    }
+
+    /* ---------- ゲームカード一覧 ---------- */
+    main {
+      flex: 1 0 auto;
+    }
+
+    .games-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 18px;
+      margin-bottom: 36px;
+    }
+
+    .game-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      text-decoration: none;
+      color: inherit;
+      transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .game-card:hover {
+      transform: translateY(-4px);
+      background: var(--bg-card-hover);
+      border-color: rgba(56, 189, 248, 0.45);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45);
+    }
+
+    .card-thumb {
+      height: 118px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 3.1rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card-id-badge {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.45);
+      backdrop-filter: blur(4px);
+      font-size: 0.7rem;
+      font-weight: 800;
+      color: #e2e8f0;
+      letter-spacing: 0.05em;
+    }
+
+    .card-new-badge {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--accent-pink);
+      font-size: 0.68rem;
+      font-weight: 900;
+      color: #ffffff;
+      letter-spacing: 0.06em;
+    }
+
+    .card-body {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      gap: 8px;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 1.08rem;
+      font-weight: 800;
+      line-height: 1.35;
+      color: var(--text-main);
+    }
+
+    .card-desc {
+      margin: 0;
+      font-size: 0.85rem;
+      line-height: 1.5;
+      color: var(--text-muted);
+      flex: 1;
+    }
+
+    .card-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 4px;
+    }
+
+    .card-tag {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.07);
+      color: #cbd5e1;
+    }
+
+    .card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 8px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border-subtle);
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .play-cta {
+      color: var(--accent-primary);
+      font-weight: 800;
+    }
+
+    /* ---------- 空状態・エラー状態 ---------- */
+    .state-box {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 52px 20px;
+      background: rgba(19, 28, 46, 0.65);
+      border: 1px dashed var(--border-subtle);
+      border-radius: var(--radius-lg);
+      color: var(--text-muted);
+    }
+
+    .state-box h2 {
+      margin: 0 0 8px;
+      font-size: 1.15rem;
+      color: var(--text-main);
+    }
+
+    .state-box p {
+      margin: 0;
+      font-size: 0.9rem;
+      line-height: 1.6;
+    }
+
+    /* ---------- フッター ---------- */
+    .site-footer {
+      padding: 22px 16px 16px;
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px 20px;
+      margin-bottom: 8px;
+    }
+
+    .footer-links a {
+      color: var(--text-muted);
+      text-decoration: none;
+    }
+
+    .footer-links a:hover {
+      color: var(--accent-primary);
+      text-decoration: underline;
+    }
+
+    /* ---------- Google AdSense バナー広告枠 ---------- */
+    .ad-banner-wrapper {
+      width: 100%;
+      margin-top: 12px;
+      padding: 14px 10px 18px;
+      background: rgba(0, 0, 0, 0.35);
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .ad-label {
+      font-size: 0.65rem;
+      letter-spacing: 0.1em;
+      color: #64748b;
+    }
+
+    .ad-slot-box {
+      width: 100%;
+      max-width: 728px;
+      min-height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="container">
+      <span class="hero-badge">10 SEC BROWSER ARCADE</span>
+      <h1 id="siteTitle">10秒ミニゲーム工房</h1>
+      <p>10秒でルールがわかる！日常あるある × 極端な物理・インフレで遊ぶ無料ブラウザミニゲーム集。</p>
+      <div class="hero-meta">
+        <span class="stat-pill" id="gameCountPill">収録ゲーム：読み込み中…</span>
+        <a class="x-follow-pill" id="creatorXHeaderLink" href="https://x.com/ponpokoponchiz" target="_blank" rel="noopener noreferrer">
+          𝕏 新作情報をチェック
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="toolbar" aria-label="検索と絞り込み">
+      <input type="search" class="search-input" id="searchInput" placeholder="タイトル・キーワードで検索…" aria-label="ゲームを検索" />
+      <div class="tag-filters" id="tagFilters"></div>
+    </section>
+
+    <section class="games-grid" id="gamesGrid" aria-label="ゲーム一覧">
+      <div class="state-box">
+        <h2>読み込み中…</h2>
+        <p>ゲームリストを取得しています。</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <nav class="footer-links" aria-label="フッターリンク">
+      <a href="index.html">ゲーム一覧</a>
+      <a id="creatorXFooterLink" href="https://x.com/ponpokoponchiz" target="_blank" rel="noopener noreferrer">制作者Xアカウント</a>
+      <a href="privacy.html">プライバシーポリシー</a>
+    </nav>
+    <div>© 10秒ミニゲーム工房</div>
+  </footer>
+
+  <!-- Google AdSense 広告枠 -->
+  <aside class="ad-banner-wrapper" aria-label="広告">
+    <span class="ad-label">SPONSORED</span>
+    <div class="ad-slot-box">
+      <ins class="adsbygoogle"
+           style="display:block; width:100%; max-width:728px; height:60px;"
+           data-ad-client="ca-pub-XXXXXXXXXXXXXXXX"
+           data-ad-slot="0000000000"
+           data-ad-format="horizontal"
+           data-full-width-responsive="true"></ins>
+      <script>
+        try {
+          (adsbygoogle = window.adsbygoogle || []).push({});
+        } catch (e) {}
+      </script>
+    </div>
+  </aside>
+
+  <script>
+    let allGames = [];
+    let activeTag = 'ALL';
+    let searchQuery = '';
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function renderTagFilters(games) {
+      const container = document.getElementById('tagFilters');
+      const tagSet = new Set();
+      games.forEach((g) => (g.tags || []).forEach((t) => tagSet.add(t)));
+
+      if (tagSet.size === 0) {
+        container.innerHTML = '';
+        return;
+      }
+
+      const tags = ['ALL', ...Array.from(tagSet)];
+      container.innerHTML = tags.map((tag) => {
+        const label = tag === 'ALL' ? 'すべて' : `#${escapeHtml(tag)}`;
+        const isActive = tag === activeTag ? 'active' : '';
+        return `<button type="button" class="tag-btn ${isActive}" data-tag="${escapeHtml(tag)}">${label}</button>`;
+      }).join('');
+
+      container.querySelectorAll('.tag-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeTag = btn.dataset.tag;
+          renderTagFilters(allGames);
+          renderGames();
+        });
+      });
+    }
+
+    function renderGames() {
+      const grid = document.getElementById('gamesGrid');
+      const query = searchQuery.trim().toLowerCase();
+
+      const filtered = allGames.filter((game) => {
+        const matchesTag = activeTag === 'ALL' || (game.tags || []).includes(activeTag);
+        if (!matchesTag) return false;
+        if (!query) return true;
+        const haystack = [
+          game.title,
+          game.description,
+          game.theme,
+          game.mechanic,
+          ...(game.tags || [])
+        ].join(' ').toLowerCase();
+        return haystack.includes(query);
+      });
+
+      if (allGames.length === 0) {
+        grid.innerHTML = `
+          <div class="state-box">
+            <h2>🎮 ゲーム準備中！</h2>
+            <p>まだ公開されたミニゲームがありません。<br />最初の1本が <code>games.json</code> に登録されると、ここに自動でカードが並びます。</p>
+          </div>
+        `;
+        return;
+      }
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `
+          <div class="state-box">
+            <h2>該当するゲームが見つかりません</h2>
+            <p>検索キーワードやタグ条件を変えてお試しください。</p>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = filtered.map((game, idx) => {
+        const accent = escapeHtml(game.accent_color || '#38bdf8');
+        const emoji = escapeHtml(game.emoji || '🎮');
+        const isNewest = idx === 0 && activeTag === 'ALL' && !query;
+        const tagsHtml = (game.tags || [])
+          .map((t) => `<span class="card-tag">#${escapeHtml(t)}</span>`)
+          .join('');
+
+        return `
+          <a class="game-card" href="${escapeHtml(game.path)}" data-game-id="${escapeHtml(game.id)}">
+            <div class="card-thumb" style="background: linear-gradient(135deg, ${accent}33, #0f172a 85%);">
+              <span class="card-id-badge">${escapeHtml(game.id)}</span>
+              ${isNewest ? '<span class="card-new-badge">NEW</span>' : ''}
+              <span aria-hidden="true">${emoji}</span>
+            </div>
+            <div class="card-body">
+              <h2 class="card-title">${escapeHtml(game.title)}</h2>
+              <p class="card-desc">${escapeHtml(game.description)}</p>
+              <div class="card-tags">${tagsHtml}</div>
+              <div class="card-footer">
+                <span>${escapeHtml(game.created_at || '')}</span>
+                <span class="play-cta">▶ あそぶ</span>
+              </div>
+            </div>
+          </a>
+        `;
+      }).join('');
+
+      grid.querySelectorAll('.game-card').forEach((card) => {
+        card.addEventListener('click', () => {
+          trackEvent('select_game', {
+            game_id: card.dataset.gameId
+          });
+        });
+      });
+    }
+
+    async function loadGames() {
+      try {
+        const res = await fetch('./games.json', { cache: 'no-store' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+
+        if (data.site_title) {
+          document.getElementById('siteTitle').textContent = data.site_title;
+        }
+        if (data.creator_x_url) {
+          document.getElementById('creatorXHeaderLink').href = data.creator_x_url;
+          document.getElementById('creatorXFooterLink').href = data.creator_x_url;
+        }
+
+        // 新着順（新しいゲームを先頭）で表示
+        allGames = Array.isArray(data.games) ? [...data.games].reverse() : [];
+        document.getElementById('gameCountPill').textContent = `収録ゲーム：${allGames.length}本`;
+
+        renderTagFilters(allGames);
+        renderGames();
+      } catch (err) {
+        console.error('games.json の読み込みに失敗:', err);
+        document.getElementById('gameCountPill').textContent = '読み込みエラー';
+        document.getElementById('gamesGrid').innerHTML = `
+          <div class="state-box">
+            <h2>ゲーム一覧を読み込めませんでした</h2>
+            <p>ローカル確認時は <code>python -m http.server 8000</code> などのローカルサーバー経由で開いてください。</p>
+          </div>
+        `;
+      }
+    }
+
+    document.getElementById('searchInput').addEventListener('input', (e) => {
+      searchQuery = e.target.value;
+      renderGames();
+    });
+
+    window.addEventListener('DOMContentLoaded', loadGames);
+  </script>
+</body>
+</html>
