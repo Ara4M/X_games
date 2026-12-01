@@ -2,5 +2,18 @@
   "site_title": "10秒ミニゲーム工房",
   "public_base_url": "https://Ara4M.github.io/X_games/",
   "creator_x_url": "https://x.com/ponpokoponchiz",
-  "games": []
+  "games": [
+    {
+      "id": "game_001",
+      "title": "ケチャップ限界シェイク！",
+      "description": "出ないケチャップを連打で振って圧力をインフレ！暴発前にオムライスへ噴射して地球を貫通せよ！",
+      "theme": "出ないケチャップボトルを逆さに振ったらドバッと出る日常あるある",
+      "mechanic": "連打で内部圧力を指数インフレさせるチキンレース＋任意タイミング噴射による地球貫通距離チャレンジ",
+      "emoji": "🍅",
+      "accent_color": "#f43f5e",
+      "path": "games/game_001.html",
+      "tags": ["連打", "チキンレース", "物理インフレ"],
+      "created_at": "2026-12-01"
+    }
+  ]
 }

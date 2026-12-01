@@ -1,0 +1,1276 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ケチャップ限界シェイク！ | 10秒ミニゲーム</title>
+  <meta name="description" content="出ないケチャップを連打で振って圧力をインフレ！暴発前にオムライスへ噴射して地球を貫通せよ！" />
+
+  <!-- OGP -->
+  <meta property="og:title" content="ケチャップ限界シェイク！ | 10秒ミニゲーム" />
+  <meta property="og:description" content="出ないケチャップを連打で振って圧力をインフレ！暴発前にオムライスへ噴射して地球を貫通せよ！" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+
+  <!-- =========================================================
+       Google Analytics 4 (GA4) — 削除禁止
+       ※ G-XXXXXXXXXX を自分の測定IDに書き換えてください
+       ========================================================= -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag() { dataLayer.push(arguments); }
+    gtag('js', new Date());
+    gtag('config', 'G-XXXXXXXXXX');
+  </script>
+
+  <!-- =========================================================
+       Google AdSense ベースコード — 削除禁止
+       ※ ca-pub-XXXXXXXXXXXXXXXX を自分のパブリッシャーIDに書き換えてください
+       ========================================================= -->
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-XXXXXXXXXXXXXXXX"
+    crossorigin="anonymous"></script>
+
+  <style>
+    :root {
+      --bg-deep: #0b0f19;
+      --bg-surface: #131a2a;
+      --bg-card: rgba(20, 28, 46, 0.92);
+      --border-subtle: rgba(255, 255, 255, 0.1);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent-primary: #38bdf8;
+      --accent-secondary: #f43f5e;
+      --accent-gold: #fbbf24;
+      --x-black: #0f1419;
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --shadow-glow: 0 18px 45px rgba(0, 0, 0, 0.55);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100dvh;
+      background: radial-gradient(circle at top, #2a121b 0%, var(--bg-deep) 60%);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic", Meiryo, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      overflow-x: hidden;
+    }
+
+    /* ---------- 上部ナビゲーション（回遊導線） ---------- */
+    .top-bar {
+      width: 100%;
+      max-width: 520px;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .portal-back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-main);
+      text-decoration: none;
+      font-size: 0.82rem;
+      font-weight: 700;
+      transition: background 0.18s ease, transform 0.15s ease;
+    }
+
+    .portal-back-link:hover {
+      background: rgba(56, 189, 248, 0.2);
+      transform: translateY(-1px);
+    }
+
+    .game-badge {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: #fb7185;
+      background: rgba(244, 63, 94, 0.14);
+      border: 1px solid rgba(244, 63, 94, 0.35);
+      padding: 4px 10px;
+      border-radius: 999px;
+      letter-spacing: 0.04em;
+    }
+
+    /* ---------- メインゲーム領域（4:5 比率・中央配置） ---------- */
+    .stage-container {
+      width: 100%;
+      flex: 1 0 auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 4px 12px 18px;
+    }
+
+    .game-frame {
+      position: relative;
+      width: min(94vw, 420px, calc((100dvh - 190px) * 0.8));
+      min-width: 260px;
+      aspect-ratio: 4 / 5;
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      background: #0f172a;
+      border: 2px solid rgba(255, 255, 255, 0.12);
+      box-shadow: var(--shadow-glow);
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    #gameCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      cursor: pointer;
+    }
+
+    /* ---------- 共通オーバーレイ（タイトル / リザルト） ---------- */
+    .overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 20px;
+      background: rgba(9, 13, 24, 0.82);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      text-align: center;
+      z-index: 10;
+      transition: opacity 0.22s ease, visibility 0.22s ease;
+    }
+
+    .overlay.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .overlay-card {
+      width: 100%;
+      max-width: 340px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 24px 18px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+    }
+
+    .title-eyebrow {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: var(--accent-gold);
+      margin-bottom: 8px;
+    }
+
+    .overlay h1 {
+      margin: 0 0 10px;
+      font-size: clamp(1.35rem, 5vw, 1.75rem);
+      line-height: 1.25;
+      font-weight: 900;
+      letter-spacing: -0.01em;
+    }
+
+    .howto-text {
+      margin: 0 0 22px;
+      font-size: 0.92rem;
+      line-height: 1.5;
+      color: var(--text-muted);
+    }
+
+    .result-label {
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      color: var(--accent-primary);
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    .result-score {
+      font-size: clamp(1.85rem, 7.5vw, 2.5rem);
+      font-weight: 900;
+      line-height: 1.15;
+      color: var(--accent-gold);
+      margin: 0 0 10px;
+      word-break: break-word;
+    }
+
+    .result-comment {
+      margin: 0 0 20px;
+      font-size: 0.93rem;
+      line-height: 1.5;
+      color: var(--text-main);
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+    }
+
+    /* ---------- ボタン ---------- */
+    .btn-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      width: 100%;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      padding: 13px 16px;
+      border-radius: var(--radius-md);
+      border: none;
+      font-family: inherit;
+      font-size: 0.98rem;
+      font-weight: 800;
+      cursor: pointer;
+      text-decoration: none;
+      transition: transform 0.12s ease, filter 0.15s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #f43f5e, #e11d48);
+      color: #ffffff;
+      box-shadow: 0 6px 18px rgba(225, 29, 72, 0.45);
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.08);
+    }
+
+    .btn-x {
+      background: var(--x-black);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+    }
+
+    .btn-x:hover {
+      background: #1c242c;
+    }
+
+    .btn-portal {
+      background: transparent;
+      color: var(--accent-primary);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      font-size: 0.88rem;
+      padding: 10px 14px;
+    }
+
+    .btn-portal:hover {
+      background: rgba(56, 189, 248, 0.12);
+    }
+
+    /* ---------- フッター（回遊・制作者・プライバシーポリシー） ---------- */
+    .site-footer {
+      width: 100%;
+      max-width: 520px;
+      padding: 12px 16px 14px;
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px 18px;
+      margin-bottom: 6px;
+    }
+
+    .footer-links a {
+      color: var(--text-muted);
+      text-decoration: none;
+      transition: color 0.15s ease;
+    }
+
+    .footer-links a:hover {
+      color: var(--accent-primary);
+      text-decoration: underline;
+    }
+
+    /* ---------- 広告バナー枠（誤タップ防止のためゲーム領域から離して最下部に配置） ---------- */
+    .ad-banner-wrapper {
+      width: 100%;
+      margin-top: 20px;
+      padding: 12px 10px 16px;
+      background: rgba(0, 0, 0, 0.35);
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .ad-label {
+      font-size: 0.65rem;
+      letter-spacing: 0.1em;
+      color: #64748b;
+      text-transform: uppercase;
+    }
+
+    .ad-slot-box {
+      width: 100%;
+      max-width: 728px;
+      min-height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+  </style>
+</head>
+<body>
+  <!-- 上部回遊バー（削除禁止） -->
+  <header class="top-bar">
+    <a class="portal-back-link" data-portal-link data-portal-location="header" href="../index.html">
+      ← ゲーム一覧へ
+    </a>
+    <span class="game-badge">10秒ミニゲーム #001</span>
+  </header>
+
+  <!-- メインゲームステージ（4:5 Canvas + オーバーレイ） -->
+  <main class="stage-container">
+    <div class="game-frame" id="gameFrame">
+      <canvas id="gameCanvas" width="400" height="500" aria-label="ケチャップ限界シェイク！ゲーム画面"></canvas>
+
+      <!-- タイトル画面オーバーレイ -->
+      <section class="overlay" id="titleOverlay" aria-label="タイトル画面">
+        <div class="overlay-card">
+          <span class="title-eyebrow">10 SEC ARCADE #001</span>
+          <h1 id="gameTitle">ケチャップ限界シェイク！</h1>
+          <p class="howto-text" id="gameHowTo">ボトル連打で圧力を溜め、暴発前に『噴射！』でオムライスを貫通せよ！</p>
+          <div class="btn-stack">
+            <button type="button" class="btn btn-primary" id="startBtn">🍅 プレイ開始</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- リザルト画面オーバーレイ -->
+      <section class="overlay hidden" id="resultOverlay" aria-label="リザルト画面">
+        <div class="overlay-card">
+          <div class="result-label">RESULT</div>
+          <p class="result-score" id="resultScore">0 m</p>
+          <p class="result-comment" id="resultComment">おつかれさま！</p>
+          <div class="btn-stack">
+            <a class="btn btn-x" id="shareXBtn" href="#" target="_blank" rel="noopener noreferrer">
+              𝕏 結果をポストする
+            </a>
+            <button type="button" class="btn btn-primary" id="retryBtn">↻ もう一回あそぶ</button>
+            <a class="btn btn-portal" id="portalResultBtn" data-portal-link data-portal-location="result" href="../index.html">
+              🎮 他のミニゲームも遊ぶ
+            </a>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- フッター（回遊導線・制作者X・プライバシーポリシー — 削除禁止） -->
+  <footer class="site-footer">
+    <nav class="footer-links" aria-label="フッターリンク">
+      <a data-portal-link data-portal-location="footer" href="../index.html">ゲーム一覧</a>
+      <a href="https://x.com/ponpokoponchiz" target="_blank" rel="noopener noreferrer">制作者Xアカウント</a>
+      <a data-privacy-link href="../privacy.html">プライバシーポリシー</a>
+    </nav>
+    <div>© 10秒ミニゲーム工房</div>
+  </footer>
+
+  <!-- Google AdSense バナー広告枠（誤タップ防止のため画面最下部に分離 — 削除禁止） -->
+  <aside class="ad-banner-wrapper" aria-label="広告">
+    <span class="ad-label">SPONSORED</span>
+    <div class="ad-slot-box">
+      <ins class="adsbygoogle"
+           style="display:block; width:100%; max-width:728px; height:60px;"
+           data-ad-client="ca-pub-XXXXXXXXXXXXXXXX"
+           data-ad-slot="0000000000"
+           data-ad-format="horizontal"
+           data-full-width-responsive="true"></ins>
+      <script>
+        try {
+          (adsbygoogle = window.adsbygoogle || []).push({});
+        } catch (e) {}
+      </script>
+    </div>
+  </aside>
+
+  <!-- =========================================================
+       共通フレームワーク（GA4イベント / リザルト表示 / Xシェア / リンク解決）
+       ========================================================= -->
+  <script>
+    window.GAME_CONFIG = {
+      id: 'game_001',
+      title: 'ケチャップ限界シェイク！',
+      howTo: 'ボトル連打で圧力を溜め、暴発前に『噴射！』でオムライスを貫通せよ！',
+      hashtags: '10秒ミニゲーム,ブラウザゲーム,ケチャップ限界シェイク',
+      publicBaseUrl: 'https://Ara4M.github.io/X_games/'
+    };
+
+    function trackEvent(eventName, params = {}) {
+      const payload = Object.assign({
+        game_id: window.GAME_CONFIG?.id || 'unknown',
+        game_title: window.GAME_CONFIG?.title || document.title
+      }, params);
+
+      if (typeof window.gtag === 'function') {
+        window.gtag('event', eventName, payload);
+      } else {
+        console.debug('[trackEvent]', eventName, payload);
+      }
+    }
+    window.trackEvent = trackEvent;
+
+    function getShareUrl() {
+      const base = (window.GAME_CONFIG?.publicBaseUrl || '').replace(/\/+$/, '');
+      const isLocal = location.protocol === 'file:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+      if (!isLocal && location.href.startsWith('http')) {
+        return location.href.split('?')[0].split('#')[0];
+      }
+      const inGamesDir = /\/games\/[^/]+$/i.test(location.pathname.replace(/\\/g, '/'));
+      const fileName = location.pathname.replace(/\\/g, '/').split('/').pop() || `${window.GAME_CONFIG?.id || 'game_001'}.html`;
+      if (base && !base.includes('あなたのユーザー名')) {
+        return inGamesDir ? `${base}/games/${fileName}` : `${base}/${fileName}`;
+      }
+      return `${base || 'https://Ara4M.github.io/X_games'}/games/${window.GAME_CONFIG?.id || 'game_001'}.html`;
+    }
+
+    function showResult(scoreText, commentText, customShareMessage) {
+      const titleOverlay = document.getElementById('titleOverlay');
+      const resultOverlay = document.getElementById('resultOverlay');
+      const scoreEl = document.getElementById('resultScore');
+      const commentEl = document.getElementById('resultComment');
+      const shareBtn = document.getElementById('shareXBtn');
+
+      scoreEl.textContent = String(scoreText);
+      commentEl.textContent = commentText || '';
+
+      const gameTitle = window.GAME_CONFIG?.title || document.title;
+      const defaultMsg = `【${gameTitle}】結果：${scoreText}！\n${commentText || ''}`;
+      const shareText = customShareMessage || defaultMsg;
+      const shareUrl = getShareUrl();
+      const hashtags = window.GAME_CONFIG?.hashtags || '10秒ミニゲーム';
+
+      const intentUrl = new URL('https://x.com/intent/tweet');
+      intentUrl.searchParams.set('text', shareText);
+      intentUrl.searchParams.set('url', shareUrl);
+      if (hashtags) {
+        intentUrl.searchParams.set('hashtags', hashtags);
+      }
+      shareBtn.href = intentUrl.toString();
+
+      titleOverlay.classList.add('hidden');
+      resultOverlay.classList.remove('hidden');
+
+      trackEvent('game_over', {
+        score: String(scoreText)
+      });
+    }
+    window.showResult = showResult;
+
+    function getCanvasPos(canvas, event) {
+      const rect = canvas.getBoundingClientRect();
+      const clientX = event.touches ? event.touches[0].clientX : event.clientX;
+      const clientY = event.touches ? event.touches[0].clientY : event.clientY;
+      return {
+        x: ((clientX - rect.left) / rect.width) * canvas.width,
+        y: ((clientY - rect.top) / rect.height) * canvas.height
+      };
+    }
+    window.getCanvasPos = getCanvasPos;
+
+    function initTemplateFramework() {
+      const normalizedPath = location.pathname.replace(/\\/g, '/');
+      const prefix = /\/games\/[^/]*$/i.test(normalizedPath) ? '../' : '';
+
+      document.querySelectorAll('[data-portal-link]').forEach((el) => {
+        el.setAttribute('href', `${prefix}index.html`);
+        el.addEventListener('click', () => {
+          trackEvent('click_portal', {
+            location: el.dataset.portalLocation || 'unknown'
+          });
+        });
+      });
+
+      document.querySelectorAll('[data-privacy-link]').forEach((el) => {
+        el.setAttribute('href', `${prefix}privacy.html`);
+      });
+
+      document.title = `${window.GAME_CONFIG.title} | 10秒ミニゲーム`;
+      document.getElementById('gameTitle').textContent = window.GAME_CONFIG.title;
+      document.getElementById('gameHowTo').textContent = window.GAME_CONFIG.howTo;
+
+      document.getElementById('shareXBtn').addEventListener('click', () => {
+        trackEvent('share_x', {
+          score: document.getElementById('resultScore').textContent
+        });
+      });
+
+      document.getElementById('startBtn').addEventListener('click', () => {
+        document.getElementById('titleOverlay').classList.add('hidden');
+        document.getElementById('resultOverlay').classList.add('hidden');
+        trackEvent('game_start', { trigger: 'start_button' });
+        if (typeof window.onGameStart === 'function') {
+          window.onGameStart();
+        }
+      });
+
+      document.getElementById('retryBtn').addEventListener('click', () => {
+        document.getElementById('resultOverlay').classList.add('hidden');
+        trackEvent('game_start', { trigger: 'retry_button' });
+        if (typeof window.onGameStart === 'function') {
+          window.onGameStart();
+        }
+      });
+    }
+
+    window.addEventListener('DOMContentLoaded', initTemplateFramework);
+  </script>
+
+  <!-- =========================================================
+       GAME LOGIC SECTION — ケチャップ限界シェイク！
+       ========================================================= -->
+  <script>
+    (function () {
+      const canvas = document.getElementById('gameCanvas');
+      const ctx = canvas.getContext('2d');
+      const W = canvas.width;   // 400
+      const H = canvas.height;  // 500
+
+      // ボタン領域（Canvas下部）
+      const FIRE_BTN = { x: 40, y: 422, w: 320, h: 60 };
+
+      // Web Audio API プロシージャル効果音
+      let audioCtx = null;
+      function getAudio() {
+        try {
+          if (!audioCtx) {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (Ctx) audioCtx = new Ctx();
+          }
+          if (audioCtx && audioCtx.state === 'suspended') {
+            audioCtx.resume();
+          }
+          return audioCtx;
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function playShakeSfx(ratio) {
+        const ac = getAudio();
+        if (!ac) return;
+        const now = ac.currentTime;
+        const osc = ac.createOscillator();
+        const gain = ac.createGain();
+        osc.type = ratio > 0.78 ? 'sawtooth' : 'triangle';
+        const baseFreq = 180 + Math.min(1.2, ratio) * 520;
+        osc.frequency.setValueAtTime(baseFreq, now);
+        osc.frequency.exponentialRampToValueAtTime(baseFreq * 1.35, now + 0.06);
+        gain.gain.setValueAtTime(0.11, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+        osc.connect(gain);
+        gain.connect(ac.destination);
+        osc.start(now);
+        osc.stop(now + 0.085);
+      }
+
+      function playBlastSfx(isExplosion) {
+        const ac = getAudio();
+        if (!ac) return;
+        const now = ac.currentTime;
+        const osc = ac.createOscillator();
+        const gain = ac.createGain();
+        osc.type = 'sawtooth';
+        if (isExplosion) {
+          osc.frequency.setValueAtTime(160, now);
+          osc.frequency.exponentialRampToValueAtTime(28, now + 0.45);
+          gain.gain.setValueAtTime(0.24, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.48);
+          osc.connect(gain);
+          gain.connect(ac.destination);
+          osc.start(now);
+          osc.stop(now + 0.5);
+        } else {
+          osc.frequency.setValueAtTime(240, now);
+          osc.frequency.exponentialRampToValueAtTime(980, now + 0.18);
+          osc.frequency.exponentialRampToValueAtTime(110, now + 0.65);
+          gain.gain.setValueAtTime(0.2, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.7);
+          osc.connect(gain);
+          gain.connect(ac.destination);
+          osc.start(now);
+          osc.stop(now + 0.72);
+        }
+      }
+
+      // ゲーム状態
+      let phase = 'idle'; // 'idle' | 'shake' | 'fire' | 'explode' | 'done'
+      let resultShown = false;
+      let timeLeft = 10.0;
+      let lastNow = 0;
+      let animId = 0;
+
+      // 物理・インフレパラメータ
+      let shakes = 0;
+      let gauge = 0;           // 0〜100+（100付近が極限ゾーン）
+      let burstLimit = 100;    // 毎回少し揺らぐ臨界点 (96〜106)
+      let pressureKpa = 0;     // 指数インフレする表示圧力
+      let bottleAngle = 0;
+      let bottleOffsetY = 0;
+      let screenShake = 0;
+      let particles = [];
+      let floatingTexts = [];
+      let splats = [];
+
+      // 噴射アニメーション用
+      let fireTimer = 0;
+      let targetDepthMeters = 0;
+      let currentDepthMeters = 0;
+      let blastReason = ''; // 'manual' | 'timeout' | 'burst'
+
+      // 深度マイルストーン
+      const DEPTH_STAGES = [
+        { min: 0,          label: 'オムライス表面', bg1: '#fef3c7', bg2: '#fde68a', icon: '🍳' },
+        { min: 0.5,        label: '食卓テーブル貫通', bg1: '#92400e', bg2: '#78350f', icon: '🪵' },
+        { min: 5,          label: '1階の天井を突破', bg1: '#475569', bg2: '#334155', icon: '🏠' },
+        { min: 40,         label: '地下鉄ホーム通過', bg1: '#1e293b', bg2: '#0f172a', icon: '🚇' },
+        { min: 1500,       label: '地殻プレート粉砕', bg1: '#451a03', bg2: '#270e02', icon: '🪨' },
+        { min: 30000,      label: '灼熱マントル突入', bg1: '#9a3412', bg2: '#7c2d12', icon: '🌋' },
+        { min: 1500000,    label: '地球コア直撃', bg1: '#dc2626', bg2: '#991b1b', icon: '☄️' },
+        { min: 12742000,   label: 'ブラジルへ貫通！！', bg1: '#15803d', bg2: '#166534', icon: '🇧🇷' },
+        { min: 80000000,   label: '大気圏離脱→月軌道', bg1: '#0f172a', bg2: '#020617', icon: '🚀' }
+      ];
+
+      function formatPressure(kpa) {
+        if (kpa < 1000) return `${Math.round(kpa)} kPa`;
+        if (kpa < 1e6) return `${(kpa / 1e3).toFixed(1)} MPa`;
+        if (kpa < 1e9) return `${(kpa / 1e6).toFixed(2)} GPa`;
+        if (kpa < 1e12) return `${(kpa / 1e9).toFixed(2)} TPa`;
+        return `${(kpa / 1e12).toFixed(2)} PPa`;
+      }
+
+      function formatDistance(meters) {
+        if (meters < 1) return `${Math.max(1, Math.round(meters * 100))} cm`;
+        if (meters < 1000) return `${meters.toFixed(1)} m`;
+        if (meters < 1e6) return `${(meters / 1000).toFixed(1)} km`;
+        if (meters < 384400000) return `${Math.round(meters / 1000).toLocaleString()} km`;
+        return `${(meters / 384400000).toFixed(2)} 月距離`;
+      }
+
+      function getStageForDepth(meters) {
+        let chosen = DEPTH_STAGES[0];
+        for (let i = 0; i < DEPTH_STAGES.length; i++) {
+          if (meters >= DEPTH_STAGES[i].min) chosen = DEPTH_STAGES[i];
+        }
+        return chosen;
+      }
+
+      function spawnParticles(x, y, count, color, speedMin, speedMax) {
+        for (let i = 0; i < count; i++) {
+          const angle = Math.random() * Math.PI * 2;
+          const spd = speedMin + Math.random() * (speedMax - speedMin);
+          particles.push({
+            x,
+            y,
+            vx: Math.cos(angle) * spd,
+            vy: Math.sin(angle) * spd,
+            r: 3 + Math.random() * 6,
+            color,
+            life: 0.45 + Math.random() * 0.4,
+            maxLife: 0.85
+          });
+        }
+      }
+
+      function spawnFloatingText(x, y, text, color) {
+        floatingTexts.push({
+          x,
+          y,
+          text,
+          color,
+          life: 0.7
+        });
+      }
+
+      function calcTargetDepth(g) {
+        // ゲージが高いほど指数関数的に貫通距離がインフレする
+        if (g <= 5) return 0.03;
+        const norm = Math.max(0, g / 100);
+        // 0.3 -> 2m, 0.6 -> 45m, 0.8 -> 12km, 0.92 -> 12,742km (地球貫通), 0.99+ -> 月到達級
+        return 0.05 * Math.pow(10, norm * 9.35);
+      }
+
+      function triggerBurst() {
+        phase = 'explode';
+        blastReason = 'burst';
+        fireTimer = 0;
+        screenShake = 26;
+        playBlastSfx(true);
+        splats = [];
+        for (let i = 0; i < 24; i++) {
+          splats.push({
+            x: 20 + Math.random() * (W - 40),
+            y: 20 + Math.random() * (H - 40),
+            r: 14 + Math.random() * 44,
+            drip: 10 + Math.random() * 60
+          });
+        }
+        spawnParticles(W / 2, 220, 48, '#ef4444', 120, 520);
+      }
+
+      function triggerFire(reason) {
+        if (phase !== 'shake') return;
+        phase = 'fire';
+        blastReason = reason;
+        fireTimer = 0;
+        targetDepthMeters = calcTargetDepth(gauge);
+        currentDepthMeters = 0;
+        screenShake = 14 + Math.min(20, gauge * 0.2);
+        playBlastSfx(false);
+        spawnParticles(W / 2, 345, 36, '#ef4444', 80, 360);
+      }
+
+      function finalizeResult() {
+        if (resultShown) return;
+        resultShown = true;
+        phase = 'done';
+
+        if (blastReason === 'burst') {
+          const cleanHours = Math.max(2, Math.round(pressureKpa / 1e7) + 3);
+          const scoreText = '天井で大暴発！';
+          const commentText = `振りすぎてキャップ崩壊！オムライス被弾0g・キッチン掃除 ${cleanHours}時間コース…`;
+          const shareMsg = `【ケチャップ限界シェイク！】${shakes}回振って耐圧限界突破→天井で大暴発しました🍅💥（掃除${cleanHours}時間コース）`;
+          showResult(scoreText, commentText, shareMsg);
+          return;
+        }
+
+        const distStr = formatDistance(targetDepthMeters);
+        const stage = getStageForDepth(targetDepthMeters);
+        let comment = '';
+        if (targetDepthMeters >= 384400000) {
+          comment = '月面までケチャップ到達！NASAも驚愕の極限シェイク！';
+        } else if (targetDepthMeters >= 12742000) {
+          comment = '地球を完全貫通してブラジルのオムライスにも掛かりました！';
+        } else if (targetDepthMeters >= 30000) {
+          comment = 'マントルまで到達！ケチャップの域を超えた地質学的事件！';
+        } else if (targetDepthMeters >= 40) {
+          comment = '食卓と床をぶち抜き地下鉄へ！近所迷惑レベルの噴射圧！';
+        } else if (targetDepthMeters >= 1) {
+          comment = 'お皿を突き破る豪快ドバッ！もう少し限界まで攻められる！';
+        } else {
+          comment = 'ちょびっと出ただけ…もっと大胆に振って圧力を溜めよう！';
+        }
+
+        const shareMsg = `【ケチャップ限界シェイク！】貫通距離「${distStr}」（${stage.label}）を達成🍅🚀 内部圧力 ${formatPressure(pressureKpa)}！`;
+        showResult(distStr, comment, shareMsg);
+      }
+
+      function handleShakeTap(pos) {
+        shakes += 1;
+        // 連打するほど1回のゲージ上昇も微妙に加速してドキドキ感を演出
+        const step = 3.1 + Math.min(3.4, shakes * 0.08) + Math.random() * 1.1;
+        gauge += step;
+        // 圧力は指数インフレ
+        pressureKpa = 15 * Math.pow(1.23, gauge);
+
+        bottleAngle = (shakes % 2 === 0 ? 1 : -1) * (0.28 + Math.min(0.28, gauge * 0.003));
+        bottleOffsetY = -18;
+        screenShake = Math.min(18, 3 + gauge * 0.14);
+
+        playShakeSfx(gauge / 100);
+        spawnParticles(pos.x, pos.y, 7, gauge > 80 ? '#fbbf24' : '#f43f5e', 50, 190);
+        spawnFloatingText(
+          W / 2 + (Math.random() - 0.5) * 90,
+          175 + (Math.random() - 0.5) * 35,
+          gauge > 82 ? '危険!!' : 'シェイク!!',
+          gauge > 82 ? '#fde047' : '#fda4af'
+        );
+
+        if (gauge >= burstLimit) {
+          triggerBurst();
+        }
+      }
+
+      function onPointerDown(e) {
+        if (phase !== 'shake') return;
+        e.preventDefault();
+        const pos = getCanvasPos(canvas, e);
+
+        // 下部の「噴射！」ボタンをタップしたか判定
+        const inFireBtn =
+          pos.x >= FIRE_BTN.x &&
+          pos.x <= FIRE_BTN.x + FIRE_BTN.w &&
+          pos.y >= FIRE_BTN.y &&
+          pos.y <= FIRE_BTN.y + FIRE_BTN.h;
+
+        if (inFireBtn && shakes > 0) {
+          triggerFire('manual');
+          return;
+        }
+        handleShakeTap(pos);
+      }
+
+      canvas.addEventListener('pointerdown', onPointerDown);
+
+      // ---------- 描画ヘルパー ----------
+      function roundRect(x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.arcTo(x + w, y, x + w, y + h, r);
+        ctx.arcTo(x + w, y + h, x, y + h, r);
+        ctx.arcTo(x, y + h, x, y, r);
+        ctx.arcTo(x, y, x + w, y, r);
+        ctx.closePath();
+      }
+
+      function drawOmurice(cx, cy) {
+        // 皿
+        ctx.fillStyle = '#e2e8f0';
+        ctx.beginPath();
+        ctx.ellipse(cx, cy + 14, 92, 24, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.lineWidth = 3;
+        ctx.stroke();
+
+        // オムライス本体
+        const grad = ctx.createLinearGradient(cx, cy - 22, cx, cy + 16);
+        grad.addColorStop(0, '#fde047');
+        grad.addColorStop(1, '#eab308');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.ellipse(cx, cy, 68, 22, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // ハイライト
+        ctx.fillStyle = 'rgba(255,255,255,0.45)';
+        ctx.beginPath();
+        ctx.ellipse(cx - 22, cy - 8, 20, 5, -0.15, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      function drawKetchupBottle(cx, cy, angle, stressRatio) {
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(angle);
+
+        // 過熱オーラ
+        if (stressRatio > 0.55) {
+          const glowAlpha = Math.min(0.65, (stressRatio - 0.55) * 1.4);
+          const rad = 75 + stressRatio * 40;
+          const aura = ctx.createRadialGradient(0, 0, 15, 0, 0, rad);
+          aura.addColorStop(0, `rgba(251, 191, 36, ${glowAlpha})`);
+          aura.addColorStop(0.5, `rgba(239, 68, 68, ${glowAlpha * 0.7})`);
+          aura.addColorStop(1, 'rgba(239, 68, 68, 0)');
+          ctx.fillStyle = aura;
+          ctx.beginPath();
+          ctx.arc(0, 0, rad, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // 逆さボトルの膨張スケール
+        const puff = 1 + Math.min(0.24, stressRatio * 0.22);
+        ctx.scale(puff, 1 / Math.sqrt(puff));
+
+        // ボトル胴体（逆さま）
+        const bodyGrad = ctx.createLinearGradient(-38, -70, 38, 45);
+        bodyGrad.addColorStop(0, '#ef4444');
+        bodyGrad.addColorStop(0.5, '#dc2626');
+        bodyGrad.addColorStop(1, '#991b1b');
+        ctx.fillStyle = bodyGrad;
+        roundRect(-36, -78, 72, 118, 22);
+        ctx.fill();
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = stressRatio > 0.8 ? '#fef08a' : 'rgba(255,255,255,0.3)';
+        ctx.stroke();
+
+        // ラベル
+        ctx.fillStyle = '#fef2f2';
+        roundRect(-28, -50, 56, 54, 8);
+        ctx.fill();
+        ctx.fillStyle = '#dc2626';
+        ctx.font = '900 13px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('TOMATO', 0, -28);
+        ctx.font = '900 11px sans-serif';
+        ctx.fillText('KETCHUP', 0, -12);
+        ctx.fillStyle = '#16a34a';
+        ctx.beginPath();
+        ctx.arc(0, -41, 4, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 首・キャップ（下向き）
+        ctx.fillStyle = '#f8fafc';
+        roundRect(-14, 38, 28, 20, 6);
+        ctx.fill();
+        ctx.fillStyle = '#cbd5e1';
+        ctx.fillRect(-7, 56, 14, 12);
+
+        // ヒビ演出（危険度に応じて増加）
+        if (stressRatio > 0.65) {
+          ctx.strokeStyle = '#fef08a';
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.moveTo(-18, 12);
+          ctx.lineTo(-4, 24);
+          ctx.lineTo(-10, 36);
+          ctx.stroke();
+        }
+        if (stressRatio > 0.82) {
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(22, -10);
+          ctx.lineTo(8, 10);
+          ctx.lineTo(18, 28);
+          ctx.lineTo(5, 42);
+          ctx.stroke();
+        }
+
+        ctx.restore();
+      }
+
+      function drawShakePhase() {
+        const stressRatio = Math.min(1.15, gauge / 100);
+
+        // 背景（圧力に応じて赤熱）
+        const bgGrad = ctx.createLinearGradient(0, 0, 0, H);
+        bgGrad.addColorStop(0, stressRatio > 0.8 ? '#450a0a' : '#1e1b4b');
+        bgGrad.addColorStop(1, '#0f172a');
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, W, H);
+
+        // 画面揺れ適用
+        ctx.save();
+        if (screenShake > 0.3) {
+          ctx.translate(
+            (Math.random() - 0.5) * screenShake,
+            (Math.random() - 0.5) * screenShake
+          );
+        }
+
+        // 上部HUD：残り時間 & 内部圧力
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.72)';
+        roundRect(14, 14, W - 28, 72, 14);
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(255,255,255,0.12)';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        ctx.textAlign = 'left';
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = 'bold 12px sans-serif';
+        ctx.fillText('内部圧力', 28, 36);
+        ctx.fillStyle = stressRatio > 0.8 ? '#fde047' : '#fb7185';
+        ctx.font = '900 22px sans-serif';
+        ctx.fillText(formatPressure(pressureKpa), 28, 66);
+
+        ctx.textAlign = 'right';
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = 'bold 12px sans-serif';
+        ctx.fillText('残り時間', W - 28, 36);
+        ctx.fillStyle = timeLeft <= 3 ? '#f43f5e' : '#38bdf8';
+        ctx.font = '900 22px sans-serif';
+        ctx.fillText(`${Math.max(0, timeLeft).toFixed(1)} 秒`, W - 28, 66);
+
+        // 圧力メーターバー
+        const barX = 24;
+        const barY = 98;
+        const barW = W - 48;
+        const barH = 18;
+        ctx.fillStyle = 'rgba(255,255,255,0.1)';
+        roundRect(barX, barY, barW, barH, 9);
+        ctx.fill();
+
+        const fillW = Math.min(1, gauge / 100) * barW;
+        const barGrad = ctx.createLinearGradient(barX, 0, barX + barW, 0);
+        barGrad.addColorStop(0, '#38bdf8');
+        barGrad.addColorStop(0.55, '#fbbf24');
+        barGrad.addColorStop(0.85, '#f97316');
+        barGrad.addColorStop(1, '#ef4444');
+        ctx.fillStyle = barGrad;
+        if (fillW > 2) {
+          roundRect(barX, barY, fillW, barH, 9);
+          ctx.fill();
+        }
+
+        // 危険ゾーンマーカー
+        ctx.fillStyle = 'rgba(255,255,255,0.85)';
+        ctx.font = 'bold 11px sans-serif';
+        ctx.textAlign = 'right';
+        ctx.fillText(stressRatio > 0.8 ? '⚠ 破裂寸前!! 今すぐ噴射!!' : '← 連打で加圧！ 限界突破に注意', barX + barW, barY + 34);
+
+        // オムライス（下）
+        drawOmurice(W / 2, 365);
+
+        // 逆さケチャップボトル（中央）
+        const vibX = stressRatio > 0.6 ? (Math.random() - 0.5) * stressRatio * 10 : 0;
+        drawKetchupBottle(W / 2 + vibX, 232 + bottleOffsetY, bottleAngle, stressRatio);
+
+        // タップガイド
+        if (shakes === 0) {
+          ctx.fillStyle = '#fde047';
+          ctx.font = '900 20px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('👆 ボトルを連打して振れ！', W / 2, 326);
+        }
+
+        // パーティクル
+        particles.forEach((p) => {
+          ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fill();
+        });
+        ctx.globalAlpha = 1;
+
+        // フローティングテキスト
+        floatingTexts.forEach((ft) => {
+          ctx.globalAlpha = Math.min(1, ft.life * 1.8);
+          ctx.fillStyle = ft.color;
+          ctx.font = '900 18px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(ft.text, ft.x, ft.y);
+        });
+        ctx.globalAlpha = 1;
+
+        ctx.restore();
+
+        // 下部「噴射！」ボタン（揺れないように固定して押しやすく）
+        const canFire = shakes > 0;
+        const btnGrad = ctx.createLinearGradient(FIRE_BTN.x, FIRE_BTN.y, FIRE_BTN.x, FIRE_BTN.y + FIRE_BTN.h);
+        if (canFire) {
+          btnGrad.addColorStop(0, stressRatio > 0.78 ? '#facc15' : '#fb7185');
+          btnGrad.addColorStop(1, stressRatio > 0.78 ? '#ea580c' : '#e11d48');
+        } else {
+          btnGrad.addColorStop(0, '#334155');
+          btnGrad.addColorStop(1, '#1e293b');
+        }
+        ctx.fillStyle = btnGrad;
+        roundRect(FIRE_BTN.x, FIRE_BTN.y, FIRE_BTN.w, FIRE_BTN.h, 16);
+        ctx.fill();
+        ctx.strokeStyle = canFire ? 'rgba(255,255,255,0.45)' : 'rgba(255,255,255,0.12)';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.fillStyle = canFire ? '#ffffff' : '#64748b';
+        ctx.font = '900 22px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(canFire ? '🔥 今すぐオムライスへ噴射！' : 'まず上をタップして振ろう！', W / 2, FIRE_BTN.y + 38);
+      }
+
+      function drawFirePhase() {
+        const stage = getStageForDepth(currentDepthMeters);
+        const bgGrad = ctx.createLinearGradient(0, 0, 0, H);
+        bgGrad.addColorStop(0, stage.bg1);
+        bgGrad.addColorStop(1, stage.bg2);
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, W, H);
+
+        ctx.save();
+        if (screenShake > 0.5) {
+          ctx.translate((Math.random() - 0.5) * screenShake, (Math.random() - 0.5) * screenShake);
+        }
+
+        // スピード線
+        ctx.strokeStyle = 'rgba(255,255,255,0.25)';
+        ctx.lineWidth = 3;
+        for (let i = 0; i < 16; i++) {
+          const lx = ((i * 37) % W);
+          const ly = ((fireTimer * 1800 + i * 93) % (H + 120)) - 120;
+          ctx.beginPath();
+          ctx.moveTo(lx, ly);
+          ctx.lineTo(lx, ly + 70);
+          ctx.stroke();
+        }
+
+        // 超高圧ケチャップ極太ビーム
+        const beamW = 34 + Math.min(90, Math.log10(Math.max(1, currentDepthMeters + 1)) * 12);
+        const beamGrad = ctx.createLinearGradient(W / 2 - beamW / 2, 0, W / 2 + beamW / 2, 0);
+        beamGrad.addColorStop(0, '#b91c1c');
+        beamGrad.addColorStop(0.5, '#ff4d4f');
+        beamGrad.addColorStop(1, '#b91c1c');
+        ctx.fillStyle = beamGrad;
+        ctx.fillRect(W / 2 - beamW / 2, 0, beamW, H);
+
+        // 先端衝撃波
+        ctx.fillStyle = 'rgba(254, 240, 138, 0.85)';
+        ctx.beginPath();
+        ctx.arc(W / 2, H * 0.68, beamW * 0.72, 0, Math.PI * 2);
+        ctx.fill();
+
+        // ステージ表示カード
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.65)';
+        roundRect(24, 42, W - 48, 136, 18);
+        ctx.fill();
+
+        ctx.textAlign = 'center';
+        ctx.font = '44px sans-serif';
+        ctx.fillText(stage.icon, W / 2, 92);
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '900 22px sans-serif';
+        ctx.fillText(stage.label, W / 2, 128);
+        ctx.fillStyle = '#fbbf24';
+        ctx.font = '900 32px sans-serif';
+        ctx.fillText(formatDistance(currentDepthMeters), W / 2, 166);
+
+        ctx.restore();
+      }
+
+      function drawExplodePhase() {
+        ctx.fillStyle = '#1f0808';
+        ctx.fillRect(0, 0, W, H);
+
+        ctx.save();
+        if (screenShake > 0.5) {
+          ctx.translate((Math.random() - 0.5) * screenShake, (Math.random() - 0.5) * screenShake);
+        }
+
+        // 画面一面ケチャップ飛沫
+        splats.forEach((s) => {
+          ctx.fillStyle = '#dc2626';
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillRect(s.x - s.r * 0.18, s.y, s.r * 0.36, s.drip * Math.min(1, fireTimer * 1.6));
+        });
+
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.72)';
+        roundRect(28, 175, W - 56, 130, 18);
+        ctx.fill();
+
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#fde047';
+        ctx.font = '900 36px sans-serif';
+        ctx.fillText('💥 大暴発!!', W / 2, 232);
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 18px sans-serif';
+        ctx.fillText('天井が真っ赤に染まった…', W / 2, 274);
+
+        ctx.restore();
+      }
+
+      function update(dt) {
+        screenShake = Math.max(0, screenShake - 38 * dt);
+        bottleAngle *= Math.pow(0.02, dt);
+        bottleOffsetY *= Math.pow(0.01, dt);
+
+        particles.forEach((p) => {
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          p.vy += 420 * dt;
+          p.life -= dt;
+        });
+        particles = particles.filter((p) => p.life > 0);
+
+        floatingTexts.forEach((ft) => {
+          ft.y -= 55 * dt;
+          ft.life -= dt;
+        });
+        floatingTexts = floatingTexts.filter((ft) => ft.life > 0);
+
+        if (phase === 'shake') {
+          timeLeft -= dt;
+          if (timeLeft <= 0) {
+            timeLeft = 0;
+            triggerFire('timeout');
+          }
+        } else if (phase === 'fire') {
+          fireTimer += dt;
+          const duration = 2.0;
+          const t = Math.min(1, fireTimer / duration);
+          // 対数補間で0から最終深度まで気持ちよく加速
+          const eased = 1 - Math.pow(1 - t, 3);
+          const logMax = Math.log10(Math.max(1.01, targetDepthMeters + 1));
+          currentDepthMeters = Math.pow(10, logMax * eased) - 1;
+          if (t >= 1) {
+            currentDepthMeters = targetDepthMeters;
+            finalizeResult();
+          }
+        } else if (phase === 'explode') {
+          fireTimer += dt;
+          if (fireTimer >= 1.35) {
+            finalizeResult();
+          }
+        }
+      }
+
+      function render() {
+        if (phase === 'shake' || phase === 'idle') {
+          drawShakePhase();
+        } else if (phase === 'fire') {
+          drawFirePhase();
+        } else if (phase === 'explode') {
+          drawExplodePhase();
+        }
+      }
+
+      function loop(now) {
+        if (phase === 'done') return;
+        const dt = Math.min(0.05, (now - lastNow) / 1000);
+        lastNow = now;
+        update(dt);
+        render();
+        if (phase !== 'done') {
+          animId = requestAnimationFrame(loop);
+        }
+      }
+
+      window.onGameStart = function () {
+        cancelAnimationFrame(animId);
+        phase = 'shake';
+        resultShown = false;
+        timeLeft = 10.0;
+        shakes = 0;
+        gauge = 0;
+        burstLimit = 96 + Math.random() * 10; // 96〜106 のハラハラする臨界点
+        pressureKpa = 0;
+        bottleAngle = 0;
+        bottleOffsetY = 0;
+        screenShake = 0;
+        particles = [];
+        floatingTexts = [];
+        splats = [];
+        fireTimer = 0;
+        targetDepthMeters = 0;
+        currentDepthMeters = 0;
+        blastReason = '';
+        lastNow = performance.now();
+        render();
+        animId = requestAnimationFrame(loop);
+      };
+
+      // 初期タイトル背景描画
+      drawShakePhase();
+    })();
+  </script>
+</body>
+</html>
