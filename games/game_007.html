@@ -1,0 +1,2369 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>鏡越し！前髪セルフカット | 10秒ミニゲーム</title>
+  <meta name="description" content="鏡の左右反転で脳がバグる！前髪5束を理想の水平ラインへ切り揃える10秒ブラウザミニゲーム。" />
+
+  <!-- OGP -->
+  <meta property="og:title" content="鏡越し！前髪セルフカット" />
+  <meta property="og:description" content="鏡越しで左右が逆になるもどかしさを再現！オン眉パッツン大惨事を避けて水平に前髪を切れるか？" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+
+  <!-- =========================================================
+       Google Analytics 4 (GA4) — 削除禁止
+       ========================================================= -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag() { dataLayer.push(arguments); }
+    gtag('js', new Date());
+    gtag('config', 'G-XXXXXXXXXX');
+  </script>
+
+  <!-- =========================================================
+       Google AdSense ベースコード — 削除禁止
+       ========================================================= -->
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-XXXXXXXXXXXXXXXX"
+    crossorigin="anonymous"></script>
+
+  <!-- Matter.js CDN（切り落とした前髪束・サロン紙吹雪の物理演算） -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.20.0/matter.min.js"></script>
+
+  <style>
+    :root {
+      --bg-page: #faf8f5;
+      --bg-dot: #dbeafe;
+      --bg-card: #ffffff;
+      --ink-main: #2b1e16;
+      --ink-muted: #6b5b50;
+      --border-ink: #2b1e16;
+      --accent-primary: #0ea5e9;
+      --accent-primary-shadow: #0369a1;
+      --accent-secondary: #10b981;
+      --accent-gold: #d97706;
+      --accent-cream: #f0f9ff;
+      --x-black: #18181b;
+      --radius-lg: 20px;
+      --radius-md: 12px;
+      --card-shadow: 0 7px 0 #d6e4ee;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100dvh;
+      background-color: var(--bg-page);
+      background-image: radial-gradient(var(--bg-dot) 1.4px, transparent 1.4px);
+      background-size: 20px 20px;
+      color: var(--ink-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Maru Gothic ProN", "Hiragino Kaku Gothic ProN", "Yu Gothic", Meiryo, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      overflow-x: hidden;
+    }
+
+    .top-bar {
+      width: 100%;
+      max-width: 520px;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .portal-back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 13px;
+      border-radius: 999px;
+      background: #ffffff;
+      border: 2px solid var(--border-ink);
+      box-shadow: 0 3px 0 #cbd5e1;
+      color: var(--ink-main);
+      text-decoration: none;
+      font-size: 0.82rem;
+      font-weight: 800;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+
+    .portal-back-link:hover {
+      background: var(--accent-cream);
+      transform: translateY(-1px);
+    }
+
+    .portal-back-link:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #cbd5e1;
+    }
+
+    .top-right-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .game-badge {
+      font-size: 0.75rem;
+      font-weight: 800;
+      color: var(--ink-main);
+      background: #e0f2fe;
+      border: 2px solid var(--border-ink);
+      padding: 4px 11px;
+      border-radius: 999px;
+    }
+
+    .mute-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      background: #ffffff;
+      border: 2px solid var(--border-ink);
+      box-shadow: 0 3px 0 #cbd5e1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: var(--ink-main);
+      padding: 0;
+    }
+
+    .mute-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #cbd5e1;
+    }
+
+    .stage-container {
+      width: 100%;
+      flex: 1 0 auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 4px 12px 16px;
+    }
+
+    .game-frame {
+      position: relative;
+      width: min(94vw, 430px, calc((100dvh - 165px) * 0.8));
+      min-width: 260px;
+      aspect-ratio: 4 / 5;
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      background: #faf8f5;
+      border: 3px solid var(--border-ink);
+      box-shadow: var(--card-shadow);
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    #gameCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      cursor: crosshair;
+    }
+
+    .overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 12px 11px;
+      background: rgba(250, 248, 245, 0.86);
+      text-align: center;
+      z-index: 10;
+      overflow: hidden;
+      transition: opacity 0.18s ease, visibility 0.18s ease;
+    }
+
+    .overlay.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .overlay-card {
+      width: 100%;
+      max-width: 344px;
+      max-height: 100%;
+      overflow-y: auto;
+      overflow-x: hidden;
+      container-type: inline-size;
+      background: var(--bg-card);
+      border: 3px solid var(--border-ink);
+      border-radius: var(--radius-lg);
+      padding: 13px 12px;
+      box-shadow: 0 6px 0 #cbd5e1;
+    }
+
+    .title-eyebrow {
+      display: inline-block;
+      font-size: clamp(0.62rem, 3.4cqi, 0.72rem);
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      color: #0369a1;
+      background: #e0f2fe;
+      border: 1.5px solid #7dd3fc;
+      padding: 2px 10px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+
+    .overlay h1 {
+      margin: 0 0 7px;
+      font-size: clamp(1.02rem, 6.4cqi, 1.44rem);
+      line-height: 1.26;
+      font-weight: 900;
+      color: var(--ink-main);
+      overflow-wrap: anywhere;
+    }
+
+    .howto-text {
+      margin: 0 0 12px;
+      font-size: clamp(0.73rem, 3.9cqi, 0.85rem);
+      line-height: 1.5;
+      color: var(--ink-muted);
+      overflow-wrap: anywhere;
+    }
+
+    .result-label {
+      font-size: clamp(0.62rem, 3.4cqi, 0.72rem);
+      font-weight: 900;
+      letter-spacing: 0.12em;
+      color: var(--ink-muted);
+      text-transform: uppercase;
+      margin-bottom: 5px;
+    }
+
+    .result-rank-badge {
+      display: inline-block;
+      max-width: 100%;
+      margin: 0 0 6px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: #fef3c7;
+      border: 2px solid var(--border-ink);
+      box-shadow: 0 3px 0 #e5c678;
+      color: #92400e;
+      font-size: clamp(0.72rem, 4.1cqi, 0.84rem);
+      line-height: 1.3;
+      font-weight: 900;
+      overflow-wrap: anywhere;
+    }
+
+    .result-rank-badge.hidden {
+      display: none;
+    }
+
+    .result-score {
+      max-width: 100%;
+      font-size: clamp(1.02rem, 6.6cqi, 1.48rem);
+      font-weight: 900;
+      line-height: 1.22;
+      color: var(--accent-primary);
+      margin: 0 0 8px;
+      white-space: normal;
+      overflow-wrap: anywhere;
+      word-break: keep-all;
+    }
+
+    .result-comment {
+      max-width: 100%;
+      margin: 0 0 10px;
+      font-size: clamp(0.72rem, 3.9cqi, 0.84rem);
+      line-height: 1.46;
+      color: var(--ink-main);
+      background: #f8fafc;
+      border: 2px solid #dbeafe;
+      border-radius: var(--radius-md);
+      padding: 7px 10px;
+      overflow-wrap: anywhere;
+    }
+
+    .btn-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      width: 100%;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: var(--radius-md);
+      border: 2.5px solid var(--border-ink);
+      font-family: inherit;
+      font-size: clamp(0.8rem, 4.4cqi, 0.92rem);
+      font-weight: 900;
+      cursor: pointer;
+      text-decoration: none;
+      transition: transform 0.1s ease, box-shadow 0.1s ease, filter 0.12s ease;
+    }
+
+    .btn:active {
+      transform: translateY(3px);
+    }
+
+    .btn-primary {
+      background: var(--accent-primary);
+      color: #ffffff;
+      box-shadow: 0 4px 0 var(--accent-primary-shadow);
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.05);
+    }
+
+    .btn-primary:active {
+      box-shadow: 0 1px 0 var(--accent-primary-shadow);
+    }
+
+    .btn-x {
+      background: var(--x-black);
+      color: #ffffff;
+      box-shadow: 0 4px 0 #000000;
+    }
+
+    .btn-x:hover {
+      background: #27272a;
+    }
+
+    .btn-x:active {
+      box-shadow: 0 1px 0 #000000;
+    }
+
+    .btn-portal {
+      background: #ffffff;
+      color: var(--ink-main);
+      box-shadow: 0 4px 0 #cbd5e1;
+      font-size: clamp(0.75rem, 4.0cqi, 0.85rem);
+      padding: 8px 10px;
+    }
+
+    .btn-portal:hover {
+      background: var(--accent-cream);
+    }
+
+    .btn-portal:active {
+      box-shadow: 0 1px 0 #cbd5e1;
+    }
+
+    .site-footer {
+      width: 100%;
+      max-width: 520px;
+      padding: 10px 16px 12px;
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+    }
+
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px 18px;
+      margin-bottom: 6px;
+    }
+
+    .footer-links a {
+      color: var(--ink-muted);
+      text-decoration: none;
+      font-weight: 700;
+    }
+
+    .footer-links a:hover {
+      color: var(--accent-primary);
+      text-decoration: underline;
+    }
+
+    .ad-banner-wrapper {
+      width: 100%;
+      margin-top: 18px;
+      padding: 12px 10px 16px;
+      background: #eef4f8;
+      border-top: 2px solid #d6e4ee;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .ad-label {
+      font-size: 0.65rem;
+      letter-spacing: 0.1em;
+      color: #64748b;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .ad-slot-box {
+      width: 100%;
+      max-width: 728px;
+      min-height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+  </style>
+</head>
+<body>
+  <header class="top-bar">
+    <a class="portal-back-link" data-portal-link data-portal-location="header" href="../index.html">
+      ← ゲーム一覧へ
+    </a>
+    <div class="top-right-group">
+      <span class="game-badge">鏡反転カット</span>
+      <button type="button" class="mute-btn" id="muteBtn" aria-label="サウンド切り替え" title="サウンド切り替え">
+        <svg id="muteIconOn" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+          <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+          <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+        </svg>
+        <svg id="muteIconOff" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="display:none;" aria-hidden="true">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+          <line x1="23" y1="9" x2="17" y2="15"/>
+          <line x1="17" y1="9" x2="23" y2="15"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="stage-container">
+    <div class="game-frame" id="gameFrame">
+      <canvas id="gameCanvas" width="800" height="1000" aria-label="鏡越し！前髪セルフカット"></canvas>
+
+      <section class="overlay" id="titleOverlay" aria-label="タイトル画面">
+        <div class="overlay-card">
+          <span class="title-eyebrow">MIRROR BRAIN BUG</span>
+          <h1 id="gameTitle">鏡越し！前髪セルフカット</h1>
+          <p class="howto-text" id="gameHowTo">下のパッドをなぞると鏡のハサミが左右逆に動く！オン眉に気をつけながら5束を緑の理想ラインへチョキッと揃えよう。</p>
+          <div class="btn-stack">
+            <button type="button" class="btn btn-primary" id="startBtn">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 4.5v15l13-7.5-13-7.5z"/></svg>
+              <span>鏡の前に立つ</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <section class="overlay hidden" id="resultOverlay" aria-label="リザルト画面">
+        <div class="overlay-card">
+          <div class="result-label">RESULT</div>
+          <div class="result-rank-badge hidden" id="resultRank"></div>
+          <p class="result-score" id="resultScore">0</p>
+          <p class="result-comment" id="resultComment">おつかれさま！</p>
+          <div class="btn-stack">
+            <a class="btn btn-x" id="shareXBtn" href="#" target="_blank" rel="noopener noreferrer">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+              <span>結果をポストする</span>
+            </a>
+            <button type="button" class="btn btn-primary" id="retryBtn">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+              <span>もう一回あそぶ</span>
+            </button>
+            <a class="btn btn-portal" id="portalResultBtn" data-portal-link data-portal-location="result" href="../index.html">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+              <span>他のミニゲームも遊ぶ</span>
+            </a>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <nav class="footer-links" aria-label="フッターリンク">
+      <a data-portal-link data-portal-location="footer" href="../index.html">ゲーム一覧</a>
+      <a href="https://x.com/ponpokoponchiz" target="_blank" rel="noopener noreferrer">制作者Xアカウント</a>
+      <a data-privacy-link href="../privacy.html">プライバシーポリシー</a>
+    </nav>
+    <div>© 10秒ミニゲーム工房</div>
+  </footer>
+
+  <aside class="ad-banner-wrapper" aria-label="広告">
+    <span class="ad-label">SPONSORED</span>
+    <div class="ad-slot-box">
+      <ins class="adsbygoogle"
+           style="display:block; width:100%; max-width:728px; height:60px;"
+           data-ad-client="ca-pub-XXXXXXXXXXXXXXXX"
+           data-ad-slot="0000000000"
+           data-ad-format="horizontal"
+           data-full-width-responsive="true"></ins>
+      <script>
+        try {
+          (adsbygoogle = window.adsbygoogle || []).push({});
+        } catch (e) {}
+      </script>
+    </div>
+  </aside>
+
+  <script>
+    window.GAME_CONFIG = {
+      id: 'game_007',
+      title: '鏡越し！前髪セルフカット',
+      howTo: '下のパッドをなぞると鏡のハサミが左右逆に動く！オン眉に気をつけながら5束を緑の理想ラインへチョキッと揃えよう。',
+      hashtags: 'クソゲー',
+      publicBaseUrl: 'https://Ara4M.github.io/X_games/'
+    };
+
+    function trackEvent(eventName, params = {}) {
+      const payload = Object.assign({
+        game_id: window.GAME_CONFIG?.id || 'unknown',
+        game_title: window.GAME_CONFIG?.title || document.title
+      }, params);
+      if (typeof window.gtag === 'function') {
+        window.gtag('event', eventName, payload);
+      } else {
+        console.debug('[trackEvent]', eventName, payload);
+      }
+    }
+    window.trackEvent = trackEvent;
+
+    function getShareUrl() {
+      const base = (window.GAME_CONFIG?.publicBaseUrl || '').replace(/\/+$/, '');
+      const isLocal = location.protocol === 'file:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+      if (!isLocal && location.href.startsWith('http')) {
+        return location.href.split('?')[0].split('#')[0];
+      }
+      const inGamesDir = /\/games\/[^/]+$/i.test(location.pathname.replace(/\\/g, '/'));
+      const fileName = location.pathname.replace(/\\/g, '/').split('/').pop() || `${window.GAME_CONFIG?.id || 'index'}.html`;
+      if (base && !base.includes('あなたのユーザー名')) {
+        return inGamesDir ? `${base}/games/${fileName}` : `${base}/${fileName}`;
+      }
+      return `${base || 'https://Ara4M.github.io/X_games'}/games/${window.GAME_CONFIG?.id || 'game_007'}.html`;
+    }
+
+    function showResult(scoreText, commentText, customShareMessage, rankTitle) {
+      const titleOverlay = document.getElementById('titleOverlay');
+      const resultOverlay = document.getElementById('resultOverlay');
+      const rankEl = document.getElementById('resultRank');
+      const scoreEl = document.getElementById('resultScore');
+      const commentEl = document.getElementById('resultComment');
+      const shareBtn = document.getElementById('shareXBtn');
+
+      if (rankEl) {
+        if (rankTitle) {
+          rankEl.textContent = String(rankTitle);
+          rankEl.classList.remove('hidden');
+        } else {
+          rankEl.textContent = '';
+          rankEl.classList.add('hidden');
+        }
+      }
+      scoreEl.textContent = String(scoreText);
+      commentEl.textContent = commentText || '';
+
+      const gameTitle = window.GAME_CONFIG?.title || document.title;
+      const rankPrefix = rankTitle ? `称号【${rankTitle}】獲得！\n` : '';
+      const defaultMsg = `${rankPrefix}【${gameTitle}】結果：${scoreText}！\n${commentText || ''}`;
+      const shareText = customShareMessage || defaultMsg;
+      const shareUrl = getShareUrl();
+      const hashtags = window.GAME_CONFIG?.hashtags ?? '';
+
+      const intentUrl = new URL('https://x.com/intent/tweet');
+      intentUrl.searchParams.set('text', shareText);
+      intentUrl.searchParams.set('url', shareUrl);
+      if (hashtags) {
+        intentUrl.searchParams.set('hashtags', hashtags);
+      }
+      shareBtn.href = intentUrl.toString();
+
+      titleOverlay.classList.add('hidden');
+      resultOverlay.classList.remove('hidden');
+
+      trackEvent('game_over', {
+        score: String(scoreText),
+        rank: rankTitle ? String(rankTitle) : 'none'
+      });
+    }
+    window.showResult = showResult;
+
+    function getCanvasPos(canvas, event) {
+      const rect = canvas.getBoundingClientRect();
+      const clientX = event.touches ? event.touches[0].clientX : event.clientX;
+      const clientY = event.touches ? event.touches[0].clientY : event.clientY;
+      return {
+        x: ((clientX - rect.left) / rect.width) * canvas.width,
+        y: ((clientY - rect.top) / rect.height) * canvas.height
+      };
+    }
+    window.getCanvasPos = getCanvasPos;
+
+    function initTemplateFramework() {
+      const normalizedPath = location.pathname.replace(/\\/g, '/');
+      const prefix = /\/games\/[^/]*$/i.test(normalizedPath) ? '../' : '';
+
+      document.querySelectorAll('[data-portal-link]').forEach((el) => {
+        el.setAttribute('href', `${prefix}index.html`);
+        el.addEventListener('click', () => {
+          trackEvent('click_portal', { location: el.dataset.portalLocation || 'unknown' });
+        });
+      });
+
+      document.querySelectorAll('[data-privacy-link]').forEach((el) => {
+        el.setAttribute('href', `${prefix}privacy.html`);
+      });
+
+      document.title = `${window.GAME_CONFIG.title} | 10秒ミニゲーム`;
+      document.getElementById('gameTitle').textContent = window.GAME_CONFIG.title;
+      document.getElementById('gameHowTo').textContent = window.GAME_CONFIG.howTo;
+
+      document.getElementById('shareXBtn').addEventListener('click', () => {
+        trackEvent('share_x', { score: document.getElementById('resultScore').textContent });
+      });
+
+      document.getElementById('startBtn').addEventListener('click', () => {
+        document.getElementById('titleOverlay').classList.add('hidden');
+        document.getElementById('resultOverlay').classList.add('hidden');
+        trackEvent('game_start', { trigger: 'start_button' });
+        if (typeof window.onGameStart === 'function') window.onGameStart();
+      });
+
+      document.getElementById('retryBtn').addEventListener('click', () => {
+        document.getElementById('resultOverlay').classList.add('hidden');
+        trackEvent('game_start', { trigger: 'retry_button' });
+        if (typeof window.onGameStart === 'function') window.onGameStart();
+      });
+    }
+    window.addEventListener('DOMContentLoaded', initTemplateFramework);
+  </script>
+
+  <!-- Step 3: コア操作・物理挙動・演出・音響 完全実装 (v1.0) -->
+  <script>
+    (function () {
+      const canvas = document.getElementById('gameCanvas');
+      const ctx = canvas.getContext('2d');
+      const W = 400;
+      const H = 500;
+      const SCALE = canvas.width / W;
+      const INK = '#2b1e16';
+
+      const MIRROR = { x: 44, y: 76, w: 312, h: 286, r: 24 };
+      const PAD_RECT = { x: 16, y: 382, w: 244, h: 104 };
+      const SNIP_BTN = { x: 270, y: 382, w: 114, h: 58 };
+      const FINISH_BTN = { x: 270, y: 448, w: 114, h: 38 };
+
+      const TARGET_Y = 230;
+      const TOO_SHORT_Y = 202;
+      const TIME_LIMIT = 28.0;
+
+      // ---------- Web Audio API 適応型モーニングBGM＋5種シンセSE ----------
+      let audioCtx = null;
+      let isMuted = false;
+      let bgmTimer = 0;
+      let bgmStep = 0;
+
+      function ensureAudio() {
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) audioCtx = new AC();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+      }
+
+      const muteBtn = document.getElementById('muteBtn');
+      const muteIconOn = document.getElementById('muteIconOn');
+      const muteIconOff = document.getElementById('muteIconOff');
+      muteBtn.addEventListener('click', () => {
+        ensureAudio();
+        isMuted = !isMuted;
+        muteIconOn.style.display = isMuted ? 'none' : 'block';
+        muteIconOff.style.display = isMuted ? 'block' : 'none';
+      });
+
+      function playTone(freq, dur, type, vol, freqEnd) {
+        if (isMuted || !audioCtx) return;
+        try {
+          const now = audioCtx.currentTime;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = type || 'sine';
+          osc.frequency.setValueAtTime(freq, now);
+          if (freqEnd) osc.frequency.exponentialRampToValueAtTime(Math.max(40, freqEnd), now + dur);
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.linearRampToValueAtTime(vol, now + 0.01);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + dur + 0.02);
+        } catch (e) {}
+      }
+
+      function playNoiseBurst(dur, highpassFreq, vol) {
+        if (isMuted || !audioCtx) return;
+        try {
+          const len = Math.floor(audioCtx.sampleRate * dur);
+          const buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+          const data = buf.getChannelData(0);
+          for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / len);
+          const src = audioCtx.createBufferSource();
+          src.buffer = buf;
+          const filter = audioCtx.createBiquadFilter();
+          filter.type = 'highpass';
+          filter.frequency.value = highpassFreq;
+          const gain = audioCtx.createGain();
+          gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur);
+          src.connect(filter);
+          filter.connect(gain);
+          gain.connect(audioCtx.destination);
+          src.start();
+        } catch (e) {}
+      }
+
+      function playSnipSE() {
+        playTone(2400, 0.065, 'triangle', 0.16, 860);
+        playNoiseBurst(0.055, 3600, 0.14);
+      }
+
+      function playWhoopsWarnSE() {
+        playTone(310, 0.16, 'sawtooth', 0.09, 285);
+        playTone(332, 0.16, 'sawtooth', 0.09, 305);
+      }
+
+      function playGaspFailSE() {
+        playTone(540, 0.24, 'sawtooth', 0.14, 170);
+        setTimeout(() => playTone(210, 0.34, 'triangle', 0.15, 95), 160);
+      }
+
+      function playStrandGoodSE() {
+        playTone(880, 0.11, 'sine', 0.11);
+        setTimeout(() => playTone(1174.66, 0.16, 'sine', 0.11), 65);
+      }
+
+      function playSalonFanfareSE() {
+        const notes = [523.25, 659.25, 783.99, 1046.5, 1318.51];
+        notes.forEach((f, i) => {
+          setTimeout(() => playTone(f, 0.28 + (i === 4 ? 0.32 : 0), 'triangle', 0.14), i * 85);
+        });
+      }
+
+      const BGM_MELODY = [523.25, 659.25, 783.99, 659.25, 587.33, 739.99, 880.0, 783.99];
+      const BGM_TENSE = [523.25, 554.37, 659.25, 554.37, 587.33, 622.25, 739.99, 622.25];
+
+      function updateBGM(dt) {
+        if (state !== 'playing' || isMuted || !audioCtx) return;
+        const nearDanger = bladeY < TOO_SHORT_Y + 14;
+        const lowTime = timeLeft < 7.0;
+        const interval = lowTime ? 0.21 : (nearDanger ? 0.25 : 0.34);
+        bgmTimer += dt;
+        if (bgmTimer >= interval) {
+          bgmTimer -= interval;
+          const seq = nearDanger ? BGM_TENSE : BGM_MELODY;
+          const freq = seq[bgmStep % seq.length];
+          playTone(freq, nearDanger ? 0.09 : 0.16, nearDanger ? 'square' : 'sine', nearDanger ? 0.028 : 0.04);
+          if (bgmStep % 2 === 0) {
+            playTone(freq * 0.5, 0.14, 'triangle', 0.032);
+          }
+          bgmStep += 1;
+        }
+      }
+
+      // ---------- Matter.js 物理ワールド（落下する毛束＆祝福紙吹雪） ----------
+      const { Engine, World, Bodies, Body } = Matter;
+      let engine = null;
+      let fallenHairs = [];
+      let confettiBodies = [];
+
+      function initPhysicsWorld() {
+        engine = Engine.create();
+        engine.gravity.y = 1.25;
+        const sinkFloor = Bodies.rectangle(W / 2, 372, W + 40, 20, { isStatic: true, restitution: 0.28, friction: 0.6 });
+        const leftWall = Bodies.rectangle(-10, H / 2, 20, H, { isStatic: true });
+        const rightWall = Bodies.rectangle(W + 10, H / 2, 20, H, { isStatic: true });
+        World.add(engine.world, [sinkFloor, leftWall, rightWall]);
+        fallenHairs = [];
+        confettiBodies = [];
+      }
+
+      function spawnFallenHair(cx, topY, height, slope) {
+        if (!engine) return;
+        const h = Math.max(8, Math.min(54, height));
+        const body = Bodies.rectangle(cx, topY + h * 0.5, 24, h, {
+          restitution: 0.25,
+          friction: 0.5,
+          frictionAir: 0.045,
+          angle: slope
+        });
+        Body.setVelocity(body, { x: (Math.random() - 0.5) * 1.4, y: 0.6 });
+        Body.setAngularVelocity(body, (Math.random() - 0.5) * 0.14);
+        World.add(engine.world, body);
+        fallenHairs.push({ body, w: 24, h });
+      }
+
+      function spawnSalonConfetti() {
+        if (!engine) return;
+        const colors = ['#38bdf8', '#fbbf24', '#f472b6', '#34d399', '#fb923c', '#ffffff'];
+        for (let i = 0; i < 42; i++) {
+          const x = 60 + Math.random() * 280;
+          const y = 70 + Math.random() * 60;
+          const body = Bodies.rectangle(x, y, 10, 6, {
+            restitution: 0.4,
+            frictionAir: 0.055,
+            angle: Math.random() * Math.PI
+          });
+          Body.setVelocity(body, {
+            x: (Math.random() - 0.5) * 4.2,
+            y: -2.2 - Math.random() * 3.4
+          });
+          Body.setAngularVelocity(body, (Math.random() - 0.5) * 0.25);
+          World.add(engine.world, body);
+          confettiBodies.push({ body, color: colors[i % colors.length], w: 10, h: 6 });
+        }
+      }
+
+      // ---------- ゲーム状態変数 ----------
+      let state = 'title'; // 'title' | 'playing' | 'drama_win' | 'drama_fail' | 'ended'
+      let failType = ''; // '' | 'onmayu' | 'jagged'
+      let resultShown = false;
+
+      let strands = [];
+      let totalSnips = 0;
+      let timeLeft = TIME_LIMIT;
+
+      // ハサミ物理（bladeX, bladeY が刃先カット中心点）
+      let padThumbX = 138;
+      let padThumbY = 434;
+      let isDraggingPad = false;
+      let activePointerId = null;
+
+      let mirrorTargetX = 200;
+      let mirrorTargetY = 248;
+      let bladeX = 200;
+      let bladeY = 248;
+      let scisVx = 0;
+      let scisVy = 0;
+      let scisTilt = 0;
+      let snipAnim = 0;
+      let snipBtnPress = 0;
+      let finishBtnPress = 0;
+
+      // 演出用
+      let simTime = 0;
+      let dramaTimer = 0;
+      let hitstopTimer = 0;
+      let shakeMag = 0;
+      let camZoom = 1.0;
+      let camFocusX = 200;
+      let camFocusY = 230;
+      let speechText = '鏡は左右が逆…慎重に！';
+      let speechTimer = 2.6;
+      let popups = [];
+      let sparkles = [];
+      let evalStats = { avgErr: 0, maxDiff: 0, cutCount: 0, shortestY: 265 };
+
+      function createInitialStrands() {
+        return [
+          { cx: 140, w: 30, rootY: 162, tipY: 262, cut: false, cutCount: 0, cutSlope: 0, wobble: 0 },
+          { cx: 170, w: 30, rootY: 160, tipY: 266, cut: false, cutCount: 0, cutSlope: 0, wobble: 0 },
+          { cx: 200, w: 30, rootY: 159, tipY: 269, cut: false, cutCount: 0, cutSlope: 0, wobble: 0 },
+          { cx: 230, w: 30, rootY: 160, tipY: 265, cut: false, cutCount: 0, cutSlope: 0, wobble: 0 },
+          { cx: 260, w: 30, rootY: 162, tipY: 261, cut: false, cutCount: 0, cutSlope: 0, wobble: 0 }
+        ];
+      }
+
+      function addPopup(x, y, text, color) {
+        popups.push({ x, y, text, color: color || '#0ea5e9', life: 1.0, vy: -34 });
+      }
+
+      function addSparkles(x, y, color, count) {
+        for (let i = 0; i < count; i++) {
+          const ang = (Math.PI * 2 * i) / count + Math.random() * 0.5;
+          const spd = 30 + Math.random() * 55;
+          sparkles.push({
+            x, y,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd,
+            size: 3 + Math.random() * 3,
+            color,
+            life: 0.75 + Math.random() * 0.35
+          });
+        }
+      }
+
+      function resetGame(nextState) {
+        initPhysicsWorld();
+        strands = createInitialStrands();
+        state = nextState || 'playing';
+        failType = '';
+        resultShown = false;
+        totalSnips = 0;
+        timeLeft = TIME_LIMIT;
+        padThumbX = 138;
+        padThumbY = 442;
+        isDraggingPad = false;
+        activePointerId = null;
+        mirrorTargetX = 200;
+        mirrorTargetY = 248;
+        bladeX = 200;
+        bladeY = 248;
+        scisVx = 0;
+        scisVy = 0;
+        scisTilt = 0;
+        snipAnim = 0;
+        snipBtnPress = 0;
+        finishBtnPress = 0;
+        dramaTimer = 0;
+        hitstopTimer = 0;
+        shakeMag = 0;
+        camZoom = 1.0;
+        camFocusX = 200;
+        camFocusY = 230;
+        speechText = '右へ動かすと鏡は左…！';
+        speechTimer = 3.2;
+        popups = [];
+        sparkles = [];
+        bgmTimer = 0;
+        bgmStep = 0;
+      }
+
+      function getTargetStrandIndex() {
+        let bestIdx = -1;
+        let bestDist = 20;
+        for (let i = 0; i < strands.length; i++) {
+          const d = Math.abs(bladeX - strands[i].cx);
+          if (d < bestDist) {
+            bestDist = d;
+            bestIdx = i;
+          }
+        }
+        return bestIdx;
+      }
+
+      function computeStats() {
+        let sumErr = 0;
+        let minY = 999;
+        let maxY = -999;
+        let cutCount = 0;
+        for (const s of strands) {
+          sumErr += Math.abs(s.tipY - TARGET_Y);
+          if (s.tipY < minY) minY = s.tipY;
+          if (s.tipY > maxY) maxY = s.tipY;
+          if (s.cut) cutCount += 1;
+        }
+        evalStats = {
+          avgErr: sumErr / strands.length,
+          maxDiff: maxY - minY,
+          cutCount,
+          shortestY: minY
+        };
+        return evalStats;
+      }
+
+      function performSnip() {
+        if (state !== 'playing') return;
+        ensureAudio();
+        snipAnim = 1.0;
+        snipBtnPress = 1.0;
+        playSnipSE();
+
+        const idx = getTargetStrandIndex();
+        if (idx === -1) {
+          addPopup(bladeX, bladeY - 12, '空振り！', '#94a3b8');
+          return;
+        }
+
+        const s = strands[idx];
+        // ハサミの傾きが乗ると切断面がわずかにズレる（静止して切るほど正確）
+        const slantOffset = Math.round(scisTilt * 16);
+        const cutY = Math.max(174, Math.min(278, bladeY + slantOffset));
+
+        if (cutY >= s.tipY - 3) {
+          addPopup(s.cx, bladeY - 10, '毛先に届かない！', '#64748b');
+          return;
+        }
+
+        const removedHeight = s.tipY - cutY;
+        spawnFallenHair(s.cx, cutY, removedHeight, scisTilt);
+
+        s.tipY = cutY;
+        s.cut = true;
+        s.cutCount += 1;
+        s.cutSlope = scisTilt;
+        s.wobble = 1.0;
+        totalSnips += 1;
+
+        hitstopTimer = 0.04;
+        shakeMag = Math.max(shakeMag, 3.5);
+
+        // オン眉切りすぎ即死チェック
+        if (s.tipY < TOO_SHORT_Y) {
+          playGaspFailSE();
+          triggerDramaFail('onmayu', s.cx, s.tipY);
+          return;
+        }
+
+        const err = Math.abs(s.tipY - TARGET_Y);
+        if (err <= 5) {
+          playStrandGoodSE();
+          addPopup(s.cx, s.tipY - 12, '完璧水平！', '#059669');
+          addSparkles(s.cx, s.tipY, '#34d399', 9);
+          speechText = 'おおっ！今の完璧かも！';
+          speechTimer = 1.8;
+        } else if (err <= 12) {
+          addPopup(s.cx, s.tipY - 12, 'いい感じ！', '#0284c7');
+          addSparkles(s.cx, s.tipY, '#38bdf8', 5);
+          speechText = '慎重に揃えていこう…';
+          speechTimer = 1.6;
+        } else if (s.tipY < TARGET_Y - 12) {
+          playWhoopsWarnSE();
+          addPopup(s.cx, s.tipY - 12, 'ちょい短い！', '#ea580c');
+          speechText = 'あっ短すぎた！？他も直す？';
+          speechTimer = 2.0;
+        } else {
+          addPopup(s.cx, s.tipY - 12, 'まだ長め', '#d97706');
+          speechText = 'もう数ミリ攻めるか…';
+          speechTimer = 1.6;
+        }
+
+        computeStats();
+      }
+
+      function triggerDramaFail(type, focusX, focusY) {
+        computeStats();
+        failType = type;
+        state = 'drama_fail';
+        dramaTimer = 0;
+        shakeMag = 11;
+        camFocusX = focusX || 200;
+        camFocusY = focusY || 220;
+        if (type === 'onmayu') {
+          speechText = 'うわああ！オン眉ワカメだ!!';
+        } else {
+          speechText = 'ガタガタのギザギザ前髪だ…';
+        }
+        speechTimer = 5.0;
+      }
+
+      function evaluateAndFinish() {
+        if (state !== 'playing') return;
+        ensureAudio();
+        finishBtnPress = 1.0;
+        const st = computeStats();
+
+        if (st.shortestY < TOO_SHORT_Y) {
+          playGaspFailSE();
+          triggerDramaFail('onmayu', 200, 210);
+          return;
+        }
+
+        if (st.cutCount === 0 || st.maxDiff > 24 || st.avgErr > 22) {
+          playGaspFailSE();
+          triggerDramaFail('jagged', 200, 232);
+          return;
+        }
+
+        // 成功！大げさなサロン祝福演出
+        failType = '';
+        state = 'drama_win';
+        dramaTimer = 0;
+        camFocusX = 200;
+        camFocusY = 230;
+        shakeMag = 4.5;
+        speechText = 'わあ！美容院帰りの水平だ!!';
+        speechTimer = 5.0;
+        playSalonFanfareSE();
+        spawnSalonConfetti();
+        addSparkles(200, 230, '#fbbf24', 18);
+      }
+
+      function getRankInfo() {
+        const st = computeStats();
+        const avgMm = (st.avgErr * 0.35).toFixed(1);
+        const diffMm = (st.maxDiff * 0.35).toFixed(1);
+
+        if (failType === 'onmayu') {
+          return {
+            rank: '修正地獄のオン眉パッツン',
+            score: `オン眉大惨事（カット${totalSnips}回）`,
+            comment: '右と左を揃えようと切り直した結果、前髪が眉上5センチのワカメ状態に！明日は帽子で出勤確定です。',
+            share: `鏡越しで前髪を切ろうとしたら左右反転バグで修正地獄に陥り、称号【修正地獄のオン眉パッツン】を獲得してしまった…明日は帽子で出ます。`
+          };
+        }
+        if (failType === 'jagged') {
+          return {
+            rank: '鏡反転バグの被害者',
+            score: `段差 ${diffMm}mm / 誤差 ${avgMm}mm`,
+            comment: '鏡の左右反転に脳がバグって前髪がギザギザのノコギリ状になりました。美容院の予約を入れましょう。',
+            share: `鏡越しの左右反転に脳が完全敗北して前髪が段差${diffMm}mmのギザギザに…称号【鏡反転バグの被害者】を獲得！`
+          };
+        }
+        if (st.avgErr <= 6 && st.maxDiff <= 8) {
+          return {
+            rank: '自宅洗面所のカリスマ美容師',
+            score: `黄金水平！誤差 ${avgMm}mm`,
+            comment: '鏡越しとは思えないミリ単位の黄金水平ライン！洗面所にサロンのスポットライトが降り注いでいます。',
+            share: `鏡越しの左右反転を完全攻略！誤差${avgMm}mmの黄金水平前髪で称号【自宅洗面所のカリスマ美容師】を獲得した！`
+          };
+        }
+        if (st.avgErr <= 12 && st.maxDiff <= 15) {
+          return {
+            rank: '洗面所の器用な理容見習い',
+            score: `水平成功！誤差 ${avgMm}mm`,
+            comment: '左右反転の脳バグを克服して綺麗なストレート前髪！朝の支度が10分短縮されました。',
+            share: `鏡越しセルフカット成功！誤差${avgMm}mmで称号【洗面所の器用な理容見習い】を獲得！思ったより脳がバグる。`
+          };
+        }
+        return {
+          rank: 'ギリギリ誤魔化せるセルフ勢',
+          score: `セーフ！誤差 ${avgMm}mm`,
+          comment: 'ちょっぴり斜めだけど、横に流せばたぶんバレない！勇気ある自宅カットでした。',
+          share: `鏡越しセルフカット、誤差${avgMm}mmで称号【ギリギリ誤魔化せるセルフ勢】を獲得！横に流せばバレないはず…`
+        };
+      }
+
+      function finishGame() {
+        if (resultShown) return;
+        resultShown = true;
+        // 重要：state を 'ended' に変える前にランク評価を確定させる
+        const info = getRankInfo();
+        state = 'ended';
+        showResult(info.score, info.comment, info.share, info.rank);
+      }
+
+      // ---------- 入力処理（親指1本＋PCマウス＆Spaceキー両対応） ----------
+      function hitRect(px, py, r) {
+        return px >= r.x && px <= r.x + r.w && py >= r.y && py <= r.y + r.h;
+      }
+
+      function updateMirrorTargetFromPointer(px, py) {
+        const padMinX = PAD_RECT.x + 22;
+        const padMaxX = PAD_RECT.x + PAD_RECT.w - 22;
+        const padMinY = PAD_RECT.y + 34;
+        const padMaxY = PAD_RECT.y + PAD_RECT.h - 24;
+        if (py >= PAD_RECT.y - 6) {
+          // 下部パッド操作：指の左右と鏡の中のハサミが完全左右反転！
+          const clampedX = Math.max(padMinX, Math.min(padMaxX, px));
+          const clampedY = Math.max(padMinY, Math.min(padMaxY, py));
+          padThumbX = clampedX;
+          padThumbY = clampedY;
+          const u = (clampedX - padMinX) / (padMaxX - padMinX);
+          const v = (clampedY - padMinY) / (padMaxY - padMinY);
+          mirrorTargetX = 274 - u * 148;
+          mirrorTargetY = 186 + v * 92;
+        } else {
+          // 鏡エリア直接ドラッグでも完全左右反転！
+          const invX = W - px;
+          mirrorTargetX = Math.max(120, Math.min(280, invX));
+          mirrorTargetY = Math.max(186, Math.min(278, py - 12));
+          const u = (274 - mirrorTargetX) / 148;
+          const v = (mirrorTargetY - 186) / 92;
+          padThumbX = padMinX + Math.max(0, Math.min(1, u)) * (padMaxX - padMinX);
+          padThumbY = padMinY + Math.max(0, Math.min(1, v)) * (padMaxY - padMinY);
+        }
+      }
+
+      canvas.addEventListener('pointerdown', (e) => {
+        if (state !== 'playing') return;
+        e.preventDefault();
+        ensureAudio();
+        const raw = getCanvasPos(canvas, e);
+        const px = raw.x / SCALE;
+        const py = raw.y / SCALE;
+
+        if (hitRect(px, py, SNIP_BTN)) {
+          performSnip();
+          return;
+        }
+        if (hitRect(px, py, FINISH_BTN)) {
+          const st = computeStats();
+          if (st.cutCount === 0) {
+            addPopup(FINISH_BTN.x + FINISH_BTN.w * 0.5, FINISH_BTN.y - 8, 'まず1束切ろう！', '#ea580c');
+            return;
+          }
+          evaluateAndFinish();
+          return;
+        }
+
+        isDraggingPad = true;
+        activePointerId = e.pointerId;
+        try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+        updateMirrorTargetFromPointer(px, py);
+      });
+
+      canvas.addEventListener('pointermove', (e) => {
+        if (state !== 'playing') return;
+        if (!isDraggingPad) return;
+        if (activePointerId !== null && e.pointerId !== activePointerId) return;
+        e.preventDefault();
+        const raw = getCanvasPos(canvas, e);
+        updateMirrorTargetFromPointer(raw.x / SCALE, raw.y / SCALE);
+      });
+
+      function endDrag(e) {
+        if (activePointerId !== null && e.pointerId !== activePointerId) return;
+        isDraggingPad = false;
+        activePointerId = null;
+      }
+      canvas.addEventListener('pointerup', endDrag);
+      canvas.addEventListener('pointercancel', endDrag);
+
+      window.addEventListener('keydown', (e) => {
+        if (state !== 'playing') return;
+        if (e.code === 'Space') {
+          e.preventDefault();
+          performSnip();
+        } else if (e.code === 'Enter') {
+          e.preventDefault();
+          if (computeStats().cutCount > 0) evaluateAndFinish();
+        }
+      });
+
+      // ---------- 描画ヘルパー ----------
+      function roundRectPath(c, x, y, w, h, r) {
+        const rr = Math.min(r, w / 2, h / 2);
+        c.beginPath();
+        c.moveTo(x + rr, y);
+        c.lineTo(x + w - rr, y);
+        c.quadraticCurveTo(x + w, y, x + w, y + rr);
+        c.lineTo(x + w, y + h - rr);
+        c.quadraticCurveTo(x + w, y + h, x + w - rr, y + h);
+        c.lineTo(x + rr, y + h);
+        c.quadraticCurveTo(x, y + h, x, y + h - rr);
+        c.lineTo(x, y + rr);
+        c.quadraticCurveTo(x, y, x + rr, y);
+        c.closePath();
+      }
+
+      function drawBathroomWall() {
+        const bgGrad = ctx.createLinearGradient(0, 0, 0, H);
+        bgGrad.addColorStop(0, '#f8fbfe');
+        bgGrad.addColorStop(0.75, '#eef6fc');
+        bgGrad.addColorStop(1, '#e2eef7');
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, W, H);
+
+        const tile = 26;
+        for (let row = 0; row < 15; row++) {
+          for (let col = 0; col < 16; col++) {
+            const tx = col * tile;
+            const ty = row * tile;
+            const alt = (row + col) % 3;
+            ctx.fillStyle = alt === 0 ? '#ffffff' : (alt === 1 ? '#e6f4fe' : '#f3f9fd');
+            ctx.fillRect(tx + 1, ty + 1, tile - 2, tile - 2);
+          }
+        }
+        ctx.strokeStyle = 'rgba(148, 190, 218, 0.32)';
+        ctx.lineWidth = 1;
+        for (let x = 0; x <= W; x += tile) {
+          ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, 372); ctx.stroke();
+        }
+        for (let y = 0; y <= 372; y += tile) {
+          ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+        }
+
+        // 朝の斜め窓光
+        const sunGrad = ctx.createLinearGradient(0, 0, 260, 260);
+        sunGrad.addColorStop(0, 'rgba(255, 250, 230, 0.48)');
+        sunGrad.addColorStop(1, 'rgba(255, 250, 230, 0)');
+        ctx.fillStyle = sunGrad;
+        ctx.beginPath();
+        ctx.moveTo(0, 0); ctx.lineTo(240, 0); ctx.lineTo(400, 240); ctx.lineTo(0, 170);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      function drawVanityAndProps() {
+        ctx.fillStyle = 'rgba(43, 30, 22, 0.08)';
+        ctx.fillRect(0, 366, W, 12);
+
+        const counterGrad = ctx.createLinearGradient(0, 368, 0, 500);
+        counterGrad.addColorStop(0, '#ffffff');
+        counterGrad.addColorStop(0.2, '#f8fafc');
+        counterGrad.addColorStop(1, '#e6eef5');
+        ctx.fillStyle = counterGrad;
+        ctx.fillRect(0, 368, W, 132);
+
+        ctx.strokeStyle = INK;
+        ctx.lineWidth = 2.8;
+        ctx.beginPath(); ctx.moveTo(0, 368); ctx.lineTo(W, 368); ctx.stroke();
+
+        // 左小物：ピンク歯ブラシコップ（4層）
+        ctx.save();
+        ctx.translate(28, 344);
+        ctx.fillStyle = 'rgba(43, 30, 22, 0.16)';
+        ctx.beginPath(); ctx.ellipse(0, 28, 18, 4.5, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.save();
+        ctx.rotate(-0.22);
+        ctx.fillStyle = '#34d399';
+        roundRectPath(ctx, -4, -28, 5.5, 40, 2.5);
+        ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 1.8; ctx.stroke();
+        ctx.fillStyle = '#ffffff';
+        roundRectPath(ctx, -6.5, -26, 5.5, 9, 2);
+        ctx.fill(); ctx.stroke();
+        ctx.restore();
+        ctx.save();
+        ctx.rotate(0.18);
+        ctx.fillStyle = '#fbbf24';
+        roundRectPath(ctx, 2, -24, 5.5, 38, 2.5);
+        ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 1.8; ctx.stroke();
+        ctx.fillStyle = '#ffffff';
+        roundRectPath(ctx, 4.5, -22, 5.5, 8.5, 2);
+        ctx.fill(); ctx.stroke();
+        ctx.restore();
+        const cupG = ctx.createLinearGradient(-15, 0, 15, 0);
+        cupG.addColorStop(0, '#fbcfe8');
+        cupG.addColorStop(0.5, '#f9a8d4');
+        cupG.addColorStop(1, '#f472b6');
+        ctx.fillStyle = cupG;
+        ctx.beginPath();
+        ctx.moveTo(-15, 0); ctx.lineTo(15, 0); ctx.lineTo(12, 27);
+        ctx.quadraticCurveTo(0, 30, -12, 27); ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = INK; ctx.lineWidth = 2; ctx.stroke();
+        ctx.fillStyle = 'rgba(255,255,255,0.65)';
+        roundRectPath(ctx, -10, 4, 3.5, 17, 1.8); ctx.fill();
+        ctx.restore();
+
+        // 右小物：ハンドソープボトル（4層）
+        ctx.save();
+        ctx.translate(372, 344);
+        ctx.fillStyle = 'rgba(43, 30, 22, 0.16)';
+        ctx.beginPath(); ctx.ellipse(0, 28, 17, 4.5, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        roundRectPath(ctx, -3.5, -17, 7, 11, 2); ctx.fill();
+        ctx.strokeStyle = INK; ctx.lineWidth = 1.8; ctx.stroke();
+        roundRectPath(ctx, -11, -21, 16, 5.5, 2.5); ctx.fill(); ctx.stroke();
+        const soapG = ctx.createLinearGradient(-14, 0, 14, 0);
+        soapG.addColorStop(0, '#ffffff');
+        soapG.addColorStop(0.7, '#e2f2fa');
+        soapG.addColorStop(1, '#bae6fd');
+        ctx.fillStyle = soapG;
+        roundRectPath(ctx, -14, -6, 28, 33, 7); ctx.fill();
+        ctx.strokeStyle = INK; ctx.lineWidth = 2; ctx.stroke();
+        ctx.fillStyle = '#a7f3d0';
+        roundRectPath(ctx, -9, 6, 18, 13, 3); ctx.fill();
+        ctx.strokeStyle = INK; ctx.lineWidth = 1.3; ctx.stroke();
+        ctx.fillStyle = 'rgba(255,255,255,0.75)';
+        roundRectPath(ctx, -10, -2, 3.5, 22, 1.8); ctx.fill();
+        ctx.restore();
+      }
+
+      function drawScissors(bx, by, tilt, openAng) {
+        // bx, by は刃先カット中心点
+        ctx.save();
+        ctx.translate(bx, by);
+        ctx.rotate(tilt);
+
+        // 支点は刃先から右へ +26px
+        ctx.translate(26, 0);
+
+        // Layer 1: 接地影
+        ctx.save();
+        ctx.translate(3, 6);
+        ctx.fillStyle = 'rgba(43, 30, 22, 0.18)';
+        ctx.beginPath(); ctx.ellipse(12, 3, 42, 12, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+
+        // 上刃＋リングA
+        ctx.save();
+        ctx.rotate(-openAng * 0.5);
+        const bladeG1 = ctx.createLinearGradient(-34, -6, 10, 4);
+        bladeG1.addColorStop(0, '#f8fafc');
+        bladeG1.addColorStop(0.6, '#cbd5e1');
+        bladeG1.addColorStop(1, '#94a3b8');
+        ctx.fillStyle = bladeG1;
+        ctx.beginPath();
+        ctx.moveTo(-36, -1);
+        ctx.quadraticCurveTo(-18, -9, 14, -4);
+        ctx.lineTo(14, 3);
+        ctx.lineTo(-36, -1);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = INK; ctx.lineWidth = 2; ctx.stroke();
+        ctx.strokeStyle = 'rgba(255,255,255,0.88)';
+        ctx.lineWidth = 1.3;
+        ctx.beginPath(); ctx.moveTo(-28, -2.5); ctx.lineTo(6, -3); ctx.stroke();
+
+        ctx.strokeStyle = '#64748b'; ctx.lineWidth = 4.6; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(12, -1); ctx.lineTo(35, -8); ctx.stroke();
+        ctx.fillStyle = '#38bdf8';
+        ctx.beginPath(); ctx.ellipse(45, -12, 12.5, 8.5, -0.2, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = INK; ctx.lineWidth = 2.1; ctx.stroke();
+        ctx.fillStyle = '#f0f9ff';
+        ctx.beginPath(); ctx.ellipse(45, -12, 6, 4.2, -0.2, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = INK; ctx.lineWidth = 1.5; ctx.stroke();
+        ctx.restore();
+
+        // 下刃＋リングB
+        ctx.save();
+        ctx.rotate(openAng * 0.5);
+        const bladeG2 = ctx.createLinearGradient(-34, 6, 10, -4);
+        bladeG2.addColorStop(0, '#ffffff');
+        bladeG2.addColorStop(0.5, '#dbeafe');
+        bladeG2.addColorStop(1, '#94a3b8');
+        ctx.fillStyle = bladeG2;
+        ctx.beginPath();
+        ctx.moveTo(-36, 1);
+        ctx.quadraticCurveTo(-18, 9, 14, 4);
+        ctx.lineTo(14, -3);
+        ctx.lineTo(-36, 1);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = INK; ctx.lineWidth = 2; ctx.stroke();
+
+        ctx.strokeStyle = '#64748b'; ctx.lineWidth = 4.6; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(12, 1); ctx.lineTo(35, 8); ctx.stroke();
+        ctx.fillStyle = '#0ea5e9';
+        ctx.beginPath(); ctx.ellipse(45, 12, 12.5, 8.5, 0.2, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = INK; ctx.lineWidth = 2.1; ctx.stroke();
+        ctx.fillStyle = '#f0f9ff';
+        ctx.beginPath(); ctx.ellipse(45, 12, 6, 4.2, 0.2, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = INK; ctx.lineWidth = 1.5; ctx.stroke();
+        ctx.restore();
+
+        // 支点ネジ
+        ctx.fillStyle = '#fbbf24';
+        ctx.beginPath(); ctx.arc(4, 0, 3.6, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = INK; ctx.lineWidth = 1.6; ctx.stroke();
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath(); ctx.arc(3, -1, 1.2, 0, Math.PI * 2); ctx.fill();
+
+        // 刃先狙い照準マーク（-26, 0 が実際のカット位置）
+        ctx.strokeStyle = by < TOO_SHORT_Y ? '#ef4444' : '#0ea5e9';
+        ctx.lineWidth = 1.8;
+        ctx.beginPath(); ctx.arc(-26, 0, 5.2, 0, Math.PI * 2); ctx.stroke();
+        ctx.fillStyle = by < TOO_SHORT_Y ? '#ef4444' : '#0ea5e9';
+        ctx.beginPath(); ctx.arc(-26, 0, 1.8, 0, Math.PI * 2); ctx.fill();
+
+        ctx.restore();
+      }
+
+      function drawMirrorAndCharacter() {
+        const hoverIdx = state === 'playing' ? getTargetStrandIndex() : -1;
+
+        // 鏡ドロップシャドウ
+        ctx.fillStyle = 'rgba(43, 30, 22, 0.14)';
+        roundRectPath(ctx, MIRROR.x + 5, MIRROR.y + 7, MIRROR.w, MIRROR.h, MIRROR.r);
+        ctx.fill();
+
+        // ナチュラルウッド鏡枠
+        const woodG = ctx.createLinearGradient(MIRROR.x, MIRROR.y, MIRROR.x + MIRROR.w, MIRROR.y + MIRROR.h);
+        woodG.addColorStop(0, '#ecc08d');
+        woodG.addColorStop(0.5, '#d89b62');
+        woodG.addColorStop(1, '#b8763e');
+        ctx.fillStyle = woodG;
+        roundRectPath(ctx, MIRROR.x, MIRROR.y, MIRROR.w, MIRROR.h, MIRROR.r);
+        ctx.fill();
+        ctx.strokeStyle = INK;
+        ctx.lineWidth = 3;
+        ctx.stroke();
+
+        ctx.strokeStyle = 'rgba(255, 248, 232, 0.55)';
+        ctx.lineWidth = 2;
+        roundRectPath(ctx, MIRROR.x + 4, MIRROR.y + 4, MIRROR.w - 8, MIRROR.h - 8, MIRROR.r - 3);
+        ctx.stroke();
+
+        const ix = MIRROR.x + 12;
+        const iy = MIRROR.y + 12;
+        const iw = MIRROR.w - 24;
+        const ih = MIRROR.h - 24;
+        const ir = MIRROR.r - 8;
+
+        ctx.save();
+        roundRectPath(ctx, ix, iy, iw, ih, ir);
+        ctx.clip();
+
+        // 鏡ガラス面
+        const glassG = ctx.createLinearGradient(ix, iy, ix, iy + ih);
+        if (state === 'drama_win') {
+          glassG.addColorStop(0, '#fffbeb');
+          glassG.addColorStop(1, '#fef3c7');
+        } else if (state === 'drama_fail') {
+          glassG.addColorStop(0, '#e2e8f0');
+          glassG.addColorStop(1, '#cbd5e1');
+        } else {
+          glassG.addColorStop(0, '#f5fbff');
+          glassG.addColorStop(1, '#dfeff8');
+        }
+        ctx.fillStyle = glassG;
+        ctx.fillRect(ix, iy, iw, ih);
+
+        // 成功時サロン後光サンバースト
+        if (state === 'drama_win') {
+          ctx.save();
+          ctx.translate(200, 230);
+          ctx.rotate(simTime * 0.55);
+          for (let r = 0; r < 12; r++) {
+            ctx.rotate((Math.PI * 2) / 12);
+            ctx.fillStyle = 'rgba(251, 191, 36, 0.24)';
+            ctx.beginPath();
+            ctx.moveTo(0, 0); ctx.lineTo(-18, -220); ctx.lineTo(18, -220); ctx.closePath();
+            ctx.fill();
+          }
+          ctx.restore();
+        } else {
+          // 鏡面斜め反射光
+          ctx.fillStyle = 'rgba(255,255,255,0.45)';
+          ctx.beginPath();
+          ctx.moveTo(ix + 18, iy); ctx.lineTo(ix + 78, iy);
+          ctx.lineTo(ix + 8, iy + ih); ctx.lineTo(ix - 30, iy + ih);
+          ctx.closePath(); ctx.fill();
+          ctx.beginPath();
+          ctx.moveTo(ix + 96, iy); ctx.lineTo(ix + 116, iy);
+          ctx.lineTo(ix + 46, iy + ih); ctx.lineTo(ix + 26, iy + ih);
+          ctx.closePath(); ctx.fill();
+        }
+
+        // === 鏡の中の自分（4層＋プロシージャル動的表情） ===
+        const cx = 200;
+        const headCy = 240;
+
+        // 1) パジャマ胴体
+        const shirtG = ctx.createLinearGradient(cx - 80, 310, cx + 80, 370);
+        shirtG.addColorStop(0, '#93c5fd');
+        shirtG.addColorStop(1, '#60a5fa');
+        ctx.fillStyle = shirtG;
+        ctx.beginPath();
+        ctx.moveTo(cx - 88, 372);
+        ctx.quadraticCurveTo(cx - 78, 316, cx - 28, 312);
+        ctx.lineTo(cx + 28, 312);
+        ctx.quadraticCurveTo(cx + 78, 316, cx + 88, 372);
+        ctx.closePath();
+        ctx.fill();
+        ctx.save();
+        ctx.clip();
+        ctx.fillStyle = 'rgba(255,255,255,0.35)';
+        for (let sx = cx - 80; sx <= cx + 80; sx += 18) ctx.fillRect(sx, 310, 7, 65);
+        ctx.restore();
+        ctx.strokeStyle = INK; ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.moveTo(cx - 88, 372);
+        ctx.quadraticCurveTo(cx - 78, 316, cx - 28, 312);
+        ctx.lineTo(cx + 28, 312);
+        ctx.quadraticCurveTo(cx + 78, 316, cx + 88, 372);
+        ctx.stroke();
+
+        // 首＆襟
+        ctx.fillStyle = '#f3c196';
+        roundRectPath(ctx, cx - 18, 294, 36, 30, 8); ctx.fill();
+        ctx.strokeStyle = INK; ctx.lineWidth = 2.4; ctx.stroke();
+        ctx.fillStyle = 'rgba(180, 108, 65, 0.25)';
+        ctx.beginPath(); ctx.ellipse(cx, 304, 17, 7, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath(); ctx.moveTo(cx - 24, 311); ctx.lineTo(cx, 330); ctx.lineTo(cx - 32, 336); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(cx + 24, 311); ctx.lineTo(cx, 330); ctx.lineTo(cx + 32, 336); ctx.closePath(); ctx.fill(); ctx.stroke();
+
+        // 2) 後ろ髪ボブ
+        const backHairG = ctx.createLinearGradient(cx, 128, cx, 325);
+        backHairG.addColorStop(0, '#6a4024');
+        backHairG.addColorStop(0.55, '#4b2b16');
+        backHairG.addColorStop(1, '#361d0d');
+        ctx.fillStyle = backHairG;
+        ctx.beginPath();
+        ctx.moveTo(cx - 88, 240);
+        ctx.bezierCurveTo(cx - 94, 152, cx - 44, 128, cx, 128);
+        ctx.bezierCurveTo(cx + 44, 128, cx + 94, 152, cx + 88, 240);
+        ctx.bezierCurveTo(cx + 92, 286, cx + 78, 312, cx + 58, 316);
+        ctx.lineTo(cx - 58, 316);
+        ctx.bezierCurveTo(cx - 78, 312, cx - 92, 286, cx - 88, 240);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = INK; ctx.lineWidth = 2.8; ctx.stroke();
+
+        // 両耳
+        [-69, 69].forEach((dx) => {
+          ctx.fillStyle = '#fbd4ae';
+          ctx.beginPath();
+          ctx.ellipse(cx + dx, headCy + 10, 12, 16, dx < 0 ? -0.15 : 0.15, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = INK; ctx.lineWidth = 2.4; ctx.stroke();
+        });
+
+        // 3) 顔ベース（4層）
+        const skinG = ctx.createRadialGradient(cx - 12, headCy - 18, 12, cx, headCy + 6, 80);
+        skinG.addColorStop(0, '#ffeed9');
+        skinG.addColorStop(0.65, '#fdd6b1');
+        skinG.addColorStop(1, '#f3be91');
+        ctx.fillStyle = skinG;
+        ctx.beginPath();
+        ctx.moveTo(cx - 66, headCy - 10);
+        ctx.bezierCurveTo(cx - 68, headCy - 68, cx + 68, headCy - 68, cx + 66, headCy - 10);
+        ctx.bezierCurveTo(cx + 66, headCy + 42, cx + 34, headCy + 64, cx, headCy + 64);
+        ctx.bezierCurveTo(cx - 34, headCy + 64, cx - 66, headCy + 42, cx - 66, headCy - 10);
+        ctx.closePath();
+        ctx.fill();
+        // 失敗時ガーン青ざめグラデ
+        if (state === 'drama_fail') {
+          ctx.save();
+          ctx.clip();
+          const paleG = ctx.createLinearGradient(cx, headCy - 65, cx, headCy + 10);
+          paleG.addColorStop(0, 'rgba(59, 130, 246, 0.36)');
+          paleG.addColorStop(1, 'rgba(59, 130, 246, 0)');
+          ctx.fillStyle = paleG;
+          ctx.fillRect(cx - 70, headCy - 70, 140, 85);
+          ctx.restore();
+        }
+        ctx.strokeStyle = INK; ctx.lineWidth = 2.8;
+        ctx.beginPath();
+        ctx.moveTo(cx - 66, headCy - 10);
+        ctx.bezierCurveTo(cx - 68, headCy - 68, cx + 68, headCy - 68, cx + 66, headCy - 10);
+        ctx.bezierCurveTo(cx + 66, headCy + 42, cx + 34, headCy + 64, cx, headCy + 64);
+        ctx.bezierCurveTo(cx - 34, headCy + 64, cx - 66, headCy + 42, cx - 66, headCy - 10);
+        ctx.closePath();
+        ctx.stroke();
+
+        // ほっぺ
+        const blushAlpha = state === 'drama_win' ? 0.45 : (state === 'drama_fail' ? 0.08 : 0.28);
+        ctx.fillStyle = `rgba(248, 113, 113, ${blushAlpha})`;
+        ctx.beginPath(); ctx.ellipse(cx - 38, headCy + 28, 13, 7, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(cx + 38, headCy + 28, 13, 7, 0, 0, Math.PI * 2); ctx.fill();
+
+        // 動的表情パラメータ
+        const dangerClose = state === 'playing' && bladeY < TOO_SHORT_Y + 14;
+        const lookDx = Math.max(-4.2, Math.min(4.2, (bladeX - cx) * 0.045));
+        const lookDy = Math.max(-3.6, Math.min(3.0, (bladeY - (headCy + 14)) * 0.05));
+
+        // 眉
+        ctx.strokeStyle = '#3d2412';
+        ctx.lineWidth = 3.2;
+        ctx.lineCap = 'round';
+        if (state === 'drama_fail') {
+          // 驚愕ハの字眉
+          ctx.beginPath(); ctx.moveTo(cx - 42, headCy - 1); ctx.quadraticCurveTo(cx - 28, headCy - 12, cx - 14, headCy - 7); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(cx + 14, headCy - 7); ctx.quadraticCurveTo(cx + 28, headCy - 12, cx + 42, headCy - 1); ctx.stroke();
+        } else if (state === 'drama_win') {
+          // 晴れやかアーチ眉
+          ctx.beginPath(); ctx.moveTo(cx - 42, headCy - 5); ctx.quadraticCurveTo(cx - 28, headCy - 12, cx - 15, headCy - 5); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(cx + 15, headCy - 5); ctx.quadraticCurveTo(cx + 28, headCy - 12, cx + 42, headCy - 5); ctx.stroke();
+        } else if (dangerClose) {
+          // 緊張の困り眉
+          ctx.beginPath(); ctx.moveTo(cx - 42, headCy + 1); ctx.quadraticCurveTo(cx - 28, headCy - 5, cx - 15, headCy - 5); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(cx + 15, headCy - 5); ctx.quadraticCurveTo(cx + 28, headCy - 5, cx + 42, headCy + 1); ctx.stroke();
+        } else {
+          ctx.beginPath(); ctx.moveTo(cx - 42, headCy - 2); ctx.quadraticCurveTo(cx - 28, headCy - 7, cx - 15, headCy - 1); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(cx + 15, headCy - 1); ctx.quadraticCurveTo(cx + 28, headCy - 7, cx + 42, headCy - 2); ctx.stroke();
+        }
+
+        // 目
+        [-28, 28].forEach((ex) => {
+          if (state === 'drama_win') {
+            // 満面の笑顔アーチ目
+            ctx.strokeStyle = INK;
+            ctx.lineWidth = 3.2;
+            ctx.beginPath();
+            ctx.arc(cx + ex, headCy + 18, 10, Math.PI * 1.12, Math.PI * 1.88);
+            ctx.stroke();
+          } else {
+            const eyeRy = state === 'drama_fail' ? 13 : (dangerClose ? 9 : 11);
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath(); ctx.ellipse(cx + ex, headCy + 15, 12, eyeRy, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = INK; ctx.lineWidth = 2.2; ctx.stroke();
+
+            if (state === 'drama_fail') {
+              // ショック点目
+              ctx.fillStyle = INK;
+              ctx.beginPath(); ctx.arc(cx + ex, headCy + 15, 3.2, 0, Math.PI * 2); ctx.fill();
+            } else {
+              ctx.fillStyle = '#2b1e16';
+              ctx.beginPath(); ctx.arc(cx + ex + lookDx, headCy + 15 + lookDy, 6.0, 0, Math.PI * 2); ctx.fill();
+              ctx.fillStyle = '#ffffff';
+              ctx.beginPath(); ctx.arc(cx + ex + lookDx + 2.1, headCy + 13 + lookDy, 2.2, 0, Math.PI * 2); ctx.fill();
+              ctx.beginPath(); ctx.arc(cx + ex + lookDx - 1.6, headCy + 17 + lookDy, 1.0, 0, Math.PI * 2); ctx.fill();
+            }
+          }
+        });
+
+        // 鼻＆動的口
+        ctx.strokeStyle = '#c88d67';
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(cx, headCy + 23); ctx.lineTo(cx - 2, headCy + 29); ctx.stroke();
+        ctx.strokeStyle = INK;
+        ctx.lineWidth = 2.4;
+        if (state === 'drama_fail') {
+          // 大絶叫の口
+          ctx.fillStyle = '#ef4444';
+          ctx.beginPath(); ctx.ellipse(cx, headCy + 45, 13, 10, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.stroke();
+        } else if (state === 'drama_win') {
+          ctx.fillStyle = '#fb7185';
+          ctx.beginPath();
+          ctx.moveTo(cx - 14, headCy + 39);
+          ctx.quadraticCurveTo(cx, headCy + 56, cx + 14, headCy + 39);
+          ctx.closePath();
+          ctx.fill(); ctx.stroke();
+        } else if (dangerClose) {
+          // 緊張の波口
+          ctx.beginPath();
+          ctx.moveTo(cx - 11, headCy + 43);
+          ctx.quadraticCurveTo(cx - 5, headCy + 40, cx, headCy + 43);
+          ctx.quadraticCurveTo(cx + 5, headCy + 46, cx + 11, headCy + 43);
+          ctx.stroke();
+        } else {
+          ctx.beginPath();
+          ctx.moveTo(cx - 9, headCy + 43);
+          ctx.quadraticCurveTo(cx, headCy + 40, cx + 9, headCy + 43);
+          ctx.stroke();
+        }
+
+        // 冷や汗（緊張時または失敗時）
+        if (dangerClose || state === 'drama_fail' || isDraggingPad) {
+          ctx.save();
+          const dropY = headCy + 10 + ((simTime * 16) % 10);
+          ctx.translate(cx + 51, dropY);
+          ctx.fillStyle = '#7dd3fc';
+          ctx.beginPath();
+          ctx.moveTo(0, -8); ctx.bezierCurveTo(5.5, 0, 5.5, 6.5, 0, 6.5); ctx.bezierCurveTo(-5.5, 6.5, -5.5, 0, 0, -8);
+          ctx.closePath(); ctx.fill();
+          ctx.strokeStyle = '#0284c7'; ctx.lineWidth = 1.5; ctx.stroke();
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath(); ctx.arc(-1.6, 1, 1.4, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+        }
+
+        // サイド髪
+        [-1, 1].forEach((dir) => {
+          ctx.fillStyle = backHairG;
+          ctx.beginPath();
+          ctx.moveTo(cx + dir * 70, 158);
+          ctx.quadraticCurveTo(cx + dir * 80, 210, cx + dir * 67, 272);
+          ctx.quadraticCurveTo(cx + dir * 56, 240, cx + dir * 56, 175);
+          ctx.closePath();
+          ctx.fill();
+          ctx.strokeStyle = INK; ctx.lineWidth = 2.2; ctx.stroke();
+        });
+
+        // 4) 前髪5束（頭頂と滑らかにつながる4層有機シルエット）
+        // まず頭頂ベースを塗り、各束のトップ境界線を消して自然につなぐ
+        const crownBaseG = ctx.createLinearGradient(cx, 126, cx, 180);
+        crownBaseG.addColorStop(0, '#74482a');
+        crownBaseG.addColorStop(1, '#58341c');
+        ctx.fillStyle = crownBaseG;
+        ctx.beginPath();
+        ctx.ellipse(cx, 166, 76, 36, 0, Math.PI, Math.PI * 2);
+        ctx.closePath();
+        ctx.fill();
+
+        strands.forEach((s, idx) => {
+          const half = s.w * 0.54;
+          const sway = Math.sin(simTime * 16 + idx) * s.wobble * 3.5;
+          const leftY = s.tipY - s.cutSlope * 10;
+          const rightY = s.tipY + s.cutSlope * 10;
+
+          // Layer 1: おでこに落ちる毛影
+          ctx.fillStyle = 'rgba(130, 75, 40, 0.16)';
+          ctx.beginPath();
+          ctx.moveTo(s.cx - half + 2, s.rootY);
+          ctx.quadraticCurveTo(s.cx - half + sway, (s.rootY + s.tipY) * 0.55, s.cx - half + 3 + sway, leftY + 5);
+          ctx.lineTo(s.cx + half - 3 + sway, rightY + 5);
+          ctx.quadraticCurveTo(s.cx + half + sway, (s.rootY + s.tipY) * 0.55, s.cx + half - 2, s.rootY);
+          ctx.closePath();
+          ctx.fill();
+
+          // Layer 2: 豊かな茶髪グラデーション
+          const hGrad = ctx.createLinearGradient(s.cx, s.rootY, s.cx, s.tipY);
+          hGrad.addColorStop(0, '#623b20');
+          hGrad.addColorStop(0.55, '#4d2d17');
+          hGrad.addColorStop(1, '#391f0e');
+          ctx.fillStyle = hGrad;
+
+          ctx.beginPath();
+          ctx.moveTo(s.cx - half, s.rootY - 4);
+          ctx.quadraticCurveTo(s.cx - half - 1.5 + sway, (s.rootY + s.tipY) * 0.55, s.cx - half + 2.5 + sway, leftY);
+          if (s.cut) {
+            ctx.lineTo(s.cx + half - 2.5 + sway, rightY);
+          } else {
+            ctx.quadraticCurveTo(s.cx + sway, s.tipY + 7, s.cx + half - 2.5 + sway, rightY);
+          }
+          ctx.quadraticCurveTo(s.cx + half + 1.5 + sway, (s.rootY + s.tipY) * 0.55, s.cx + half, s.rootY - 4);
+          ctx.closePath();
+          ctx.fill();
+
+          // 狙い中ハイライト枠
+          if (idx === hoverIdx && state === 'playing') {
+            ctx.fillStyle = 'rgba(56, 189, 248, 0.22)';
+            ctx.fill();
+          }
+
+          // Layer 3: 上辺を描かず左右と毛先だけくっきりアウトライン（チョコバー感排除！）
+          ctx.strokeStyle = INK;
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.moveTo(s.cx - half, s.rootY + 4);
+          ctx.quadraticCurveTo(s.cx - half - 1.5 + sway, (s.rootY + s.tipY) * 0.55, s.cx - half + 2.5 + sway, leftY);
+          if (s.cut) {
+            ctx.lineTo(s.cx + half - 2.5 + sway, rightY);
+          } else {
+            ctx.quadraticCurveTo(s.cx + sway, s.tipY + 7, s.cx + half - 2.5 + sway, rightY);
+          }
+          ctx.quadraticCurveTo(s.cx + half + 1.5 + sway, (s.rootY + s.tipY) * 0.55, s.cx + half, s.rootY + 4);
+          ctx.stroke();
+
+          // 繊細な毛流れ線
+          ctx.strokeStyle = 'rgba(255, 224, 194, 0.16)';
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.moveTo(s.cx - 3, s.rootY + 8);
+          ctx.quadraticCurveTo(s.cx - 4 + sway * 0.5, (s.rootY + s.tipY) * 0.55, s.cx - 2 + sway, s.tipY - 6);
+          ctx.stroke();
+
+          // Layer 4: 天使の輪ツヤハイライト
+          ctx.fillStyle = 'rgba(255, 232, 204, 0.34)';
+          ctx.beginPath();
+          ctx.ellipse(s.cx - 1, s.rootY + 20 + (idx % 2) * 2.5, 9.5, 3.6, -0.08, 0, Math.PI * 2);
+          ctx.fill();
+
+          // 狙っている束のリアルタイム切断プレビュー線
+          if (idx === hoverIdx && state === 'playing' && bladeY < s.tipY - 3) {
+            ctx.save();
+            ctx.strokeStyle = bladeY < TOO_SHORT_Y ? '#ef4444' : '#38bdf8';
+            ctx.lineWidth = 2.4;
+            ctx.setLineDash([3, 2]);
+            ctx.beginPath();
+            ctx.moveTo(s.cx - half + 1, bladeY);
+            ctx.lineTo(s.cx + half - 1, bladeY);
+            ctx.stroke();
+            ctx.restore();
+          }
+        });
+
+        // 頭頂アウトライン＆天使の輪アーチ
+        ctx.strokeStyle = INK;
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.ellipse(cx, 166, 76, 36, 0, Math.PI * 1.03, Math.PI * 1.97);
+        ctx.stroke();
+        // 分け目ハイライト
+        ctx.fillStyle = 'rgba(255, 236, 212, 0.25)';
+        ctx.beginPath();
+        ctx.ellipse(cx - 18, 146, 24, 5, -0.18, 0, Math.PI * 2);
+        ctx.fill();
+
+        // ガイドライン（理想ライン＆オン眉NGライン）
+        if (state === 'playing' || state === 'title') {
+          ctx.save();
+          ctx.setLineDash([5, 4]);
+          ctx.strokeStyle = 'rgba(239, 68, 68, 0.72)';
+          ctx.lineWidth = 1.7;
+          ctx.beginPath(); ctx.moveTo(116, TOO_SHORT_Y); ctx.lineTo(284, TOO_SHORT_Y); ctx.stroke();
+
+          ctx.strokeStyle = 'rgba(16, 185, 129, 0.92)';
+          ctx.lineWidth = 2.2;
+          ctx.beginPath(); ctx.moveTo(116, TARGET_Y); ctx.lineTo(284, TARGET_Y); ctx.stroke();
+          ctx.setLineDash([]);
+
+          ctx.font = '900 9.5px sans-serif';
+          ctx.textAlign = 'right';
+          ctx.fillStyle = '#dc2626';
+          ctx.fillText('オン眉NG', 112, TOO_SHORT_Y + 3);
+          ctx.fillStyle = '#059669';
+          ctx.fillText('理想ライン', 112, TARGET_Y + 3);
+          ctx.restore();
+        }
+
+        // 吹き出し（鏡上部・枠ステッカーと一切重ならない位置）
+        if (speechTimer > 0 && speechText) {
+          ctx.save();
+          ctx.font = '900 10.5px sans-serif';
+          const tw = Math.min(246, ctx.measureText(speechText).width + 22);
+          const bx = cx - tw / 2;
+          const by = 100;
+          ctx.fillStyle = state === 'drama_fail' ? '#fee2e2' : (state === 'drama_win' ? '#fef3c7' : '#ffffff');
+          roundRectPath(ctx, bx, by, tw, 24, 12);
+          ctx.fill();
+          ctx.strokeStyle = INK; ctx.lineWidth = 2; ctx.stroke();
+          ctx.fillStyle = state === 'drama_fail' ? '#b91c1c' : INK;
+          ctx.textAlign = 'center';
+          ctx.fillText(speechText, cx, by + 16);
+          ctx.restore();
+        }
+
+        // オン眉失敗時：おでこのコミカル光沢キラリ＋両手で頭を抱えるパニックポーズ
+        if (state === 'drama_fail' && failType === 'onmayu') {
+          ctx.save();
+          // おでこキラリ4芒星
+          const gx = camFocusX;
+          const gy = Math.max(198, camFocusY + 14);
+          const pulse = 1 + Math.sin(simTime * 22) * 0.22;
+          ctx.translate(gx, gy);
+          ctx.scale(pulse, pulse);
+          ctx.fillStyle = '#fef08a';
+          ctx.strokeStyle = '#ca8a04';
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          for (let i = 0; i < 4; i++) {
+            const a = (i * Math.PI) / 2;
+            ctx.lineTo(Math.cos(a) * 12, Math.sin(a) * 12);
+            ctx.lineTo(Math.cos(a + Math.PI / 4) * 3.5, Math.sin(a + Math.PI / 4) * 3.5);
+          }
+          ctx.closePath();
+          ctx.fill(); ctx.stroke();
+          ctx.restore();
+
+          // 両手で頭を抱えるパニック手（4層イラスト）
+          [-1, 1].forEach((dir) => {
+            ctx.save();
+            ctx.translate(cx + dir * 72, headCy + 24);
+            ctx.rotate(dir * -0.32);
+            ctx.fillStyle = '#93c5fd';
+            roundRectPath(ctx, -14, 10, 28, 56, 12);
+            ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 2.4; ctx.stroke();
+            ctx.fillStyle = '#fdd6b1';
+            ctx.beginPath(); ctx.ellipse(0, 6, 15, 13, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = INK; ctx.lineWidth = 2.4; ctx.stroke();
+            ctx.restore();
+          });
+        }
+
+        // 成功時：完璧水平ラインのゴールデンキラリ走査線
+        if (state === 'drama_win') {
+          const sweepX = 128 + ((simTime * 160) % 144);
+          ctx.save();
+          const lineG = ctx.createLinearGradient(125, TARGET_Y, 275, TARGET_Y);
+          lineG.addColorStop(0, 'rgba(251, 191, 36, 0)');
+          lineG.addColorStop(0.5, 'rgba(254, 240, 138, 0.95)');
+          lineG.addColorStop(1, 'rgba(251, 191, 36, 0)');
+          ctx.strokeStyle = lineG;
+          ctx.lineWidth = 3.5;
+          ctx.beginPath(); ctx.moveTo(125, TARGET_Y); ctx.lineTo(275, TARGET_Y); ctx.stroke();
+
+          ctx.translate(sweepX, TARGET_Y);
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          for (let i = 0; i < 4; i++) {
+            const a = (i * Math.PI) / 2;
+            ctx.lineTo(Math.cos(a) * 10, Math.sin(a) * 10);
+            ctx.lineTo(Math.cos(a + Math.PI / 4) * 2.8, Math.sin(a + Math.PI / 4) * 2.8);
+          }
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // 切り落とされて落下する毛束（有機的な房シルエット・4層描画）
+        for (const fh of fallenHairs) {
+          ctx.save();
+          ctx.translate(fh.body.position.x, fh.body.position.y);
+          ctx.rotate(fh.body.angle);
+          const hw = fh.w * 0.5;
+          const hh = fh.h * 0.5;
+          const fg = ctx.createLinearGradient(0, -hh, 0, hh);
+          fg.addColorStop(0, '#5a361d');
+          fg.addColorStop(1, '#361d0d');
+          ctx.fillStyle = fg;
+          ctx.beginPath();
+          ctx.moveTo(-hw + 1, -hh);
+          ctx.lineTo(hw - 1, -hh);
+          ctx.quadraticCurveTo(hw + 1, 0, hw - 3, hh - 2);
+          ctx.lineTo(hw * 0.35, hh - 6);
+          ctx.lineTo(0, hh + 2);
+          ctx.lineTo(-hw * 0.35, hh - 6);
+          ctx.lineTo(-hw + 3, hh - 2);
+          ctx.quadraticCurveTo(-hw - 1, 0, -hw + 1, -hh);
+          ctx.closePath();
+          ctx.fill();
+          ctx.strokeStyle = INK; ctx.lineWidth = 1.5; ctx.stroke();
+          // 微細なハイライト
+          ctx.strokeStyle = 'rgba(255, 224, 194, 0.28)';
+          ctx.lineWidth = 1.1;
+          ctx.beginPath(); ctx.moveTo(-2, -hh + 3); ctx.lineTo(-1, hh - 5); ctx.stroke();
+          ctx.restore();
+        }
+
+        // 4層シルバー理容バサミ（成功演出中はスッと退場して水平前髪を主役に！）
+        if (state !== 'drama_win') {
+          const tremorX = state === 'playing' ? Math.sin(simTime * 5.2) * 1.4 : 0;
+          const tremorY = state === 'playing' ? Math.cos(simTime * 6.3) * 1.3 : 0;
+          const openAng = Math.max(0.02, 0.36 * (1 - snipAnim));
+          drawScissors(bladeX + tremorX, bladeY + tremorY, scisTilt, openAng);
+
+          // 手元ブレ安定度バッジ（静止して切ると正確になるアフォーダンス）
+          if (state === 'playing') {
+            const speed = Math.hypot(scisVx, scisVy);
+            const steady = speed < 22;
+            ctx.save();
+            ctx.font = '900 8.8px sans-serif';
+            ctx.textAlign = 'left';
+            const badgeX = Math.min(286, bladeX + 18);
+            const badgeY = bladeY - 22;
+            ctx.fillStyle = steady ? 'rgba(209, 250, 229, 0.92)' : 'rgba(254, 226, 226, 0.92)';
+            roundRectPath(ctx, badgeX, badgeY - 10, 48, 15, 7);
+            ctx.fill();
+            ctx.strokeStyle = steady ? '#059669' : '#dc2626';
+            ctx.lineWidth = 1.2;
+            ctx.stroke();
+            ctx.fillStyle = steady ? '#047857' : '#b91c1c';
+            ctx.textAlign = 'center';
+            ctx.fillText(steady ? 'ピタッ!' : 'ブレ注意', badgeX + 24, badgeY + 0.5);
+            ctx.restore();
+          }
+        }
+
+        // 鏡ガラス内リム影
+        ctx.strokeStyle = 'rgba(43, 30, 22, 0.14)';
+        ctx.lineWidth = 4;
+        roundRectPath(ctx, ix, iy, iw, ih, ir);
+        ctx.stroke();
+
+        ctx.restore(); // 鏡クリップ終了
+
+        // 鏡内枠アウトライン
+        ctx.strokeStyle = INK;
+        ctx.lineWidth = 2.2;
+        roundRectPath(ctx, ix, iy, iw, ih, ir);
+        ctx.stroke();
+
+        // 鏡上部ステッカー（ズーム時もHUD下に潜り込まない位置）
+        ctx.fillStyle = '#fef3c7';
+        roundRectPath(ctx, 134, 71, 132, 20, 10);
+        ctx.fill();
+        ctx.strokeStyle = INK; ctx.lineWidth = 2; ctx.stroke();
+        ctx.fillStyle = '#92400e';
+        ctx.font = '900 10px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('鏡越し（左右反転！）', 200, 84.5);
+      }
+
+      function drawConfettiAndFX() {
+        // Matter.js 紙吹雪
+        for (const cf of confettiBodies) {
+          ctx.save();
+          ctx.translate(cf.body.position.x, cf.body.position.y);
+          ctx.rotate(cf.body.angle);
+          ctx.fillStyle = cf.color;
+          ctx.fillRect(-cf.w * 0.5, -cf.h * 0.5, cf.w, cf.h);
+          ctx.strokeStyle = INK; ctx.lineWidth = 1;
+          ctx.strokeRect(-cf.w * 0.5, -cf.h * 0.5, cf.w, cf.h);
+          ctx.restore();
+        }
+
+        // キラキラ星パーティクル
+        for (const sp of sparkles) {
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, sp.life);
+          ctx.translate(sp.x, sp.y);
+          ctx.fillStyle = sp.color;
+          ctx.beginPath();
+          for (let i = 0; i < 4; i++) {
+            const a = (i * Math.PI) / 2;
+            ctx.lineTo(Math.cos(a) * sp.size * 1.5, Math.sin(a) * sp.size * 1.5);
+            ctx.lineTo(Math.cos(a + Math.PI / 4) * sp.size * 0.45, Math.sin(a + Math.PI / 4) * sp.size * 0.45);
+          }
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // ポップアップ文字
+        for (const p of popups) {
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, Math.min(1, p.life * 1.3));
+          ctx.font = '900 13px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 3.5;
+          ctx.strokeText(p.text, p.x, p.y);
+          ctx.fillStyle = p.color;
+          ctx.fillText(p.text, p.x, p.y);
+          ctx.restore();
+        }
+
+        // クライマックス祝福／失敗バナー（中央ゴールド／レッドリボン）
+        if (state === 'drama_win' || state === 'drama_fail') {
+          const isWin = state === 'drama_win';
+          const bannerY = 304;
+          ctx.save();
+          ctx.fillStyle = isWin ? '#fef3c7' : '#fee2e2';
+          roundRectPath(ctx, 26, bannerY, 348, 52, 16);
+          ctx.fill();
+          ctx.strokeStyle = INK; ctx.lineWidth = 3; ctx.stroke();
+
+          ctx.fillStyle = isWin ? '#b45309' : '#dc2626';
+          ctx.font = '900 18px sans-serif';
+          ctx.textAlign = 'center';
+          const titleTxt = isWin ? '祝・黄金の水平前髪!!' : (failType === 'onmayu' ? 'オン眉ワカメ大惨事!!' : '鏡反転ギザギザ惨事!!');
+          ctx.fillText(titleTxt, 200, bannerY + 25);
+
+          ctx.fillStyle = INK;
+          ctx.font = '900 11px sans-serif';
+          const subTxt = isWin
+            ? `平均誤差 ${(evalStats.avgErr * 0.35).toFixed(1)}mm！自宅洗面所にサロンの奇跡！`
+            : (failType === 'onmayu' ? '修正しようとして取り返しがつかなくなった…' : `前髪の段差 ${(evalStats.maxDiff * 0.35).toFixed(1)}mm…美容院へ急げ！`);
+          ctx.fillText(subTxt, 200, bannerY + 43);
+          ctx.restore();
+        }
+      }
+
+      function drawHudAndThumbZone() {
+        const st = computeStats();
+
+        // 上部HUDカード
+        ctx.fillStyle = '#ffffff';
+        roundRectPath(ctx, 14, 10, 372, 48, 13);
+        ctx.fill();
+        ctx.strokeStyle = INK; ctx.lineWidth = 2.4; ctx.stroke();
+
+        ctx.fillStyle = INK;
+        ctx.font = '900 12px sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText(`カット済み：${st.cutCount} / 5束`, 25, 29);
+
+        // 残り時間
+        ctx.fillStyle = timeLeft < 7 ? '#dc2626' : '#0369a1';
+        ctx.font = '900 12px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(`残り ${Math.max(0, timeLeft).toFixed(1)}s`, 196, 29);
+
+        // 5束ステータスドット
+        for (let i = 0; i < 5; i++) {
+          const dx = 282 + i * 19;
+          const s = strands[i];
+          let col = '#e2e8f0';
+          if (s.cut) {
+            const err = Math.abs(s.tipY - TARGET_Y);
+            col = s.tipY < TOO_SHORT_Y ? '#ef4444' : (err <= 10 ? '#10b981' : '#f59e0b');
+          }
+          ctx.fillStyle = col;
+          ctx.beginPath(); ctx.arc(dx, 24, 6.2, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = INK; ctx.lineWidth = 1.6; ctx.stroke();
+        }
+
+        // 目標進捗サブ行（2束以上カット時はリアルタイム水平ズレを表示！）
+        let hudHint = '目標：全5束を緑の理想ラインへ（赤ライン上は即NG!）';
+        let hudHintCol = '#64748b';
+        if (st.cutCount >= 2) {
+          const cutTips = strands.filter((x) => x.cut).map((x) => x.tipY);
+          const cutDiffMm = ((Math.max(...cutTips) - Math.min(...cutTips)) * 0.35).toFixed(1);
+          if (st.cutCount === 5) {
+            hudHint = `5束完了! 水平ズレ ${cutDiffMm}mm → 「仕上がり確認!」を押そう`;
+            hudHintCol = Number(cutDiffMm) <= 3.0 ? '#059669' : '#d97706';
+          } else {
+            hudHint = `現在の水平ズレ：${cutDiffMm}mm（2.8mm以下でカリスマ称号!）`;
+            hudHintCol = Number(cutDiffMm) <= 2.8 ? '#059669' : '#d97706';
+          }
+        }
+        ctx.fillStyle = hudHintCol;
+        ctx.font = '900 10.2px sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText(hudHint, 25, 48);
+
+        // 下部左：指先反転パッド
+        ctx.fillStyle = isDraggingPad ? '#f0f9ff' : '#fffdf8';
+        roundRectPath(ctx, PAD_RECT.x, PAD_RECT.y, PAD_RECT.w, PAD_RECT.h, 15);
+        ctx.fill();
+        ctx.strokeStyle = INK; ctx.lineWidth = 2.4; ctx.stroke();
+
+        ctx.fillStyle = '#0369a1';
+        ctx.font = '900 10.2px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('指先パッド（指と鏡のハサミは左右逆！）', PAD_RECT.x + PAD_RECT.w * 0.5, PAD_RECT.y + 16);
+
+        // 内側トラック枠（指・鏡マーカーが文字と絶対に重ならない安全領域）
+        ctx.fillStyle = '#f8fafc';
+        roundRectPath(ctx, PAD_RECT.x + 8, PAD_RECT.y + 22, PAD_RECT.w - 16, PAD_RECT.h - 38, 10);
+        ctx.fill();
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
+
+        // 水平ガイド線（緑の理想ライン対応位置）
+        const idealPadY = PAD_RECT.y + 34 + ((TARGET_Y - 186) / 92) * (PAD_RECT.h - 58);
+        ctx.strokeStyle = 'rgba(16, 185, 129, 0.45)';
+        ctx.lineWidth = 1.6;
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.moveTo(PAD_RECT.x + 16, idealPadY);
+        ctx.lineTo(PAD_RECT.x + PAD_RECT.w - 16, idealPadY);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // 反転ペア可視化：青いゴースト（鏡のハサミX）＆オレンジの実指（自分の親指）
+        const invThumbX = PAD_RECT.x + PAD_RECT.w - (padThumbX - PAD_RECT.x);
+        ctx.strokeStyle = 'rgba(14, 165, 233, 0.35)';
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.moveTo(padThumbX, padThumbY);
+        ctx.lineTo(invThumbX, padThumbY);
+        ctx.stroke();
+
+        // 鏡のハサミX位置の小さなゴースト丸
+        ctx.fillStyle = 'rgba(14, 165, 233, 0.22)';
+        ctx.beginPath(); ctx.arc(invThumbX, padThumbY, 8.5, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#0284c7'; ctx.lineWidth = 1.6; ctx.stroke();
+        ctx.fillStyle = '#0369a1';
+        ctx.font = '900 8px sans-serif';
+        ctx.fillText('鏡', invThumbX, padThumbY + 3);
+
+        // 自分の親指サークル（4層立体）
+        ctx.fillStyle = 'rgba(43, 30, 22, 0.16)';
+        ctx.beginPath(); ctx.arc(padThumbX + 2, padThumbY + 3, 12.5, 0, Math.PI * 2); ctx.fill();
+        const thG = ctx.createRadialGradient(padThumbX - 3, padThumbY - 3, 2, padThumbX, padThumbY, 12.5);
+        thG.addColorStop(0, '#ffedd5');
+        thG.addColorStop(1, '#fdba74');
+        ctx.fillStyle = thG;
+        ctx.beginPath(); ctx.arc(padThumbX, padThumbY, 12.5, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = INK; ctx.lineWidth = 2.1; ctx.stroke();
+        ctx.fillStyle = INK;
+        ctx.font = '900 9px sans-serif';
+        ctx.fillText('指', padThumbX, padThumbY + 3);
+
+        ctx.fillStyle = '#64748b';
+        ctx.font = '800 9.2px sans-serif';
+        ctx.fillText('← 指を右へ ＝ 鏡ハサミは左へ →', PAD_RECT.x + PAD_RECT.w * 0.5, PAD_RECT.y + 98);
+
+        // 下部右上：チョキッ！ボタン（押し込み影付き）
+        const sPush = snipBtnPress * 3;
+        ctx.fillStyle = '#0369a1';
+        roundRectPath(ctx, SNIP_BTN.x, SNIP_BTN.y + 4, SNIP_BTN.w, SNIP_BTN.h, 13);
+        ctx.fill();
+        ctx.fillStyle = '#0ea5e9';
+        roundRectPath(ctx, SNIP_BTN.x, SNIP_BTN.y + sPush, SNIP_BTN.w, SNIP_BTN.h, 13);
+        ctx.fill();
+        ctx.strokeStyle = INK; ctx.lineWidth = 2.4; ctx.stroke();
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '900 16px sans-serif';
+        ctx.fillText('チョキッ！', SNIP_BTN.x + SNIP_BTN.w * 0.5, SNIP_BTN.y + sPush + 30);
+        ctx.font = '800 9.5px sans-serif';
+        ctx.fillStyle = '#e0f2fe';
+        ctx.fillText('(Space / タップ)', SNIP_BTN.x + SNIP_BTN.w * 0.5, SNIP_BTN.y + sPush + 46);
+
+        // 下部右下：仕上がり確認ボタン（5束完了で金色パルス！）
+        const fPush = finishBtnPress * 2.5;
+        const readyAll = st.cutCount === 5;
+        const pulse = readyAll ? Math.sin(simTime * 7) * 0.5 + 0.5 : 0;
+        ctx.fillStyle = readyAll ? '#b45309' : '#cbd5e1';
+        roundRectPath(ctx, FINISH_BTN.x, FINISH_BTN.y + 3, FINISH_BTN.w, FINISH_BTN.h, 11);
+        ctx.fill();
+        ctx.fillStyle = readyAll ? (pulse > 0.5 ? '#fde68a' : '#fef3c7') : (st.cutCount > 0 ? '#fef3c7' : '#f1f5f9');
+        roundRectPath(ctx, FINISH_BTN.x, FINISH_BTN.y + fPush, FINISH_BTN.w, FINISH_BTN.h, 11);
+        ctx.fill();
+        ctx.strokeStyle = INK; ctx.lineWidth = 2.2; ctx.stroke();
+        ctx.fillStyle = st.cutCount > 0 ? '#92400e' : '#94a3b8';
+        ctx.font = '900 12px sans-serif';
+        ctx.fillText(readyAll ? '仕上がり確認!' : '仕上がり確認', FINISH_BTN.x + FINISH_BTN.w * 0.5, FINISH_BTN.y + fPush + 23);
+      }
+
+      // ---------- メイン更新＆描画ループ ----------
+      let lastTime = performance.now();
+
+      function update(rawDt) {
+        if (hitstopTimer > 0) {
+          hitstopTimer -= rawDt;
+          return;
+        }
+
+        const timeScale = (state === 'drama_win' || state === 'drama_fail') ? 0.26 : 1.0;
+        const dt = rawDt * timeScale;
+        simTime += dt;
+
+        // 物理ステップ（Matter.js）
+        if (engine) {
+          Engine.update(engine, dt * 1000);
+        }
+
+        // 各種アニメ減衰
+        snipAnim = Math.max(0, snipAnim - rawDt * 6.5);
+        snipBtnPress = Math.max(0, snipBtnPress - rawDt * 7.0);
+        finishBtnPress = Math.max(0, finishBtnPress - rawDt * 7.0);
+        shakeMag = Math.max(0, shakeMag - rawDt * 24);
+        if (speechTimer > 0) speechTimer -= rawDt;
+
+        for (const s of strands) {
+          s.wobble = Math.max(0, s.wobble - rawDt * 2.8);
+        }
+
+        // ポップアップ＆キラキラ更新
+        for (let i = popups.length - 1; i >= 0; i--) {
+          popups[i].y += popups[i].vy * rawDt;
+          popups[i].life -= rawDt * 1.15;
+          if (popups[i].life <= 0) popups.splice(i, 1);
+        }
+        for (let i = sparkles.length - 1; i >= 0; i--) {
+          sparkles[i].x += sparkles[i].vx * dt;
+          sparkles[i].y += sparkles[i].vy * dt;
+          sparkles[i].life -= rawDt * 1.1;
+          if (sparkles[i].life <= 0) sparkles.splice(i, 1);
+        }
+
+        if (state === 'playing') {
+          // ハサミのバネ追従慣性＋傾き
+          const ax = (mirrorTargetX - bladeX) * 20;
+          const ay = (mirrorTargetY - bladeY) * 22;
+          scisVx = (scisVx + ax * rawDt) * Math.exp(-6.8 * rawDt);
+          scisVy = (scisVy + ay * rawDt) * Math.exp(-7.2 * rawDt);
+          bladeX = Math.max(116, Math.min(284, bladeX + scisVx * rawDt));
+          bladeY = Math.max(184, Math.min(282, bladeY + scisVy * rawDt));
+          scisTilt = Math.max(-0.24, Math.min(0.24, -scisVx * 0.0011));
+
+          timeLeft -= rawDt;
+          if (timeLeft <= 0) {
+            timeLeft = 0;
+            evaluateAndFinish();
+          }
+          updateBGM(rawDt);
+        } else if (state === 'drama_win' || state === 'drama_fail') {
+          dramaTimer += rawDt;
+          const targetZoom = state === 'drama_fail' ? 1.07 : 1.05;
+          camZoom += (targetZoom - camZoom) * Math.min(1, rawDt * 5.0);
+          if (dramaTimer >= 1.85) {
+            finishGame();
+          }
+        }
+      }
+
+      function render() {
+        ctx.save();
+        ctx.scale(SCALE, SCALE);
+
+        // カメラズーム＆スクリーンシェイク
+        const sx = (Math.random() - 0.5) * shakeMag;
+        const sy = (Math.random() - 0.5) * shakeMag;
+        ctx.save();
+        ctx.translate(camFocusX + sx, camFocusY + sy);
+        ctx.scale(camZoom, camZoom);
+        ctx.translate(-camFocusX, -camFocusY);
+
+        drawBathroomWall();
+        drawVanityAndProps();
+        drawMirrorAndCharacter();
+        ctx.restore();
+
+        // HUD・操作パッド・演出オーバーレイは常に画面固定座標で視認性維持
+        drawHudAndThumbZone();
+        drawConfettiAndFX();
+
+        ctx.restore();
+      }
+
+      function loop(now) {
+        const rawDt = Math.min(0.05, (now - lastTime) / 1000);
+        lastTime = now;
+        update(rawDt);
+        render();
+        requestAnimationFrame(loop);
+      }
+
+      window.onGameStart = function () {
+        ensureAudio();
+        resetGame('playing');
+      };
+
+      resetGame('title');
+      requestAnimationFrame(loop);
+    })();
+  </script>
+</body>
+</html>

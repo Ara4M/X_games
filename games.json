@@ -74,6 +74,18 @@
       "path": "games/game_006.html",
       "tags": ["Matter.js", "軟体バランス", "日常もどかしさ"],
       "created_at": "2026-12-02"
+    },
+    {
+      "id": "game_007",
+      "title": "鏡越し！前髪セルフカット",
+      "description": "指を右へ動かすと鏡のハサミは左へ動く！左右反転の脳バグと手元慣性を抑え、オン眉パッツン大惨事を避けて5束を理想ラインへ水平カットせよ！",
+      "theme": "洗面所の鏡を見ながら自分で前髪を切ろうとして左右反転で脳がバグり修正地獄に陥る日常もどかしさ",
+      "mechanic": "Matter.js落下毛束＆祝福紙吹雪＋鏡越し左右反転ミラー操作＋バネ慣性ブレ＆オン眉即死判定",
+      "preview": "games/game_007_preview.png",
+      "accent_color": "#0ea5e9",
+      "path": "games/game_007.html",
+      "tags": ["Matter.js", "左右反転", "日常もどかしさ"],
+      "created_at": "2026-12-02"
     }
   ]
 }
