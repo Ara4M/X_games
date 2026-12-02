@@ -1,0 +1,1975 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ラーメン限界湯切り！ | 10秒ミニゲーム</title>
+  <meta name="description" content="長押しして極狭ゾーンで離せ！5連続の激ムズ湯切りで水滴を成層圏までぶち上げろ！振りすぎると麺が客の顔面に飛ぶ物理バカゲー！" />
+
+  <!-- OGP -->
+  <meta property="og:title" content="ラーメン限界湯切り！ | 10秒ミニゲーム" />
+  <meta property="og:description" content="長押し→極狭ゾーンで離す激ムズ5連湯切り！弱すぎるとシャバシャバ、振りすぎると客の顔面に麺が飛ぶ！" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+
+  <!-- Matter.js 2D Physics Engine (CDN) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.20.0/matter.min.js" crossorigin="anonymous"></script>
+
+  <!-- =========================================================
+       Google Analytics 4 (GA4) — 削除禁止
+       ========================================================= -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag() { dataLayer.push(arguments); }
+    gtag('js', new Date());
+    gtag('config', 'G-XXXXXXXXXX');
+  </script>
+
+  <!-- =========================================================
+       Google AdSense ベースコード — 削除禁止
+       ========================================================= -->
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-XXXXXXXXXXXXXXXX"
+    crossorigin="anonymous"></script>
+
+  <style>
+    :root {
+      --bg-page: #fffdf9;
+      --bg-dot: #eadfce;
+      --bg-card: #ffffff;
+      --ink-main: #2b1e16;
+      --ink-muted: #6e5e52;
+      --border-ink: #2b1e16;
+      --accent-primary: #d93829;
+      --accent-primary-shadow: #991b1b;
+      --accent-gold: #d97706;
+      --accent-cream: #fff5e1;
+      --x-black: #18181b;
+      --radius-lg: 20px;
+      --radius-md: 12px;
+      --card-shadow: 0 7px 0 #e2d6c5;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100dvh;
+      background-color: var(--bg-page);
+      background-image: radial-gradient(var(--bg-dot) 1.2px, transparent 1.2px);
+      background-size: 20px 20px;
+      color: var(--ink-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Maru Gothic ProN", "Hiragino Kaku Gothic ProN", "Yu Gothic", Meiryo, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      overflow-x: hidden;
+    }
+
+    .top-bar {
+      width: 100%;
+      max-width: 520px;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .portal-back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 13px;
+      border-radius: 999px;
+      background: #ffffff;
+      border: 2px solid var(--border-ink);
+      box-shadow: 0 3px 0 #d8cfc2;
+      color: var(--ink-main);
+      text-decoration: none;
+      font-size: 0.82rem;
+      font-weight: 800;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+
+    .portal-back-link:hover {
+      background: var(--accent-cream);
+      transform: translateY(-1px);
+    }
+
+    .portal-back-link:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #d8cfc2;
+    }
+
+    .top-bar-right {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .game-badge {
+      font-size: 0.75rem;
+      font-weight: 800;
+      color: var(--ink-main);
+      background: #ffedd5;
+      border: 2px solid var(--border-ink);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .mute-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 30px;
+      border-radius: 999px;
+      background: #ffffff;
+      border: 2px solid var(--border-ink);
+      box-shadow: 0 3px 0 #d8cfc2;
+      cursor: pointer;
+      font-size: 0.92rem;
+      padding: 0;
+      line-height: 1;
+    }
+
+    .mute-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #d8cfc2;
+    }
+
+    .stage-container {
+      width: 100%;
+      flex: 1 0 auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 4px 12px 16px;
+    }
+
+    .game-frame {
+      position: relative;
+      width: min(94vw, 430px, calc((100dvh - 165px) * 0.8));
+      min-width: 260px;
+      aspect-ratio: 4 / 5;
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      background: #fff8ec;
+      border: 3px solid var(--border-ink);
+      box-shadow: var(--card-shadow);
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    #gameCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      cursor: pointer;
+    }
+
+    .overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 14px 12px;
+      background: rgba(255, 248, 236, 0.88);
+      text-align: center;
+      z-index: 10;
+      overflow: hidden;
+      transition: opacity 0.18s ease, visibility 0.18s ease;
+    }
+
+    .overlay.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .overlay-card {
+      width: 100%;
+      max-width: 344px;
+      max-height: 100%;
+      overflow-y: auto;
+      overflow-x: hidden;
+      container-type: inline-size;
+      background: var(--bg-card);
+      border: 3px solid var(--border-ink);
+      border-radius: var(--radius-lg);
+      padding: 16px 14px;
+      box-shadow: 0 7px 0 #d8cfc2;
+    }
+
+    .title-eyebrow {
+      display: inline-block;
+      font-size: clamp(0.64rem, 3.6cqi, 0.74rem);
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      color: #b91c1c;
+      background: #fee2e2;
+      border: 1.5px solid #fca5a5;
+      padding: 2px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    .overlay h1 {
+      margin: 0 0 8px;
+      font-size: clamp(1.06rem, 6.8cqi, 1.52rem);
+      line-height: 1.28;
+      font-weight: 900;
+      color: var(--ink-main);
+      overflow-wrap: anywhere;
+    }
+
+    .howto-text {
+      margin: 0 0 12px;
+      font-size: clamp(0.74rem, 4.1cqi, 0.88rem);
+      line-height: 1.55;
+      color: var(--ink-muted);
+      overflow-wrap: anywhere;
+    }
+
+    .title-rules-pill {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin: 0 0 14px;
+      padding: 8px 10px;
+      background: #fffbeb;
+      border: 2px solid #fde68a;
+      border-radius: 12px;
+      font-size: clamp(0.68rem, 3.8cqi, 0.8rem);
+      font-weight: 800;
+      color: #78350f;
+      text-align: left;
+      line-height: 1.45;
+      overflow-wrap: anywhere;
+    }
+
+    .result-label {
+      font-size: clamp(0.64rem, 3.6cqi, 0.76rem);
+      font-weight: 900;
+      letter-spacing: 0.12em;
+      color: var(--ink-muted);
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    .result-rank-badge {
+      display: inline-block;
+      max-width: 100%;
+      margin: 0 0 8px;
+      padding: 5px 13px;
+      border-radius: 999px;
+      background: #fef3c7;
+      border: 2px solid var(--border-ink);
+      box-shadow: 0 3px 0 #e5c678;
+      color: #92400e;
+      font-size: clamp(0.72rem, 4.3cqi, 0.86rem);
+      line-height: 1.35;
+      font-weight: 900;
+      overflow-wrap: anywhere;
+    }
+
+    .result-rank-badge.hidden {
+      display: none;
+    }
+
+    .result-score {
+      max-width: 100%;
+      font-size: clamp(1.16rem, 7.8cqi, 1.78rem);
+      font-weight: 900;
+      line-height: 1.24;
+      color: var(--accent-primary);
+      margin: 0 0 10px;
+      white-space: normal;
+      overflow-wrap: anywhere;
+      word-break: keep-all;
+    }
+
+    .result-comment {
+      max-width: 100%;
+      margin: 0 0 14px;
+      font-size: clamp(0.74rem, 4.1cqi, 0.88rem);
+      line-height: 1.52;
+      color: var(--ink-main);
+      background: #faf6ef;
+      border: 2px solid #e5dccd;
+      border-radius: var(--radius-md);
+      padding: 9px 11px;
+      overflow-wrap: anywhere;
+    }
+
+    .btn-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      width: 100%;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: var(--radius-md);
+      border: 2.5px solid var(--border-ink);
+      font-family: inherit;
+      font-size: clamp(0.84rem, 4.6cqi, 0.96rem);
+      font-weight: 900;
+      cursor: pointer;
+      text-decoration: none;
+      transition: transform 0.1s ease, box-shadow 0.1s ease, filter 0.12s ease;
+    }
+
+    .btn:active {
+      transform: translateY(3px);
+    }
+
+    .btn-primary {
+      background: var(--accent-primary);
+      color: #ffffff;
+      box-shadow: 0 4px 0 var(--accent-primary-shadow);
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.05);
+    }
+
+    .btn-primary:active {
+      box-shadow: 0 1px 0 var(--accent-primary-shadow);
+    }
+
+    .btn-x {
+      background: var(--x-black);
+      color: #ffffff;
+      box-shadow: 0 4px 0 #000000;
+    }
+
+    .btn-x:hover {
+      background: #27272a;
+    }
+
+    .btn-x:active {
+      box-shadow: 0 1px 0 #000000;
+    }
+
+    .btn-portal {
+      background: #ffffff;
+      color: var(--ink-main);
+      box-shadow: 0 4px 0 #d8cfc2;
+      font-size: clamp(0.78rem, 4.2cqi, 0.88rem);
+      padding: 9px 12px;
+    }
+
+    .btn-portal:hover {
+      background: var(--accent-cream);
+    }
+
+    .btn-portal:active {
+      box-shadow: 0 1px 0 #d8cfc2;
+    }
+
+    .site-footer {
+      width: 100%;
+      max-width: 520px;
+      padding: 10px 16px 12px;
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+    }
+
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px 18px;
+      margin-bottom: 6px;
+    }
+
+    .footer-links a {
+      color: var(--ink-muted);
+      text-decoration: none;
+      font-weight: 700;
+    }
+
+    .footer-links a:hover {
+      color: var(--accent-primary);
+      text-decoration: underline;
+    }
+
+    .ad-banner-wrapper {
+      width: 100%;
+      margin-top: 18px;
+      padding: 12px 10px 16px;
+      background: #f3ede2;
+      border-top: 2px solid #e5dccd;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .ad-label {
+      font-size: 0.65rem;
+      letter-spacing: 0.1em;
+      color: #8c7e72;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .ad-slot-box {
+      width: 100%;
+      max-width: 728px;
+      min-height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+  </style>
+</head>
+<body>
+  <!-- 上部回遊バー（削除禁止） -->
+  <header class="top-bar">
+    <a class="portal-back-link" data-portal-link data-portal-location="header" href="../index.html">
+      ← ゲーム一覧へ
+    </a>
+    <div class="top-bar-right">
+      <span class="game-badge">🍜 激ムズ5連湯切り</span>
+      <button type="button" class="mute-btn" id="muteBtn" aria-label="サウンド切り替え" title="サウンド切り替え">🔊</button>
+    </div>
+  </header>
+
+  <!-- メインゲームステージ（4:5 Canvas + オーバーレイ） -->
+  <main class="stage-container">
+    <div class="game-frame" id="gameFrame">
+      <canvas id="gameCanvas" width="800" height="1000" aria-label="ラーメン限界湯切り ゲーム画面"></canvas>
+
+      <!-- タイトル画面オーバーレイ -->
+      <section class="overlay" id="titleOverlay" aria-label="タイトル画面">
+        <div class="overlay-card">
+          <span class="title-eyebrow">長押し→極狭リリース！5連天空落とし</span>
+          <h1 id="gameTitle">ラーメン限界湯切り！</h1>
+          <p class="howto-text" id="gameHowTo">画面を長押ししてゲージを溜め、極狭の金色ゾーンで離せ！5回連続で決めて湯滴を成層圏までぶち上げろ！</p>
+          <div class="title-rules-pill">
+            <div>🎯 押してタメ→離して湯切り！（5回目が最速＆極狭！）</div>
+            <div>💧 弱すぎ（緑枠手前）＝シャバシャバ麺で即終了</div>
+            <div>💥 100%超え＝麺がスッポ抜けて客の顔面にダイブ!!</div>
+          </div>
+          <div class="btn-stack">
+            <button type="button" class="btn btn-primary" id="startBtn">🍜 湯切りを開始する！</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- リザルト画面オーバーレイ -->
+      <section class="overlay hidden" id="resultOverlay" aria-label="リザルト画面">
+        <div class="overlay-card">
+          <div class="result-label">RESULT</div>
+          <div class="result-rank-badge hidden" id="resultRank"></div>
+          <p class="result-score" id="resultScore">0 m</p>
+          <p class="result-comment" id="resultComment">おつかれさま！</p>
+          <div class="btn-stack">
+            <a class="btn btn-x" id="shareXBtn" href="#" target="_blank" rel="noopener noreferrer">
+              𝕏 結果をポストする
+            </a>
+            <button type="button" class="btn btn-primary" id="retryBtn">↻ もう一回あそぶ</button>
+            <a class="btn btn-portal" id="portalResultBtn" data-portal-link data-portal-location="result" href="../index.html">
+              🎮 他のミニゲームも遊ぶ
+            </a>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- フッター（回遊導線・制作者X・プライバシーポリシー — 削除禁止） -->
+  <footer class="site-footer">
+    <nav class="footer-links" aria-label="フッターリンク">
+      <a data-portal-link data-portal-location="footer" href="../index.html">ゲーム一覧</a>
+      <a href="https://x.com/ponpokoponchiz" target="_blank" rel="noopener noreferrer">制作者Xアカウント</a>
+      <a data-privacy-link href="../privacy.html">プライバシーポリシー</a>
+    </nav>
+    <div>© 10秒ミニゲーム工房</div>
+  </footer>
+
+  <!-- Google AdSense バナー広告枠（誤タップ防止のため画面最下部に分離 — 削除禁止） -->
+  <aside class="ad-banner-wrapper" aria-label="広告">
+    <span class="ad-label">SPONSORED</span>
+    <div class="ad-slot-box">
+      <ins class="adsbygoogle"
+           style="display:block; width:100%; max-width:728px; height:60px;"
+           data-ad-client="ca-pub-XXXXXXXXXXXXXXXX"
+           data-ad-slot="0000000000"
+           data-ad-format="horizontal"
+           data-full-width-responsive="true"></ins>
+      <script>
+        try {
+          (adsbygoogle = window.adsbygoogle || []).push({});
+        } catch (e) {}
+      </script>
+    </div>
+  </aside>
+
+  <!-- =========================================================
+       共通フレームワーク（GA4イベント / 称号付きリザルト表示 / Xシェア / リンク解決）
+       ========================================================= -->
+  <script>
+    window.GAME_CONFIG = {
+      id: 'game_004',
+      title: 'ラーメン限界湯切り！',
+      howTo: '画面を長押ししてゲージを溜め、極狭の金色ゾーンで離せ！5回連続で決めて湯滴を成層圏までぶち上げろ！',
+      hashtags: 'クソゲー',
+      publicBaseUrl: 'https://Ara4M.github.io/X_games/'
+    };
+
+    function trackEvent(eventName, params = {}) {
+      const payload = Object.assign({
+        game_id: window.GAME_CONFIG?.id || 'unknown',
+        game_title: window.GAME_CONFIG?.title || document.title
+      }, params);
+
+      if (typeof window.gtag === 'function') {
+        window.gtag('event', eventName, payload);
+      } else {
+        console.debug('[trackEvent]', eventName, payload);
+      }
+    }
+    window.trackEvent = trackEvent;
+
+    function getShareUrl() {
+      const base = (window.GAME_CONFIG?.publicBaseUrl || '').replace(/\/+$/, '');
+      const isLocal = location.protocol === 'file:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+      if (!isLocal && location.href.startsWith('http')) {
+        return location.href.split('?')[0].split('#')[0];
+      }
+      const inGamesDir = /\/games\/[^/]+$/i.test(location.pathname.replace(/\\/g, '/'));
+      const fileName = location.pathname.replace(/\\/g, '/').split('/').pop() || `${window.GAME_CONFIG?.id || 'index'}.html`;
+      if (base && !base.includes('あなたのユーザー名')) {
+        return inGamesDir ? `${base}/games/${fileName}` : `${base}/${fileName}`;
+      }
+      return `${base || 'https://Ara4M.github.io/X_games'}/games/${window.GAME_CONFIG?.id || 'game_004'}.html`;
+    }
+
+    function showResult(scoreText, commentText, customShareMessage, rankTitle) {
+      const titleOverlay = document.getElementById('titleOverlay');
+      const resultOverlay = document.getElementById('resultOverlay');
+      const rankEl = document.getElementById('resultRank');
+      const scoreEl = document.getElementById('resultScore');
+      const commentEl = document.getElementById('resultComment');
+      const shareBtn = document.getElementById('shareXBtn');
+
+      if (rankEl) {
+        if (rankTitle) {
+          rankEl.textContent = String(rankTitle);
+          rankEl.classList.remove('hidden');
+        } else {
+          rankEl.textContent = '';
+          rankEl.classList.add('hidden');
+        }
+      }
+
+      scoreEl.textContent = String(scoreText);
+      commentEl.textContent = commentText || '';
+
+      const gameTitle = window.GAME_CONFIG?.title || document.title;
+      const rankPrefix = rankTitle ? `称号【${rankTitle}】獲得！\n` : '';
+      const defaultMsg = `${rankPrefix}【${gameTitle}】結果：${scoreText}！\n${commentText || ''}`;
+      const shareText = customShareMessage || defaultMsg;
+      const shareUrl = getShareUrl();
+      const hashtags = window.GAME_CONFIG?.hashtags ?? '';
+
+      const intentUrl = new URL('https://x.com/intent/tweet');
+      intentUrl.searchParams.set('text', shareText);
+      intentUrl.searchParams.set('url', shareUrl);
+      if (hashtags) {
+        intentUrl.searchParams.set('hashtags', hashtags);
+      }
+      shareBtn.href = intentUrl.toString();
+
+      titleOverlay.classList.add('hidden');
+      resultOverlay.classList.remove('hidden');
+
+      trackEvent('game_over', {
+        score: String(scoreText),
+        rank: rankTitle ? String(rankTitle) : 'none'
+      });
+    }
+    window.showResult = showResult;
+
+    function getCanvasPos(canvas, event) {
+      const rect = canvas.getBoundingClientRect();
+      const clientX = event.touches ? event.touches[0].clientX : event.clientX;
+      const clientY = event.touches ? event.touches[0].clientY : event.clientY;
+      return {
+        x: ((clientX - rect.left) / rect.width) * canvas.width,
+        y: ((clientY - rect.top) / rect.height) * canvas.height
+      };
+    }
+    window.getCanvasPos = getCanvasPos;
+
+    function initTemplateFramework() {
+      const normalizedPath = location.pathname.replace(/\\/g, '/');
+      const prefix = /\/games\/[^/]*$/i.test(normalizedPath) ? '../' : '';
+
+      document.querySelectorAll('[data-portal-link]').forEach((el) => {
+        el.setAttribute('href', `${prefix}index.html`);
+        el.addEventListener('click', () => {
+          trackEvent('click_portal', {
+            location: el.dataset.portalLocation || 'unknown'
+          });
+        });
+      });
+
+      document.querySelectorAll('[data-privacy-link]').forEach((el) => {
+        el.setAttribute('href', `${prefix}privacy.html`);
+      });
+
+      document.title = `${window.GAME_CONFIG.title} | 10秒ミニゲーム`;
+      document.getElementById('gameTitle').textContent = window.GAME_CONFIG.title;
+      document.getElementById('gameHowTo').textContent = window.GAME_CONFIG.howTo;
+
+      document.getElementById('shareXBtn').addEventListener('click', () => {
+        trackEvent('share_x', {
+          score: document.getElementById('resultScore').textContent
+        });
+      });
+
+      document.getElementById('startBtn').addEventListener('click', () => {
+        document.getElementById('titleOverlay').classList.add('hidden');
+        document.getElementById('resultOverlay').classList.add('hidden');
+        trackEvent('game_start', { trigger: 'start_button' });
+        if (typeof window.onGameStart === 'function') {
+          window.onGameStart();
+        }
+      });
+
+      document.getElementById('retryBtn').addEventListener('click', () => {
+        document.getElementById('resultOverlay').classList.add('hidden');
+        trackEvent('game_start', { trigger: 'retry_button' });
+        if (typeof window.onGameStart === 'function') {
+          window.onGameStart();
+        }
+      });
+    }
+
+    window.addEventListener('DOMContentLoaded', initTemplateFramework);
+  </script>
+
+  <!-- =========================================================
+       GAME LOGIC: ラーメン限界湯切り！（明るいラーメン屋ポップ調 × Matter.js × 5連激ムズ）
+       ========================================================= -->
+  <script>
+    (function () {
+      const canvas = document.getElementById('gameCanvas');
+      const ctx = canvas.getContext('2d');
+      const muteBtn = document.getElementById('muteBtn');
+
+      const W = 400;
+      const H = 500;
+      const SCALE = canvas.width / W;
+
+      // 5連続湯切りの難易度テーブル（回を重ねるごとに爆速＆極狭！）
+      const SWINGS = [
+        { speed: 1.05, safeMin: 0.64, safeMax: 0.96, justMin: 0.79, justMax: 0.93, short: '1振り目：まず軽く！' },
+        { speed: 1.48, safeMin: 0.71, safeMax: 0.96, justMin: 0.82, justMax: 0.93, short: '2振り目：加速開始！' },
+        { speed: 1.92, safeMin: 0.76, safeMax: 0.965, justMin: 0.85, justMax: 0.94, short: '3振り目：湯気が唸る！' },
+        { speed: 2.38, safeMin: 0.80, safeMax: 0.97, justMin: 0.875, justMax: 0.945, short: '4振り目：限界ギリギリ！' },
+        { speed: 2.92, safeMin: 0.84, safeMax: 0.975, justMin: 0.895, justMax: 0.96, short: '最終5振り目：天空落とし!!' }
+      ];
+
+      const ALT_MILESTONES = [
+        { alt: 300, label: '屋根ぶち抜き' },
+        { alt: 1500, label: '旅客機高度' },
+        { alt: 10000, label: '成層圏(10km)' }
+      ];
+
+      // ---------- Matter.js 2D物理（飛び散る湯滴・すっぽ抜けた麺玉・どんぶり衝突） ----------
+      const { Engine, World, Bodies, Body } = Matter;
+      let engine = null;
+      let world = null;
+      let physObjects = []; // { body, kind: 'drop'|'noodle'|'wood', r, w, h, color }
+
+      function initPhysics() {
+        engine = Engine.create({ gravity: { x: 0, y: 1.25 } });
+        world = engine.world;
+        physObjects = [];
+
+        // カウンター＆壁＆客の頭コリジョン
+        const counter = Bodies.rectangle(W / 2, 412, W + 80, 44, { isStatic: true, restitution: 0.45, friction: 0.4 });
+        const customerHead = Bodies.circle(324, 294, 28, { isStatic: true, restitution: 0.65 });
+        const leftWall = Bodies.rectangle(-16, H / 2, 32, H * 2, { isStatic: true, restitution: 0.6 });
+        const rightWall = Bodies.rectangle(W + 16, H / 2, 32, H * 2, { isStatic: true, restitution: 0.6 });
+        World.add(world, [counter, customerHead, leftWall, rightWall]);
+      }
+
+      function spawnWaterDrop(x, y, vx, vy, r = 5.5) {
+        const body = Bodies.circle(x, y, r, {
+          restitution: 0.55,
+          friction: 0.1,
+          frictionAir: 0.008
+        });
+        Body.setVelocity(body, { x: vx, y: vy });
+        World.add(world, body);
+        physObjects.push({ body, kind: 'drop', r, color: '#38bdf8' });
+      }
+
+      function spawnNoodleChunk(x, y, vx, vy, r = 13) {
+        const body = Bodies.circle(x, y, r, {
+          restitution: 0.52,
+          friction: 0.35,
+          frictionAir: 0.006
+        });
+        Body.setVelocity(body, { x: vx, y: vy });
+        Body.setAngularVelocity(body, (Math.random() - 0.5) * 0.4);
+        World.add(world, body);
+        physObjects.push({ body, kind: 'noodle', r, color: '#facc15' });
+      }
+
+      // ---------- Web Audio API（和風らーめん屋三味線＆太鼓BGM＋7種SE） ----------
+      let audioCtx = null;
+      let isMuted = false;
+      let bgmTimer = 0;
+      let bgmStep = 0;
+
+      function ensureAudio() {
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) audioCtx = new AC();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+      }
+
+      muteBtn.addEventListener('click', () => {
+        ensureAudio();
+        isMuted = !isMuted;
+        muteBtn.textContent = isMuted ? '🔇' : '🔊';
+      });
+
+      function playTone(freq, type, duration, vol = 0.12, endFreq = null, delay = 0) {
+        if (isMuted || !audioCtx) return;
+        const now = audioCtx.currentTime + delay;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        if (endFreq !== null) {
+          osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), now + duration);
+        }
+        gain.gain.setValueAtTime(vol, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + duration + 0.02);
+      }
+
+      function playNoise(duration, vol = 0.14, filterFreq = 1400, delay = 0) {
+        if (isMuted || !audioCtx) return;
+        const now = audioCtx.currentTime + delay;
+        const size = Math.max(1, Math.floor(audioCtx.sampleRate * duration));
+        const buf = audioCtx.createBuffer(1, size, audioCtx.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < size; i++) data[i] = Math.random() * 2 - 1;
+        const src = audioCtx.createBufferSource();
+        src.buffer = buf;
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(filterFreq, now);
+        const gain = audioCtx.createGain();
+        gain.gain.setValueAtTime(vol, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+        src.connect(filter);
+        filter.connect(gain);
+        gain.connect(audioCtx.destination);
+        src.start(now);
+      }
+
+      const SE = {
+        chargeTick(p) {
+          playTone(260 + p * 540, 'triangle', 0.045, 0.055);
+        },
+        justClap(combo) {
+          // 拍子木（カーン！）＋爽快水飛沫
+          const base = 660 * Math.pow(1.07, combo);
+          playTone(base, 'square', 0.06, 0.14, base * 1.15);
+          playTone(base * 1.5, 'triangle', 0.14, 0.16, base * 1.5, 0.03);
+          playNoise(0.18, 0.14, 2400);
+        },
+        safeSplash() {
+          playTone(392, 'triangle', 0.11, 0.13, 460);
+          playNoise(0.14, 0.1, 1600);
+        },
+        soggyFail() {
+          // ベチャッ…シャバシャバ失敗
+          playTone(230, 'sawtooth', 0.22, 0.15, 90);
+          playNoise(0.24, 0.16, 520);
+          playTone(150, 'triangle', 0.3, 0.14, 72, 0.18);
+        },
+        noodleFlyFail() {
+          // ビューン→ペチッ！客の顔面直撃
+          playTone(540, 'sawtooth', 0.25, 0.16, 1180);
+          playNoise(0.32, 0.24, 800, 0.15);
+          playTone(140, 'square', 0.38, 0.18, 52, 0.18);
+        },
+        finalGeyser() {
+          // 成層圏ブチ抜き豪快フィニッシュ！
+          playNoise(0.7, 0.26, 1800);
+          playTone(220, 'sawtooth', 0.55, 0.18, 920);
+          playTone(587.3, 'triangle', 0.25, 0.16, 587.3, 0.1);
+          playTone(880.0, 'triangle', 0.35, 0.18, 880.0, 0.22);
+        }
+      };
+
+      // ヨナ抜き音階（和風ラーメン屋リズム）
+      const SHAMISEN = [293.7, 329.6, 392.0, 440.0, 523.3, 440.0, 392.0, 329.6];
+
+      function stepBGM(dt) {
+        if (state !== 'playing') return;
+        const bpm = 126 + swingIndex * 18 + combo * 6;
+        const stepDur = 60 / bpm / 2;
+        bgmTimer += dt;
+        if (bgmTimer >= stepDur) {
+          bgmTimer -= stepDur;
+          const idx = bgmStep % 8;
+          // 太鼓ドン・カッ
+          if (idx % 2 === 0) {
+            playTone(115, 'sine', 0.09, 0.1, 48);
+          } else {
+            playNoise(0.035, 0.055, 2900);
+          }
+          // 三味線ツンツン
+          playTone(SHAMISEN[idx], 'triangle', 0.08, 0.055);
+          bgmStep++;
+        }
+      }
+
+      // ---------- ゲーム状態 ----------
+      let state = 'idle'; // idle | playing | drama_fail | drama_clear | ended
+      let resultShown = false;
+      let swingIndex = 0;        // 0 .. 4
+      let isCharging = false;
+      let gauge = 0;             // 0 .. 1.05
+      let idleWaitTimer = 0;     // 放置すると麺がのびる（3.2秒制限！）
+      let combo = 0;
+      let maxCombo = 0;
+      let totalAltitude = 0;     // 飛ばした湯滴の累計最高到達高度(m)
+      let displayAltitude = 0;
+      let bestAltitude = 0;
+      let failReason = '';       // 'overshoot' | 'undershoot' | 'overcooked'
+      let customerMood = 'wait'; // 'wait' | 'wow' | 'angry' | 'soggy'
+      let customerLine = '大将、バリカタで頼むよ！';
+      let noodleOnCustomerHead = false;
+      let fanAngle = 0;
+
+      // 演出・アニメーション変数
+      let strainerAngle = 0;     // てぼの振り角度
+      let strainerKick = 0;      // 湯切り瞬間のキレ
+      let screenShake = 0;
+      let hitStop = 0;
+      let camZoom = 1.0;
+      let timeScale = 1.0;
+      let dramaTimer = 0;
+      let chargeTickAcc = 0;
+      let geyserHeight = 0;      // 屋根を突き破る水柱演出
+      let animTime = 0;
+      let lastTs = 0;
+
+      let particles = [];
+      let shockwaves = [];
+      let popups = [];
+      let steamPuffs = [];
+
+      function roundRectPath(x, y, w, h, r) {
+        const radius = Math.max(0, Math.min(r, w / 2, h / 2));
+        ctx.beginPath();
+        ctx.moveTo(x + radius, y);
+        ctx.arcTo(x + w, y, x + w, y + h, radius);
+        ctx.arcTo(x + w, y + h, x, y + h, radius);
+        ctx.arcTo(x, y + h, x, y, radius);
+        ctx.arcTo(x, y, x + w, y, radius);
+        ctx.closePath();
+      }
+
+      function addPopup(x, y, text, color, size = 19) {
+        popups.push({ x, y, vy: -50, text, color, size, life: 1.0, maxLife: 1.0 });
+      }
+
+      function addShockwave(x, y, color, maxR = 90) {
+        shockwaves.push({ x, y, r: 10, maxR, color, life: 0.36, maxLife: 0.36 });
+      }
+
+      function addParticles(x, y, color, count = 14, speed = 170) {
+        for (let i = 0; i < count; i++) {
+          const a = Math.random() * Math.PI * 2;
+          const sp = speed * (0.35 + Math.random() * 0.85);
+          particles.push({
+            x, y,
+            vx: Math.cos(a) * sp,
+            vy: Math.sin(a) * sp - 50,
+            r: 3 + Math.random() * 4,
+            color,
+            life: 0.45 + Math.random() * 0.35,
+            maxLife: 0.8
+          });
+        }
+      }
+
+      function formatAlt(m) {
+        if (m >= 1000) return `${(m / 1000).toFixed(2)} km`;
+        return `${Math.round(m).toLocaleString()} m`;
+      }
+
+      function triggerFail(reason) {
+        if (state !== 'playing') return;
+        state = 'drama_fail';
+        failReason = reason;
+        isCharging = false;
+        timeScale = 0.28; // スローモーション失敗ドラマ！
+        camZoom = 1.12;
+        screenShake = 18;
+        dramaTimer = 1.5;
+
+        if (reason === 'overshoot') {
+          customerMood = 'angry';
+          customerLine = 'アッツ!! 俺の頭に麺乗せたな!!';
+          noodleOnCustomerHead = true;
+          SE.noodleFlyFail();
+          strainerKick = 1.3;
+          // Matter.js で麺玉と熱湯・ネギが客の頭・換気扇へ盛大にすっぽ抜ける！
+          for (let i = 0; i < 6; i++) {
+            spawnNoodleChunk(158, 250, 7.5 + Math.random() * 5.5, -9 - Math.random() * 6, 13 + Math.random() * 4);
+          }
+          for (let i = 0; i < 18; i++) {
+            spawnWaterDrop(160, 250, 5 + Math.random() * 10, -11 - Math.random() * 7, 5 + Math.random() * 3);
+          }
+          addShockwave(324, 286, '#ef4444', 120);
+          addShockwave(170, 250, '#facc15', 135);
+          addPopup(W / 2, 188, '💥 麺スッポ抜け!! 顔面直撃!!', '#dc2626', 22);
+        } else if (reason === 'undershoot') {
+          customerMood = 'soggy';
+          customerLine = 'うっす!! これお湯味じゃん!!';
+          SE.soggyFail();
+          for (let i = 0; i < 10; i++) {
+            spawnWaterDrop(160, 290, (Math.random() - 0.5) * 3, 2 + Math.random() * 4, 6);
+          }
+          addPopup(W / 2, 195, '💧 湯切り不足！シャバシャバ!!', '#0284c7', 22);
+        } else {
+          customerMood = 'soggy';
+          customerLine = '麺がのびて素麺になってるよ…';
+          SE.soggyFail();
+          addPopup(W / 2, 195, '🫠 時間切れ！麺がのびた!!', '#78716c', 22);
+        }
+      }
+
+      function triggerClearDrama() {
+        state = 'drama_clear';
+        isCharging = false;
+        timeScale = 0.4;
+        camZoom = 1.14;
+        screenShake = 20;
+        dramaTimer = 1.55;
+        customerMood = 'wow';
+        customerLine = totalAltitude >= 10000 ? '屋根ごと成層圏いったぞ!!' : '湯切りキレッキレ!! 最高だ!!';
+        SE.finalGeyser();
+
+        // 豪快な天空落とし水飛沫！
+        for (let i = 0; i < 24; i++) {
+          spawnWaterDrop(165 + (Math.random() - 0.5) * 30, 240, (Math.random() - 0.5) * 14, -15 - Math.random() * 10, 5 + Math.random() * 4);
+        }
+        addShockwave(165, 220, '#f59e0b', 165);
+        addShockwave(165, 220, '#38bdf8', 130);
+        addPopup(W / 2, 175, '🌪️ 5連天空落とし完遂!!', '#d97706', 25);
+      }
+
+      function evaluateRelease() {
+        const cfg = SWINGS[swingIndex];
+        if (gauge > cfg.safeMax) {
+          triggerFail('overshoot');
+          return;
+        }
+        if (gauge < cfg.safeMin) {
+          triggerFail('undershoot');
+          return;
+        }
+
+        const isJust = gauge >= cfg.justMin && gauge <= cfg.justMax;
+        strainerKick = 1.0;
+
+        if (isJust) {
+          combo += 1;
+          if (combo > maxCombo) maxCombo = combo;
+          const mult = Math.pow(2.15, combo - 1);
+          const gain = Math.round((45 + swingIndex * 65) * mult);
+          totalAltitude += gain;
+          hitStop = 0.055;
+          screenShake = 11 + swingIndex * 2.5;
+          geyserHeight = Math.min(1, geyserHeight + 0.25);
+          customerMood = 'wow';
+          customerLine = combo >= 3 ? '大将!! 天井抜けるって!!' : 'おおっ!! キレがスゴい!!';
+          SE.justClap(combo);
+
+          for (let i = 0; i < 12; i++) {
+            spawnWaterDrop(165, 255, (Math.random() - 0.5) * 10, -10 - Math.random() * 8, 5);
+          }
+          addShockwave(165, 255, '#f59e0b', 95);
+          addParticles(165, 255, '#fbbf24', 18, 200);
+          addParticles(165, 255, '#38bdf8', 14, 180);
+          addPopup(W / 2, 172, `✨ 神湯切り JUST! +${formatAlt(gain)}`, '#d97706', 20);
+        } else {
+          combo = 0;
+          const gain = 18 + swingIndex * 16;
+          totalAltitude += gain;
+          screenShake = 5;
+          customerMood = 'wait';
+          customerLine = '悪くない！もっとキレを出せ！';
+          SE.safeSplash();
+
+          for (let i = 0; i < 6; i++) {
+            spawnWaterDrop(165, 265, (Math.random() - 0.5) * 6, -6 - Math.random() * 4, 4.5);
+          }
+          addParticles(165, 265, '#38bdf8', 10, 120);
+          addPopup(W / 2, 180, `OK! +${formatAlt(gain)}`, '#0284c7', 17);
+        }
+
+        // 次の振りへ or 5振り完遂！
+        swingIndex += 1;
+        gauge = 0;
+        idleWaitTimer = 0;
+        if (swingIndex >= SWINGS.length) {
+          triggerClearDrama();
+        }
+      }
+
+      function getRankInfo() {
+        const altStr = formatAlt(totalAltitude);
+        if (failReason === 'overshoot') {
+          return {
+            rank: '🍜 客の顔面に麺ダイブ',
+            scoreText: `${altStr}（${swingIndex + 1}振り目で暴発）`,
+            comment: `勢い余って麺玉がスッポ抜け、常連客の顔面にフルスイング直撃！熱湯と麺まみれになり閉店しました。`,
+            share: `称号【🍜 客の顔面に麺ダイブ】獲得！ラーメン限界湯切りで力を入れすぎ、${swingIndex + 1}振り目で常連客の顔面に麺を直撃させました🍜💥`
+          };
+        }
+        if (failReason === 'undershoot') {
+          return {
+            rank: '💧 シャバシャバお湯係',
+            scoreText: `${altStr}（湯切り不足）`,
+            comment: `ビビって早く離した結果、スープがただの白湯に！「これお湯味じゃん！」と星1レビューを書かれました。`,
+            share: `称号【💧 シャバシャバお湯係】獲得！ビビって早く湯切りを止めた結果、お湯味ラーメンを出して星1レビューを食らいました🍜💧`
+          };
+        }
+        if (failReason === 'overcooked') {
+          return {
+            rank: '🫠 のびのび素麺バイト',
+            scoreText: `${altStr}（麺のび失敗）`,
+            comment: 'タイミングを迷いすぎて麺が完全にのびきりました。もはや離乳食です。',
+            share: `称号【🫠 のびのび素麺バイト】獲得！湯切りを迷いすぎて麺が完全にのびきり離乳食になりました🍜🫠`
+          };
+        }
+
+        if (totalAltitude >= 10000) {
+          return {
+            rank: '👑 成層圏到達・麺の破壊神',
+            scoreText: altStr,
+            comment: `全5振り完遂・最大${maxCombo}連続JUSTの神業！湯切りの水滴が屋根をぶち抜き高度${altStr}の成層圏へ到達しました！`,
+            share: `称号【👑 成層圏到達・麺の破壊神】獲得！ラーメンの湯切りを極めすぎて水滴が屋根をぶち抜き高度${altStr}の成層圏へ到達しました🍜🚀`
+          };
+        }
+        if (totalAltitude >= 1500) {
+          return {
+            rank: '✈️ 旅客機撃墜・天空湯切り',
+            scoreText: altStr,
+            comment: `見事な5連天空落とし！強烈な湯滴ジェットが雲を突き抜け高度${altStr}へ！全5連続JUSTで成層圏（10km）が見えるぞ！`,
+            share: `称号【✈️ 旅客機撃墜・天空湯切り】獲得！5連湯切りを完遂し、飛び散った湯滴が高度${altStr}まで到達しました🍜✈️`
+          };
+        }
+        if (totalAltitude >= 300) {
+          return {
+            rank: '🌪️ 屋根ぶち抜き店主',
+            scoreText: altStr,
+            comment: `店の屋根を吹き飛ばす豪快な5連湯切り達成！次は金色JUSTゾーンを連続で狙って高度10kmの成層圏を目指そう！`,
+            share: `称号【🌪️ 屋根ぶち抜き店主】獲得！ラーメン限界湯切りで5連完遂し湯滴を高度${altStr}まで飛ばしました🍜🌪️`
+          };
+        }
+        return {
+          rank: '🔥 町中華の見習い湯切り',
+          scoreText: altStr,
+          comment: `5回完遂お見事！でも安全策だと高度が伸びない！極狭の金色JUSTゾーンでコンボを繋いで屋根を突き破れ！`,
+          share: `称号【🔥 町中華の見習い湯切り】獲得！ラーメン限界湯切りを完遂して${altStr}！金色JUST連続狙いが激ムズすぎる…🍜`
+        };
+      }
+
+      function finishGame() {
+        if (resultShown) return;
+        resultShown = true;
+        state = 'ended';
+        timeScale = 1.0;
+        if (totalAltitude > bestAltitude) bestAltitude = totalAltitude;
+        const info = getRankInfo();
+        showResult(info.scoreText, info.comment, info.share, info.rank);
+      }
+
+      // ---------- 片手長押し＆リリース操作 ----------
+      canvas.addEventListener('pointerdown', (e) => {
+        if (state !== 'playing') return;
+        e.preventDefault();
+        ensureAudio();
+        if (!isCharging) {
+          isCharging = true;
+          gauge = 0.04;
+          idleWaitTimer = 0;
+        }
+      });
+
+      function onRelease(e) {
+        if (state !== 'playing' || !isCharging) return;
+        if (e && e.preventDefault) e.preventDefault();
+        isCharging = false;
+        evaluateRelease();
+      }
+
+      canvas.addEventListener('pointerup', onRelease);
+      window.addEventListener('pointerup', onRelease);
+      canvas.addEventListener('pointercancel', onRelease);
+
+      // ---------- 描画（温かい日本のラーメン屋イラスト調） ----------
+      function drawRamenShopBackground() {
+        // クリーム漆喰の壁
+        const wallGrad = ctx.createLinearGradient(0, 0, 0, 360);
+        wallGrad.addColorStop(0, '#fffaf0');
+        wallGrad.addColorStop(1, '#fae8c8');
+        ctx.fillStyle = wallGrad;
+        ctx.fillRect(0, 0, W, 370);
+
+        // 木の縦板羽目板（腰壁）
+        ctx.fillStyle = '#e7cba2';
+        ctx.fillRect(0, 270, W, 110);
+        ctx.strokeStyle = 'rgba(120, 72, 32, 0.25)';
+        ctx.lineWidth = 2;
+        for (let x = 24; x < W; x += 28) {
+          ctx.beginPath();
+          ctx.moveTo(x, 270);
+          ctx.lineTo(x, 380);
+          ctx.stroke();
+        }
+        ctx.strokeStyle = '#2b1e16';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(0, 270);
+        ctx.lineTo(W, 270);
+        ctx.stroke();
+
+        // 壁の木札メニュー（醤油・味玉・替玉）
+        const menus = [
+          { x: 18, t1: '醤油', t2: '¥850' },
+          { x: 56, t1: '味玉', t2: '¥120' },
+          { x: 94, t1: '替玉', t2: '¥150' }
+        ];
+        for (const m of menus) {
+          ctx.fillStyle = '#fef3c7';
+          ctx.strokeStyle = '#2b1e16';
+          ctx.lineWidth = 2;
+          roundRectPath(m.x, 126, 32, 74, 5);
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = '#2b1e16';
+          ctx.font = '900 11px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(m.t1, m.x + 16, 149);
+          ctx.fillStyle = '#b91c1c';
+          ctx.font = '800 9px sans-serif';
+          ctx.fillText(m.t2, m.x + 16, 185);
+        }
+
+        // 右上壁の回る換気扇（ラーメン屋の臨場感！）
+        const fx = 354, fy = 205;
+        ctx.save();
+        ctx.fillStyle = '#cbd5e1';
+        ctx.strokeStyle = '#2b1e16';
+        ctx.lineWidth = 2.4;
+        roundRectPath(fx - 26, fy - 26, 52, 52, 8);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#64748b';
+        ctx.beginPath();
+        ctx.arc(fx, fy, 19, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.translate(fx, fy);
+        ctx.rotate(fanAngle);
+        ctx.fillStyle = '#e2e8f0';
+        for (let b = 0; b < 4; b++) {
+          ctx.rotate(Math.PI / 2);
+          ctx.beginPath();
+          ctx.ellipse(8, 0, 8, 4.5, 0.25, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        }
+        ctx.fillStyle = '#475569';
+        ctx.beginPath();
+        ctx.arc(0, 0, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        // 上部の赤い暖簾（のれん）
+        const norenY = 84;
+        for (let i = 0; i < 4; i++) {
+          const nx = 14 + i * 95;
+          ctx.fillStyle = '#d93829';
+          ctx.strokeStyle = '#2b1e16';
+          ctx.lineWidth = 2.5;
+          roundRectPath(nx, norenY, 86, 36, 6);
+          ctx.fill();
+          ctx.stroke();
+          // 白丸に筆文字風
+          ctx.fillStyle = '#fffaf0';
+          ctx.beginPath();
+          ctx.arc(nx + 43, norenY + 18, 12, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#b91c1c';
+          ctx.font = '900 12.5px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          const chars = ['湯', '切', 'り', '魂'];
+          ctx.fillText(chars[i], nx + 43, norenY + 19);
+        }
+
+        // 集中線（チャージ後半またはクリア・暴発時のマンガ演出！）
+        if ((isCharging && gauge > 0.65) || state === 'drama_clear' || state === 'drama_fail') {
+          ctx.save();
+          const intensity = state === 'playing' ? (gauge - 0.65) / 0.35 : 0.9;
+          ctx.strokeStyle = state === 'drama_fail' ? `rgba(220, 38, 38, ${0.35 * intensity})` : `rgba(217, 119, 6, ${0.32 * intensity})`;
+          ctx.lineWidth = 2.5;
+          const cx0 = 185, cy0 = 245;
+          for (let i = 0; i < 18; i++) {
+            const ang = (i / 18) * Math.PI * 2 + animTime * 0.4;
+            ctx.beginPath();
+            ctx.moveTo(cx0 + Math.cos(ang) * 145, cy0 + Math.sin(ang) * 145);
+            ctx.lineTo(cx0 + Math.cos(ang) * 265, cy0 + Math.sin(ang) * 265);
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        // 成層圏フィニッシュ時の水柱＆青空ブチ抜き演出！
+        if (geyserHeight > 0.05 || state === 'drama_clear') {
+          const beamAlpha = state === 'drama_clear' ? 0.92 : geyserHeight * 0.55;
+          ctx.save();
+          ctx.globalAlpha = beamAlpha;
+          const beamGrad = ctx.createLinearGradient(130, 0, 200, 0);
+          beamGrad.addColorStop(0, '#38bdf8');
+          beamGrad.addColorStop(0.5, '#e0f2fe');
+          beamGrad.addColorStop(1, '#0284c7');
+          ctx.fillStyle = beamGrad;
+          ctx.fillRect(142, 0, 46, 260);
+          ctx.restore();
+        }
+
+        // 桧（ひのき）カウンター天板
+        const counterGrad = ctx.createLinearGradient(0, 368, 0, H);
+        counterGrad.addColorStop(0, '#eab97e');
+        counterGrad.addColorStop(0.35, '#dba261');
+        counterGrad.addColorStop(1, '#c58744');
+        ctx.fillStyle = counterGrad;
+        ctx.fillRect(0, 368, W, H - 368);
+
+        ctx.strokeStyle = '#2b1e16';
+        ctx.lineWidth = 3.2;
+        ctx.beginPath();
+        ctx.moveTo(0, 368);
+        ctx.lineTo(W, 368);
+        ctx.stroke();
+      }
+
+      function drawCustomerAndBowl() {
+        // 左側：鉢巻きを締めた気合の大将（腕＆顔チラ見せで臨場感アップ！）
+        ctx.save();
+        // 大将の黒い作務衣＋腕
+        ctx.fillStyle = '#3f2e25';
+        ctx.strokeStyle = '#2b1e16';
+        ctx.lineWidth = 3;
+        roundRectPath(-14, 248, 86, 120, 22);
+        ctx.fill();
+        ctx.stroke();
+        // 大将の顔＆白鉢巻き
+        ctx.fillStyle = '#fed7aa';
+        ctx.beginPath();
+        ctx.arc(38, 226, 26, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        // 白鉢巻き＋結び目
+        ctx.fillStyle = '#ffffff';
+        roundRectPath(12, 206, 52, 11, 4);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#d93829';
+        ctx.font = '900 9px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('魂', 38, 211.5);
+        // 大将の気合顔
+        ctx.font = '20px sans-serif';
+        ctx.fillText(isCharging ? '😤' : (state === 'drama_fail' ? '😱' : '😠'), 42, 234);
+        ctx.restore();
+
+        // 右側：カウンター越しに見守る常連客
+        const cx = 324;
+        const cy = 294;
+        ctx.save();
+        // 体（カジュアルな緑シャツ）
+        ctx.fillStyle = '#16a34a';
+        ctx.strokeStyle = '#2b1e16';
+        ctx.lineWidth = 3;
+        roundRectPath(cx - 34, cy + 24, 68, 56, 18);
+        ctx.fill();
+        ctx.stroke();
+
+        // 顔
+        ctx.fillStyle = '#fed7aa';
+        ctx.beginPath();
+        ctx.arc(cx, cy, 28, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // 表情絵文字で豊かにリアクション！
+        ctx.font = '30px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        const face =
+          customerMood === 'angry' ? '🥵' :
+          customerMood === 'soggy' ? '🤢' :
+          customerMood === 'wow' ? '🤩' : '😋';
+        ctx.fillText(face, cx, cy + 3);
+
+        // 暴発時：客の頭上に熱々のちぢれ麺の山がドサッと乗っかるバカ演出！
+        if (noodleOnCustomerHead) {
+          ctx.fillStyle = '#facc15';
+          ctx.strokeStyle = '#2b1e16';
+          ctx.lineWidth = 2.6;
+          ctx.beginPath();
+          ctx.ellipse(cx, cy - 26, 30, 14, -0.08, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          // 垂れ下がる麺の筋＆ネギ
+          ctx.strokeStyle = '#a16207';
+          ctx.lineWidth = 2.4;
+          for (let s = -20; s <= 20; s += 8) {
+            ctx.beginPath();
+            ctx.moveTo(cx + s, cy - 30);
+            ctx.quadraticCurveTo(cx + s + 4, cy - 16, cx + s - 3, cy - 6 + Math.abs(s) * 0.3);
+            ctx.stroke();
+          }
+          ctx.fillStyle = '#22c55e';
+          ctx.beginPath();
+          ctx.arc(cx - 8, cy - 29, 3.5, 0, Math.PI * 2);
+          ctx.arc(cx + 12, cy - 25, 3, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // 客のセリフ吹き出し（しっぽ付き！）
+        ctx.fillStyle = '#ffffff';
+        ctx.strokeStyle = '#2b1e16';
+        ctx.lineWidth = 2.2;
+        roundRectPath(176, 130, 210, 34, 12);
+        ctx.fill();
+        ctx.stroke();
+        // 吹き出しのしっぽ
+        ctx.beginPath();
+        ctx.moveTo(312, 163);
+        ctx.lineTo(324, 176);
+        ctx.lineTo(330, 163);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(310, 160, 22, 5);
+
+        ctx.fillStyle = customerMood === 'angry' ? '#dc2626' : '#2b1e16';
+        ctx.font = '900 11px sans-serif';
+        ctx.fillText(customerLine, 281, 147);
+        ctx.restore();
+
+        // カウンター上のラーメンどんぶり
+        const bx = 165;
+        const by = 360;
+        ctx.save();
+        // どんぶり本体（赤×白の雷紋風ポップ）
+        ctx.fillStyle = '#ffffff';
+        ctx.strokeStyle = '#2b1e16';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(bx, by - 4, 54, 0, Math.PI);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // 赤い帯ライン
+        ctx.strokeStyle = '#d93829';
+        ctx.lineWidth = 5;
+        ctx.beginPath();
+        ctx.arc(bx, by - 4, 46, 0.25, Math.PI - 0.25);
+        ctx.stroke();
+
+        // スープ表面（琥珀色の醤油スープ）
+        ctx.fillStyle = '#d97706';
+        ctx.strokeStyle = '#2b1e16';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.ellipse(bx, by - 4, 54, 12, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // ナルト＆ネギ（かわいいアクセント）
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(bx - 22, by - 5, 7, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#ec4899';
+        ctx.beginPath();
+        ctx.arc(bx - 22, by - 5, 3, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#22c55e';
+        ctx.beginPath();
+        ctx.arc(bx + 18, by - 4, 4, 0, Math.PI * 2);
+        ctx.arc(bx + 26, by - 6, 3.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function drawStrainerAndNoodles() {
+        // 大将の手＆ステンレス製「てぼ（湯切りザル）」
+        const pivotX = 96;
+        const pivotY = 266;
+        // チャージ量に応じて大きく振りかぶる → 離すと一気に振り抜く！
+        const targetAngle = isCharging
+          ? -0.25 - gauge * 1.15
+          : -0.15 + strainerKick * 1.05;
+        strainerAngle += (targetAngle - strainerAngle) * 0.35;
+        const jitter = isCharging && gauge > 0.72 ? (Math.random() - 0.5) * 6 : 0;
+
+        ctx.save();
+        ctx.translate(pivotX + jitter, pivotY + jitter * 0.5);
+        ctx.rotate(strainerAngle);
+
+        // 木の持ち手
+        ctx.fillStyle = '#b45309';
+        ctx.strokeStyle = '#2b1e16';
+        ctx.lineWidth = 3;
+        roundRectPath(-14, -9, 68, 18, 8);
+        ctx.fill();
+        ctx.stroke();
+
+        // ステンレスの軸
+        ctx.fillStyle = '#cbd5e1';
+        roundRectPath(48, -4, 24, 8, 3);
+        ctx.fill();
+        ctx.stroke();
+
+        // 湯切りザル本体（メッシュ円筒）
+        ctx.fillStyle = '#e2e8f0';
+        ctx.strokeStyle = '#2b1e16';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(68, -26);
+        ctx.lineTo(118, -22);
+        ctx.lineTo(112, 26);
+        ctx.lineTo(74, 26);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // メッシュ網目
+        ctx.strokeStyle = '#64748b';
+        ctx.lineWidth = 1.4;
+        for (let mx = 78; mx <= 108; mx += 10) {
+          ctx.beginPath();
+          ctx.moveTo(mx, -22);
+          ctx.lineTo(mx, 24);
+          ctx.stroke();
+        }
+        ctx.beginPath();
+        ctx.moveTo(72, 0);
+        ctx.lineTo(115, 0);
+        ctx.stroke();
+
+        // 中の黄金ちぢれ麺（暴発時は空っぽになる！）
+        if (!(state === 'drama_fail' && failReason === 'overshoot')) {
+          ctx.fillStyle = '#facc15';
+          ctx.strokeStyle = '#a16207';
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.ellipse(94, -18, 22, 11, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          // 麺のちぢれ線
+          ctx.beginPath();
+          ctx.moveTo(80, -20);
+          ctx.quadraticCurveTo(94, -26, 108, -18);
+          ctx.moveTo(82, -14);
+          ctx.quadraticCurveTo(96, -19, 106, -12);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      function drawPowerGaugeAndThumbZone() {
+        // 下部サムゾーン（操作中も親指で隠れない配置）
+        const cfg = SWINGS[Math.min(swingIndex, SWINGS.length - 1)];
+        const gx = 24;
+        const gy = 392;
+        const gw = W - 48;
+        const gh = 34;
+
+        ctx.save();
+        // 木製ゲージ外枠
+        ctx.fillStyle = '#ffffff';
+        ctx.strokeStyle = '#2b1e16';
+        ctx.lineWidth = 3;
+        roundRectPath(gx, gy, gw, gh, 12);
+        ctx.fill();
+        ctx.stroke();
+
+        // 弱すぎ（シャバシャバ失敗ゾーン：水色）
+        ctx.fillStyle = '#e0f2fe';
+        roundRectPath(gx + 3, gy + 3, (gw - 6) * cfg.safeMin, gh - 6, 8);
+        ctx.fill();
+
+        // SAFEゾーン（緑）
+        const safeX = gx + 3 + (gw - 6) * cfg.safeMin;
+        const safeW = (gw - 6) * (cfg.safeMax - cfg.safeMin);
+        ctx.fillStyle = '#86efac';
+        ctx.fillRect(safeX, gy + 3, safeW, gh - 6);
+
+        // 極狭 JUST ゾーン（黄金！）
+        const justX = gx + 3 + (gw - 6) * cfg.justMin;
+        const justW = (gw - 6) * (cfg.justMax - cfg.justMin);
+        ctx.fillStyle = '#facc15';
+        ctx.fillRect(justX, gy + 3, justW, gh - 6);
+        ctx.strokeStyle = '#b45309';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(justX, gy + 3, justW, gh - 6);
+
+        // オーバーシュート（暴発ゾーン：赤）
+        const overX = gx + 3 + (gw - 6) * cfg.safeMax;
+        const overW = (gw - 6) * (1 - cfg.safeMax);
+        ctx.fillStyle = '#fca5a5';
+        ctx.fillRect(overX, gy + 3, overW, gh - 6);
+
+        // ゾーン文字ラベル
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = '#0369a1';
+        ctx.font = '900 10px sans-serif';
+        ctx.fillText('💧 シャバシャバ(失敗)', gx + (gw * cfg.safeMin) / 2, gy + gh / 2);
+
+        ctx.fillStyle = '#92400e';
+        ctx.font = '900 9.5px sans-serif';
+        ctx.fillText('JUST', justX + justW / 2, gy + gh / 2);
+
+        // 現在のパワー針（大きくクッキリ！）
+        const needleX = gx + 3 + Math.min(1, gauge) * (gw - 6);
+        ctx.fillStyle = '#d93829';
+        ctx.strokeStyle = '#2b1e16';
+        ctx.lineWidth = 2.5;
+        roundRectPath(needleX - 5, gy - 6, 10, gh + 12, 4);
+        ctx.fill();
+        ctx.stroke();
+
+        // 下部プロンプトバー（押している間は赤く盛り上がる！）
+        const bx = 24, by = 438, bw = W - 48, bh = 46;
+        ctx.fillStyle = isCharging ? '#991b1b' : '#b45309';
+        roundRectPath(bx, by + 4, bw, bh, 14);
+        ctx.fill();
+
+        ctx.fillStyle = isCharging ? '#ef4444' : '#f59e0b';
+        ctx.strokeStyle = '#2b1e16';
+        ctx.lineWidth = 3;
+        roundRectPath(bx, by + (isCharging ? 3 : 0), bw, bh, 14);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '900 14.5px sans-serif';
+        ctx.fillText(
+          isCharging ? '⚡ 金色ゾーンで今すぐ離せ!! ⚡' : `👇 長押しタメ！（${cfg.short}）`,
+          W / 2,
+          by + bh / 2 + (isCharging ? 3 : 0)
+        );
+        ctx.restore();
+      }
+
+      function drawHUD() {
+        ctx.save();
+        ctx.fillStyle = '#ffffff';
+        ctx.strokeStyle = '#2b1e16';
+        ctx.lineWidth = 2.8;
+        roundRectPath(12, 8, W - 24, 72, 14);
+        ctx.fill();
+        ctx.stroke();
+
+        // 左：湯滴到達高度
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = '#6e5e52';
+        ctx.font = '900 10px sans-serif';
+        ctx.fillText('湯滴到達高度（全5振り）', 22, 22);
+
+        ctx.fillStyle = '#d93829';
+        ctx.font = '900 21px sans-serif';
+        ctx.fillText(formatAlt(displayAltitude), 22, 44);
+
+        // 右：コンボ倍率（1コンボ目からワクワクする表記！）
+        ctx.textAlign = 'right';
+        ctx.fillStyle = combo > 0 ? '#d97706' : '#6e5e52';
+        ctx.font = '900 11px sans-serif';
+        const nextMult = Math.pow(2.15, combo).toFixed(1);
+        ctx.fillText(
+          combo > 0 ? `🔥 ${combo}連JUST! (次x${nextMult})` : 'JUST狙いで倍率アップ!',
+          W - 22,
+          22
+        );
+
+        // 5連スイング進捗スタンプ
+        for (let i = 0; i < SWINGS.length; i++) {
+          const sx = W - 122 + i * 24;
+          const sy = 44;
+          ctx.fillStyle = i < swingIndex ? '#22c55e' : (i === swingIndex ? '#facc15' : '#f3ede2');
+          ctx.strokeStyle = '#2b1e16';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(sx, sy, 9, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = i < swingIndex ? '#ffffff' : '#2b1e16';
+          ctx.font = '900 9.5px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(i < swingIndex ? '✓' : `${i + 1}`, sx, sy + 0.5);
+        }
+
+        // 下段：次の目標ライン進捗バー
+        let nextM = ALT_MILESTONES[ALT_MILESTONES.length - 1];
+        for (const m of ALT_MILESTONES) {
+          if (totalAltitude < m.alt) {
+            nextM = m;
+            break;
+          }
+        }
+        const barX = 22, barY = 63, barW = 196, barH = 8;
+        ctx.fillStyle = '#f3ede2';
+        roundRectPath(barX, barY, barW, barH, 4);
+        ctx.fill();
+        const prog = Math.min(1, totalAltitude / nextM.alt);
+        if (prog > 0) {
+          ctx.fillStyle = '#f59e0b';
+          roundRectPath(barX, barY, barW * prog, barH, 4);
+          ctx.fill();
+        }
+        ctx.strokeStyle = '#2b1e16';
+        ctx.lineWidth = 1.5;
+        roundRectPath(barX, barY, barW, barH, 4);
+        ctx.stroke();
+
+        ctx.textAlign = 'right';
+        ctx.fillStyle = '#0f766e';
+        ctx.font = '800 9.5px sans-serif';
+        const remAlt = Math.max(0, nextM.alt - totalAltitude);
+        ctx.fillText(
+          remAlt > 0 ? `あと ${formatAlt(remAlt)} で${nextM.label}` : '👑 成層圏突破達成!!',
+          W - 22,
+          67
+        );
+
+        // 麺のび警告
+        if (state === 'playing' && !isCharging && idleWaitTimer > 0.4) {
+          const left = Math.max(0, 3.2 - idleWaitTimer);
+          ctx.fillStyle = left < 1.2 ? '#dc2626' : '#d97706';
+          ctx.font = '900 11.5px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.lineWidth = 4;
+          ctx.strokeStyle = '#ffffff';
+          ctx.strokeText(`⏳ 麺がのびるまで ${left.toFixed(1)}s！`, W / 2, 188);
+          ctx.fillText(`⏳ 麺がのびるまで ${left.toFixed(1)}s！`, W / 2, 188);
+        }
+        ctx.restore();
+      }
+
+      function drawPhysicsAndEffects() {
+        // 湯気パフ
+        for (const s of steamPuffs) {
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, s.life / s.maxLife) * 0.55;
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // Matter.js 物理オブジェクト（湯滴＆すっぽ抜け麺玉）
+        for (const obj of physObjects) {
+          const { position, angle } = obj.body;
+          ctx.save();
+          ctx.translate(position.x, position.y);
+          ctx.rotate(angle);
+          if (obj.kind === 'drop') {
+            ctx.fillStyle = '#38bdf8';
+            ctx.strokeStyle = '#0369a1';
+            ctx.lineWidth = 1.6;
+            ctx.beginPath();
+            ctx.arc(0, 0, obj.r, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.arc(-obj.r * 0.3, -obj.r * 0.3, obj.r * 0.3, 0, Math.PI * 2);
+            ctx.fill();
+          } else if (obj.kind === 'noodle') {
+            // 飛び散る「ちぢれ麺の束」イラスト描画！
+            const r = obj.r;
+            ctx.fillStyle = '#fde047';
+            ctx.strokeStyle = '#2b1e16';
+            ctx.lineWidth = 2.2;
+            ctx.beginPath();
+            ctx.ellipse(0, 0, r * 1.15, r * 0.78, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+            // 3本のうねるちぢれ麺ライン
+            ctx.strokeStyle = '#b45309';
+            ctx.lineWidth = 2;
+            for (let row = -1; row <= 1; row++) {
+              const ry = row * (r * 0.34);
+              ctx.beginPath();
+              ctx.moveTo(-r * 0.9, ry);
+              ctx.quadraticCurveTo(-r * 0.3, ry - 4, 0, ry);
+              ctx.quadraticCurveTo(r * 0.3, ry + 4, r * 0.9, ry);
+              ctx.stroke();
+            }
+            // ネギの緑アクセント
+            ctx.fillStyle = '#22c55e';
+            ctx.beginPath();
+            ctx.arc(r * 0.3, -r * 0.25, 2.5, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+        }
+
+        // 衝撃波
+        for (const sw of shockwaves) {
+          const p = 1 - sw.life / sw.maxLife;
+          ctx.save();
+          ctx.strokeStyle = sw.color;
+          ctx.lineWidth = 5 * (1 - p);
+          ctx.globalAlpha = Math.max(0, 1 - p);
+          ctx.beginPath();
+          ctx.arc(sw.x, sw.y, sw.r + (sw.maxR - sw.r) * p, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // パーティクル
+        for (const pt of particles) {
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
+          ctx.fillStyle = pt.color;
+          ctx.strokeStyle = '#2b1e16';
+          ctx.lineWidth = 1.3;
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // ポップアップ
+        for (const pop of popups) {
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, pop.life / pop.maxLife);
+          ctx.font = `900 ${pop.size}px sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.lineWidth = 5;
+          ctx.strokeStyle = '#ffffff';
+          ctx.strokeText(pop.text, pop.x, pop.y);
+          ctx.fillStyle = pop.color;
+          ctx.fillText(pop.text, pop.x, pop.y);
+          ctx.restore();
+        }
+      }
+
+      function render() {
+        ctx.save();
+        ctx.scale(SCALE, SCALE);
+
+        const sx = (Math.random() - 0.5) * screenShake;
+        const sy = (Math.random() - 0.5) * screenShake;
+        ctx.translate(W / 2 + sx, H / 2 + sy);
+        ctx.scale(camZoom, camZoom);
+        ctx.translate(-W / 2, -H / 2);
+
+        drawRamenShopBackground();
+        drawCustomerAndBowl();
+        drawStrainerAndNoodles();
+        drawPhysicsAndEffects();
+        ctx.restore();
+
+        // 固定HUDと下部ゲージ
+        ctx.save();
+        ctx.scale(SCALE, SCALE);
+        drawHUD();
+        drawPowerGaugeAndThumbZone();
+        ctx.restore();
+      }
+
+      function update(rawDt) {
+        animTime += rawDt;
+
+        if (hitStop > 0) {
+          hitStop = Math.max(0, hitStop - rawDt);
+          return;
+        }
+
+        const dt = rawDt * timeScale;
+        stepBGM(rawDt);
+
+        if (engine) {
+          Engine.update(engine, Math.min(25, dt * 1000));
+        }
+
+        displayAltitude += (totalAltitude - displayAltitude) * Math.min(1, rawDt * 10);
+        fanAngle += rawDt * (isCharging ? 10 : 4.2);
+        strainerKick = Math.max(0, strainerKick - rawDt * 4.2);
+        screenShake = Math.max(0, screenShake - rawDt * 38);
+        camZoom += (1.0 - camZoom) * Math.min(1, rawDt * 3.4);
+        geyserHeight = Math.max(0, geyserHeight - rawDt * 0.45);
+
+        // 湯気パフ生成
+        if (Math.random() < rawDt * 6) {
+          steamPuffs.push({
+            x: 135 + Math.random() * 60,
+            y: 342,
+            r: 8 + Math.random() * 10,
+            vy: -32 - Math.random() * 18,
+            life: 1.2,
+            maxLife: 1.2
+          });
+        }
+        for (let i = steamPuffs.length - 1; i >= 0; i--) {
+          const s = steamPuffs[i];
+          s.y += s.vy * rawDt;
+          s.x += Math.sin(animTime * 3 + i) * 10 * rawDt;
+          s.r += 5 * rawDt;
+          s.life -= rawDt;
+          if (s.life <= 0) steamPuffs.splice(i, 1);
+        }
+
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const pt = particles[i];
+          pt.x += pt.vx * dt;
+          pt.y += pt.vy * dt;
+          pt.vy += 320 * dt;
+          pt.life -= rawDt;
+          if (pt.life <= 0) particles.splice(i, 1);
+        }
+        for (let i = shockwaves.length - 1; i >= 0; i--) {
+          shockwaves[i].life -= rawDt;
+          if (shockwaves[i].life <= 0) shockwaves.splice(i, 1);
+        }
+        for (let i = popups.length - 1; i >= 0; i--) {
+          popups[i].y += popups[i].vy * rawDt;
+          popups[i].life -= rawDt;
+          if (popups[i].life <= 0) popups.splice(i, 1);
+        }
+
+        if (state === 'playing') {
+          const cfg = SWINGS[swingIndex];
+          if (isCharging) {
+            // 後半になるほどわずかに加速するスリル曲線！
+            const boost = 1 + gauge * 0.55;
+            gauge += rawDt * cfg.speed * boost;
+            chargeTickAcc += rawDt;
+            if (chargeTickAcc >= 0.08) {
+              chargeTickAcc = 0;
+              SE.chargeTick(Math.min(1, gauge));
+            }
+            if (gauge >= 1.0) {
+              gauge = 1.0;
+              triggerFail('overshoot');
+            }
+          } else {
+            idleWaitTimer += rawDt;
+            if (idleWaitTimer >= 3.2) {
+              triggerFail('overcooked');
+            }
+          }
+        } else if (state === 'drama_fail' || state === 'drama_clear') {
+          dramaTimer -= rawDt;
+          if (dramaTimer <= 0) {
+            finishGame();
+          }
+        }
+      }
+
+      function loop(ts) {
+        if (!lastTs) lastTs = ts;
+        const rawDt = Math.min(0.05, (ts - lastTs) / 1000);
+        lastTs = ts;
+        update(rawDt);
+        render();
+        requestAnimationFrame(loop);
+      }
+
+      window.onGameStart = function () {
+        ensureAudio();
+        initPhysics();
+        state = 'playing';
+        resultShown = false;
+        swingIndex = 0;
+        isCharging = false;
+        gauge = 0;
+        idleWaitTimer = 0;
+        combo = 0;
+        maxCombo = 0;
+        totalAltitude = 0;
+        displayAltitude = 0;
+        failReason = '';
+        customerMood = 'wait';
+        customerLine = '大将、バリカタで頼むよ！';
+        noodleOnCustomerHead = false;
+        strainerAngle = -0.15;
+        strainerKick = 0;
+        screenShake = 0;
+        hitStop = 0;
+        camZoom = 1.0;
+        timeScale = 1.0;
+        geyserHeight = 0;
+        particles = [];
+        shockwaves = [];
+        popups = [];
+        bgmTimer = 0;
+        bgmStep = 0;
+      };
+
+      initPhysics();
+      requestAnimationFrame(loop);
+    })();
+  </script>
+</body>
+</html>

@@ -6,7 +6,7 @@
   <title>10秒ミニゲーム | テンプレート</title>
   <meta name="description" content="10秒でルールがわかる！スマホ・PCでサクッと遊べるブラウザミニゲーム。" />
 
-  <!-- OGP (必要に応じて各ゲームで上書き) -->
+  <!-- OGP -->
   <meta property="og:title" content="10秒ミニゲーム" />
   <meta property="og:description" content="10秒でルールがわかる！中毒性抜群のブラウザミニゲーム。" />
   <meta property="og:type" content="website" />
@@ -14,7 +14,6 @@
 
   <!-- =========================================================
        Google Analytics 4 (GA4) — 削除禁止
-       ※ G-XXXXXXXXXX を自分の測定IDに書き換えてください
        ========================================================= -->
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX"></script>
   <script>
@@ -26,26 +25,27 @@
 
   <!-- =========================================================
        Google AdSense ベースコード — 削除禁止
-       ※ ca-pub-XXXXXXXXXXXXXXXX を自分のパブリッシャーIDに書き換えてください
        ========================================================= -->
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-XXXXXXXXXXXXXXXX"
     crossorigin="anonymous"></script>
 
   <style>
     :root {
-      --bg-deep: #0b0f19;
-      --bg-surface: #131a2a;
-      --bg-card: rgba(20, 28, 46, 0.92);
-      --border-subtle: rgba(255, 255, 255, 0.1);
-      --text-main: #f8fafc;
-      --text-muted: #94a3b8;
-      --accent-primary: #38bdf8;
-      --accent-secondary: #f43f5e;
-      --accent-gold: #fbbf24;
-      --x-black: #0f1419;
-      --radius-lg: 18px;
+      --bg-page: #fffdf9;
+      --bg-dot: #ebe4d8;
+      --bg-card: #ffffff;
+      --ink-main: #2b221c;
+      --ink-muted: #6e6259;
+      --border-ink: #2b221c;
+      --accent-primary: #ef5b3c;
+      --accent-primary-shadow: #b8371c;
+      --accent-secondary: #22a06b;
+      --accent-gold: #d97706;
+      --accent-cream: #fff5e1;
+      --x-black: #18181b;
+      --radius-lg: 20px;
       --radius-md: 12px;
-      --shadow-glow: 0 18px 45px rgba(0, 0, 0, 0.55);
+      --card-shadow: 0 7px 0 #e6ddd0;
     }
 
     * {
@@ -56,10 +56,13 @@
     html, body {
       margin: 0;
       padding: 0;
+      width: 100%;
       min-height: 100dvh;
-      background: radial-gradient(circle at top, #17223b 0%, var(--bg-deep) 60%);
-      color: var(--text-main);
-      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic", Meiryo, sans-serif;
+      background-color: var(--bg-page);
+      background-image: radial-gradient(var(--bg-dot) 1.2px, transparent 1.2px);
+      background-size: 20px 20px;
+      color: var(--ink-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Maru Gothic ProN", "Hiragino Kaku Gothic ProN", "Yu Gothic", Meiryo, sans-serif;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -74,38 +77,43 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
     }
 
     .portal-back-link {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      padding: 6px 12px;
+      padding: 6px 13px;
       border-radius: 999px;
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid var(--border-subtle);
-      color: var(--text-main);
+      background: #ffffff;
+      border: 2px solid var(--border-ink);
+      box-shadow: 0 3px 0 #d8cfc2;
+      color: var(--ink-main);
       text-decoration: none;
       font-size: 0.82rem;
-      font-weight: 700;
-      transition: background 0.18s ease, transform 0.15s ease;
+      font-weight: 800;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
     }
 
     .portal-back-link:hover {
-      background: rgba(56, 189, 248, 0.2);
+      background: var(--accent-cream);
       transform: translateY(-1px);
+    }
+
+    .portal-back-link:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #d8cfc2;
     }
 
     .game-badge {
       font-size: 0.75rem;
-      font-weight: 700;
-      color: var(--accent-primary);
-      background: rgba(56, 189, 248, 0.12);
-      border: 1px solid rgba(56, 189, 248, 0.3);
-      padding: 4px 10px;
+      font-weight: 800;
+      color: var(--ink-main);
+      background: #fef3c7;
+      border: 2px solid var(--border-ink);
+      padding: 4px 11px;
       border-radius: 999px;
-      letter-spacing: 0.04em;
     }
 
     /* ---------- メインゲーム領域（4:5 比率・中央配置） ---------- */
@@ -116,19 +124,19 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 4px 12px 18px;
+      padding: 4px 12px 16px;
     }
 
     .game-frame {
       position: relative;
-      width: min(94vw, 420px, calc((100dvh - 190px) * 0.8));
+      width: min(94vw, 430px, calc((100dvh - 165px) * 0.8));
       min-width: 260px;
       aspect-ratio: 4 / 5;
       border-radius: var(--radius-lg);
       overflow: hidden;
-      background: #0f172a;
-      border: 2px solid rgba(255, 255, 255, 0.12);
-      box-shadow: var(--shadow-glow);
+      background: #fff9ee;
+      border: 3px solid var(--border-ink);
+      box-shadow: var(--card-shadow);
       user-select: none;
       -webkit-user-select: none;
     }
@@ -141,7 +149,7 @@
       cursor: pointer;
     }
 
-    /* ---------- 共通オーバーレイ（タイトル / リザルト） ---------- */
+    /* ---------- 共通オーバーレイ（温かみのあるポップ・フラットカード） ---------- */
     .overlay {
       position: absolute;
       inset: 0;
@@ -149,13 +157,12 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 24px 20px;
-      background: rgba(9, 13, 24, 0.82);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
+      padding: 14px 12px;
+      background: rgba(255, 250, 240, 0.84);
       text-align: center;
       z-index: 10;
-      transition: opacity 0.22s ease, visibility 0.22s ease;
+      overflow: hidden;
+      transition: opacity 0.18s ease, visibility 0.18s ease;
     }
 
     .overlay.hidden {
@@ -166,49 +173,53 @@
 
     .overlay-card {
       width: 100%;
-      max-width: 340px;
+      max-width: 344px;
       max-height: 100%;
       overflow-y: auto;
       overflow-x: hidden;
       container-type: inline-size;
       background: var(--bg-card);
-      border: 1px solid var(--border-subtle);
+      border: 3px solid var(--border-ink);
       border-radius: var(--radius-lg);
       padding: 18px 14px;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+      box-shadow: 0 7px 0 #d8cfc2;
     }
 
     .title-eyebrow {
       display: inline-block;
       font-size: clamp(0.64rem, 3.6cqi, 0.74rem);
-      font-weight: 800;
+      font-weight: 900;
       letter-spacing: 0.08em;
-      color: var(--accent-gold);
-      margin-bottom: 6px;
+      color: var(--accent-primary);
+      background: #ffedd5;
+      border: 1.5px solid #fdba74;
+      padding: 2px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
     }
 
     .overlay h1 {
       margin: 0 0 8px;
-      font-size: clamp(1.06rem, 6.8cqi, 1.56rem);
-      line-height: 1.25;
+      font-size: clamp(1.06rem, 6.8cqi, 1.54rem);
+      line-height: 1.28;
       font-weight: 900;
-      letter-spacing: -0.01em;
+      color: var(--ink-main);
       overflow-wrap: anywhere;
     }
 
     .howto-text {
       margin: 0 0 16px;
-      font-size: clamp(0.75rem, 4.2cqi, 0.9rem);
-      line-height: 1.5;
-      color: var(--text-muted);
+      font-size: clamp(0.76rem, 4.2cqi, 0.9rem);
+      line-height: 1.55;
+      color: var(--ink-muted);
       overflow-wrap: anywhere;
     }
 
     .result-label {
       font-size: clamp(0.64rem, 3.6cqi, 0.76rem);
-      font-weight: 800;
+      font-weight: 900;
       letter-spacing: 0.12em;
-      color: var(--accent-primary);
+      color: var(--ink-muted);
       text-transform: uppercase;
       margin-bottom: 6px;
     }
@@ -217,17 +228,16 @@
       display: inline-block;
       max-width: 100%;
       margin: 0 0 8px;
-      padding: 5px 12px;
+      padding: 5px 13px;
       border-radius: 999px;
-      background: linear-gradient(135deg, rgba(251, 191, 36, 0.22), rgba(244, 63, 94, 0.22));
-      border: 1px solid rgba(251, 191, 36, 0.55);
-      color: #fef08a;
+      background: #fef3c7;
+      border: 2px solid var(--border-ink);
+      box-shadow: 0 3px 0 #e5c678;
+      color: #92400e;
       font-size: clamp(0.72rem, 4.3cqi, 0.86rem);
       line-height: 1.35;
       font-weight: 900;
-      letter-spacing: 0.03em;
       overflow-wrap: anywhere;
-      box-shadow: 0 0 14px rgba(251, 191, 36, 0.25);
     }
 
     .result-rank-badge.hidden {
@@ -236,10 +246,10 @@
 
     .result-score {
       max-width: 100%;
-      font-size: clamp(1.12rem, 7.6cqi, 1.72rem);
+      font-size: clamp(1.16rem, 7.8cqi, 1.78rem);
       font-weight: 900;
       line-height: 1.24;
-      color: var(--accent-gold);
+      color: var(--accent-primary);
       margin: 0 0 10px;
       white-space: normal;
       overflow-wrap: anywhere;
@@ -249,20 +259,21 @@
     .result-comment {
       max-width: 100%;
       margin: 0 0 14px;
-      font-size: clamp(0.74rem, 4.1cqi, 0.88rem);
-      line-height: 1.5;
-      color: var(--text-main);
-      background: rgba(255, 255, 255, 0.05);
+      font-size: clamp(0.75rem, 4.1cqi, 0.88rem);
+      line-height: 1.52;
+      color: var(--ink-main);
+      background: #faf6ef;
+      border: 2px solid #e5dccd;
       border-radius: var(--radius-md);
       padding: 9px 11px;
       overflow-wrap: anywhere;
     }
 
-    /* ---------- ボタン ---------- */
+    /* ---------- 立体ポップボタン（押し込み影付き） ---------- */
     .btn-stack {
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 9px;
       width: 100%;
     }
 
@@ -270,73 +281,75 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
+      gap: 6px;
       width: 100%;
-      padding: 13px 16px;
+      padding: 11px 14px;
       border-radius: var(--radius-md);
-      border: none;
+      border: 2.5px solid var(--border-ink);
       font-family: inherit;
-      font-size: 0.98rem;
-      font-weight: 800;
+      font-size: clamp(0.84rem, 4.6cqi, 0.96rem);
+      font-weight: 900;
       cursor: pointer;
       text-decoration: none;
-      transition: transform 0.12s ease, filter 0.15s ease;
+      transition: transform 0.1s ease, box-shadow 0.1s ease, filter 0.12s ease;
     }
 
     .btn:active {
-      transform: scale(0.97);
+      transform: translateY(3px);
     }
 
     .btn-primary {
-      background: linear-gradient(135deg, #38bdf8, #2563eb);
+      background: var(--accent-primary);
       color: #ffffff;
-      box-shadow: 0 6px 18px rgba(37, 99, 235, 0.4);
+      box-shadow: 0 4px 0 var(--accent-primary-shadow);
     }
 
     .btn-primary:hover {
-      filter: brightness(1.08);
+      filter: brightness(1.05);
+    }
+
+    .btn-primary:active {
+      box-shadow: 0 1px 0 var(--accent-primary-shadow);
     }
 
     .btn-x {
       background: var(--x-black);
       color: #ffffff;
-      border: 1px solid rgba(255, 255, 255, 0.25);
+      box-shadow: 0 4px 0 #000000;
     }
 
     .btn-x:hover {
-      background: #1c242c;
+      background: #27272a;
     }
 
-    .btn-secondary {
-      background: rgba(255, 255, 255, 0.1);
-      color: var(--text-main);
-      border: 1px solid var(--border-subtle);
-    }
-
-    .btn-secondary:hover {
-      background: rgba(255, 255, 255, 0.16);
+    .btn-x:active {
+      box-shadow: 0 1px 0 #000000;
     }
 
     .btn-portal {
-      background: transparent;
-      color: var(--accent-primary);
-      border: 1px solid rgba(56, 189, 248, 0.4);
-      font-size: 0.88rem;
-      padding: 10px 14px;
+      background: #ffffff;
+      color: var(--ink-main);
+      box-shadow: 0 4px 0 #d8cfc2;
+      font-size: clamp(0.78rem, 4.2cqi, 0.88rem);
+      padding: 9px 12px;
     }
 
     .btn-portal:hover {
-      background: rgba(56, 189, 248, 0.12);
+      background: var(--accent-cream);
     }
 
-    /* ---------- フッター（回遊・制作者・プライバシーポリシー） ---------- */
+    .btn-portal:active {
+      box-shadow: 0 1px 0 #d8cfc2;
+    }
+
+    /* ---------- フッター（回遊・制作者X・プライバシーポリシー — 削除禁止） ---------- */
     .site-footer {
       width: 100%;
       max-width: 520px;
-      padding: 12px 16px 14px;
+      padding: 10px 16px 12px;
       text-align: center;
       font-size: 0.78rem;
-      color: var(--text-muted);
+      color: var(--ink-muted);
     }
 
     .footer-links {
@@ -348,9 +361,9 @@
     }
 
     .footer-links a {
-      color: var(--text-muted);
+      color: var(--ink-muted);
       text-decoration: none;
-      transition: color 0.15s ease;
+      font-weight: 700;
     }
 
     .footer-links a:hover {
@@ -358,13 +371,13 @@
       text-decoration: underline;
     }
 
-    /* ---------- 広告バナー枠（誤タップ防止のためゲーム領域から離して最下部に配置） ---------- */
+    /* ---------- 広告バナー枠（誤タップ防止のため画面最下部に分離 — 削除禁止） ---------- */
     .ad-banner-wrapper {
       width: 100%;
-      margin-top: 20px;
+      margin-top: 18px;
       padding: 12px 10px 16px;
-      background: rgba(0, 0, 0, 0.35);
-      border-top: 1px solid var(--border-subtle);
+      background: #f3ede2;
+      border-top: 2px solid #e5dccd;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -375,7 +388,8 @@
     .ad-label {
       font-size: 0.65rem;
       letter-spacing: 0.1em;
-      color: #64748b;
+      color: #8c7e72;
+      font-weight: 700;
       text-transform: uppercase;
     }
 
@@ -401,7 +415,7 @@
   <!-- メインゲームステージ（4:5 Canvas + オーバーレイ） -->
   <main class="stage-container">
     <div class="game-frame" id="gameFrame">
-      <canvas id="gameCanvas" width="400" height="500" aria-label="ミニゲーム画面"></canvas>
+      <canvas id="gameCanvas" width="800" height="1000" aria-label="ミニゲーム画面"></canvas>
 
       <!-- タイトル画面オーバーレイ -->
       <section class="overlay" id="titleOverlay" aria-label="タイトル画面">
@@ -459,19 +473,15 @@
       <script>
         try {
           (adsbygoogle = window.adsbygoogle || []).push({});
-        } catch (e) {
-          // ローカル開発時・広告ブロッカー環境では無視
-        }
+        } catch (e) {}
       </script>
     </div>
   </aside>
 
   <!-- =========================================================
-       共通フレームワーク（GA4イベント / リザルト表示 / Xシェア / リンク解決）
-       ※ このブロックは削除・改変しないこと
+       共通フレームワーク（GA4イベント / 称号付きリザルト表示 / Xシェア / リンク解決）
        ========================================================= -->
   <script>
-    // 各ゲーム固有の設定（下の GAME CONFIG セクションで上書きしてください）
     window.GAME_CONFIG = {
       id: 'game_000',
       title: '連打テストゲーム',
@@ -480,11 +490,6 @@
       publicBaseUrl: 'https://Ara4M.github.io/X_games/'
     };
 
-    /**
-     * GA4 カスタムイベント送信関数
-     * @param {string} eventName - 'game_start' | 'game_over' | 'share_x' | 'click_portal' 等
-     * @param {Object} [params={}] - 付随パラメータ
-     */
     function trackEvent(eventName, params = {}) {
       const payload = Object.assign({
         game_id: window.GAME_CONFIG?.id || 'unknown',
@@ -499,9 +504,6 @@
     }
     window.trackEvent = trackEvent;
 
-    /**
-     * 公開URLを解決（ローカル実行時は publicBaseUrl + ファイルパスを優先）
-     */
     function getShareUrl() {
       const base = (window.GAME_CONFIG?.publicBaseUrl || '').replace(/\/+$/, '');
       const isLocal = location.protocol === 'file:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
@@ -516,14 +518,6 @@
       return `${base || 'https://Ara4M.github.io/X_games'}/games/${window.GAME_CONFIG?.id || 'game_001'}.html`;
     }
 
-    /**
-     * 共通リザルト呼び出し関数
-     * 各ゲームのJSロジックからこの関数を呼ぶだけでリザルト表示（ランク称号＋スコア＋一言評価）とXシェアが完結します。
-     * @param {string|number} scoreText - 大きく表示するスコア（例: "1,280m" / "¥57,160"）
-     * @param {string} commentText - ネタになる一言評価（皮肉・ツッコミ・死因実況など）
-     * @param {string} [customShareMessage] - 任意のカスタムシェア文言（省略時は自動生成）
-     * @param {string} [rankTitle] - クスッと笑えるランク称号（例: "👑 物理法則の破壊神" / "🐣 見習いバイト級"）
-     */
     function showResult(scoreText, commentText, customShareMessage, rankTitle) {
       const titleOverlay = document.getElementById('titleOverlay');
       const resultOverlay = document.getElementById('resultOverlay');
@@ -570,9 +564,6 @@
     }
     window.showResult = showResult;
 
-    /**
-     * Canvas上の論理座標（400x500）を取得するヘルパー
-     */
     function getCanvasPos(canvas, event) {
       const rect = canvas.getBoundingClientRect();
       const clientX = event.touches ? event.touches[0].clientX : event.clientX;
@@ -584,11 +575,7 @@
     }
     window.getCanvasPos = getCanvasPos;
 
-    /**
-     * テンプレート初期化（リンク階層自動補正・イベント結線）
-     */
     function initTemplateFramework() {
-      // ルート直下か games/ 配下かを自動判別して相対リンクを補正
       const normalizedPath = location.pathname.replace(/\\/g, '/');
       const prefix = /\/games\/[^/]*$/i.test(normalizedPath) ? '../' : '';
 
@@ -605,19 +592,16 @@
         el.setAttribute('href', `${prefix}privacy.html`);
       });
 
-      // タイトル・遊び方テキスト反映
       document.title = `${window.GAME_CONFIG.title} | 10秒ミニゲーム`;
       document.getElementById('gameTitle').textContent = window.GAME_CONFIG.title;
       document.getElementById('gameHowTo').textContent = window.GAME_CONFIG.howTo;
 
-      // Xシェアボタンの計測
       document.getElementById('shareXBtn').addEventListener('click', () => {
         trackEvent('share_x', {
           score: document.getElementById('resultScore').textContent
         });
       });
 
-      // プレイ開始ボタン
       document.getElementById('startBtn').addEventListener('click', () => {
         document.getElementById('titleOverlay').classList.add('hidden');
         document.getElementById('resultOverlay').classList.add('hidden');
@@ -627,7 +611,6 @@
         }
       });
 
-      // リトライボタン
       document.getElementById('retryBtn').addEventListener('click', () => {
         document.getElementById('resultOverlay').classList.add('hidden');
         trackEvent('game_start', { trigger: 'retry_button' });
@@ -644,7 +627,6 @@
        GAME LOGIC SECTION — 各ゲーム実装時はここを書き換える
        ========================================================= -->
   <script>
-    // 1. ゲーム基本設定を上書き
     Object.assign(window.GAME_CONFIG, {
       id: 'game_template',
       title: '10秒ミニゲーム・テンプレート',
@@ -652,107 +634,60 @@
       hashtags: 'クソゲー'
     });
 
-    // 2. ゲーム固有ロジック
     (function () {
       const canvas = document.getElementById('gameCanvas');
       const ctx = canvas.getContext('2d');
-      const W = canvas.width;   // 400
-      const H = canvas.height;  // 500
+      const W = 400;
+      const H = 500;
+      const SCALE = canvas.width / W;
 
       let isPlaying = false;
       let taps = 0;
       let timeLeft = 3.0;
       let lastTime = 0;
-      let ripples = [];
-
-      function drawBackground() {
-        const grad = ctx.createLinearGradient(0, 0, 0, H);
-        grad.addColorStop(0, '#0f172a');
-        grad.addColorStop(1, '#1e293b');
-        ctx.fillStyle = grad;
-        ctx.fillRect(0, 0, W, H);
-      }
 
       function render() {
-        drawBackground();
-
-        // 波紋エフェクト
-        ripples.forEach((r) => {
-          ctx.beginPath();
-          ctx.arc(r.x, r.y, r.radius, 0, Math.PI * 2);
-          ctx.strokeStyle = `rgba(56, 189, 248, ${r.alpha})`;
-          ctx.lineWidth = 4;
-          ctx.stroke();
-        });
-
-        // HUD
-        ctx.fillStyle = '#94a3b8';
-        ctx.font = 'bold 18px sans-serif';
+        ctx.save();
+        ctx.scale(SCALE, SCALE);
+        ctx.fillStyle = '#fff9ee';
+        ctx.fillRect(0, 0, W, H);
+        ctx.fillStyle = '#2b221c';
+        ctx.font = '900 64px sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillText(`残り ${Math.max(0, timeLeft).toFixed(2)} 秒`, W / 2, 60);
-
-        ctx.fillStyle = '#fbbf24';
-        ctx.font = '900 72px sans-serif';
-        ctx.fillText(`${taps}`, W / 2, H / 2 + 10);
-
-        ctx.fillStyle = '#e2e8f0';
-        ctx.font = 'bold 18px sans-serif';
-        ctx.fillText('TAP!', W / 2, H / 2 + 52);
+        ctx.fillText(`${taps}`, W / 2, H / 2);
+        ctx.restore();
       }
 
       function loop(now) {
         if (!isPlaying) return;
         const dt = Math.min(0.05, (now - lastTime) / 1000);
         lastTime = now;
-
         timeLeft -= dt;
-        ripples.forEach((r) => {
-          r.radius += 260 * dt;
-          r.alpha -= 2.2 * dt;
-        });
-        ripples = ripples.filter((r) => r.alpha > 0);
-
         render();
-
         if (timeLeft <= 0) {
           isPlaying = false;
-          const comment =
-            taps >= 20 ? '指が光速を超えてる！' :
-            taps >= 10 ? 'いいリズム！まだまだいける！' :
-            'まずはウォーミングアップ！';
-          showResult(
-            `${taps} タップ`,
-            comment,
-            `【${window.GAME_CONFIG.title}】3秒で ${taps} タップ達成！`
-          );
+          showResult(`${taps} タップ`, 'サンプル動作確認完了！', '', '🐣 テンプレート見習い');
           return;
         }
         requestAnimationFrame(loop);
       }
 
-      function handleTap(e) {
+      canvas.addEventListener('pointerdown', (e) => {
         if (!isPlaying) return;
         e.preventDefault();
-        const pos = getCanvasPos(canvas, e);
         taps += 1;
-        ripples.push({ x: pos.x, y: pos.y, radius: 10, alpha: 0.9 });
-      }
+      });
 
-      canvas.addEventListener('pointerdown', handleTap);
-
-      // 共通フレームワークから呼ばれる開始・リトライ処理
       window.onGameStart = function () {
         isPlaying = true;
         taps = 0;
         timeLeft = 3.0;
-        ripples = [];
         lastTime = performance.now();
         render();
         requestAnimationFrame(loop);
       };
 
-      // 初期背景描画
-      drawBackground();
+      render();
     })();
   </script>
 </body>

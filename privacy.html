@@ -6,12 +6,12 @@
   <title>プライバシーポリシー | 10秒ミニゲーム工房</title>
   <style>
     :root {
-      --bg-deep: #0b0f19;
-      --bg-card: #131c2e;
-      --border-subtle: rgba(255, 255, 255, 0.1);
-      --text-main: #f8fafc;
-      --text-muted: #cbd5e1;
-      --accent: #38bdf8;
+      --bg-page: #fffdf9;
+      --bg-card: #ffffff;
+      --border-ink: #2b221c;
+      --ink-main: #2b221c;
+      --ink-muted: #5a4f46;
+      --accent: #ef5b3c;
     }
 
     * { box-sizing: border-box; }
@@ -19,9 +19,11 @@
     body {
       margin: 0;
       padding: 24px 16px 48px;
-      background: var(--bg-deep);
-      color: var(--text-main);
-      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Yu Gothic", Meiryo, sans-serif;
+      background-color: var(--bg-page);
+      background-image: radial-gradient(#ebe4d8 1.2px, transparent 1.2px);
+      background-size: 20px 20px;
+      color: var(--ink-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Maru Gothic ProN", "Yu Gothic", Meiryo, sans-serif;
       line-height: 1.75;
     }
 
@@ -29,37 +31,36 @@
       max-width: 740px;
       margin: 0 auto;
       background: var(--bg-card);
-      border: 1px solid var(--border-subtle);
-      border-radius: 16px;
+      border: 2.5px solid var(--border-ink);
+      border-radius: 18px;
       padding: 28px 24px;
+      box-shadow: 0 6px 0 #e2d8c8;
     }
 
-    a { color: var(--accent); }
+    a { color: var(--accent); font-weight: 700; }
 
-    h1 {
-      margin: 0 0 18px;
-      font-size: 1.6rem;
-    }
+    h1 { margin: 0 0 18px; font-size: 1.55rem; }
 
     h2 {
-      margin: 26px 0 8px;
-      font-size: 1.12rem;
-      border-left: 4px solid var(--accent);
+      margin: 24px 0 8px;
+      font-size: 1.1rem;
+      border-left: 5px solid var(--accent);
       padding-left: 10px;
     }
 
-    p {
-      margin: 0 0 12px;
-      color: var(--text-muted);
-      font-size: 0.94rem;
-    }
+    p { margin: 0 0 12px; color: var(--ink-muted); font-size: 0.94rem; }
 
     .back-link {
       display: inline-block;
       margin-bottom: 18px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: #fff5e1;
+      border: 2px solid var(--border-ink);
+      color: var(--ink-main);
       text-decoration: none;
-      font-weight: 700;
-      font-size: 0.9rem;
+      font-weight: 800;
+      font-size: 0.86rem;
     }
   </style>
 </head>

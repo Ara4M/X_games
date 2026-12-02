@@ -4,15 +4,15 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>レジ袋3円ケチって素手積み！ | 10秒ミニゲーム</title>
-  <meta name="description" content="レジ袋3円をケチった結果、おにぎりから原付・コンビニ店舗まで素手で積み上げるハメになった本格物理タワーゲーム！" />
+  <meta name="description" content="レジ袋3円をケチった結果、自動ドアの突風に耐えながらおにぎり〜原付〜コンビニ店舗まで素手で積み上げる激ムズ物理バランスタワー！" />
 
   <!-- OGP -->
-  <meta property="og:title" content="レジ袋3円ケチって素手積み！" />
-  <meta property="og:description" content="レジ袋3円をケチって素手で積み上げたら物理演算が暴走した。" />
+  <meta property="og:title" content="レジ袋3円ケチって素手積み！ | 10秒ミニゲーム" />
+  <meta property="og:description" content="レジ袋3円をケチった結果、おにぎりからコンビニ店舗まで素手で積むハメになる激ムズ物理タワー！" />
   <meta property="og:type" content="website" />
   <meta name="twitter:card" content="summary_large_image" />
 
-  <!-- 本格2D剛体物理エンジン Matter.js (CDN) -->
+  <!-- Matter.js 2D Physics Engine (CDN) -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.20.0/matter.min.js" crossorigin="anonymous"></script>
 
   <!-- =========================================================
@@ -34,19 +34,20 @@
 
   <style>
     :root {
-      --bg-deep: #070b14;
-      --bg-card: rgba(15, 23, 42, 0.92);
-      --border-subtle: rgba(255, 255, 255, 0.12);
-      --text-main: #f8fafc;
-      --text-muted: #94a3b8;
-      --accent-primary: #38bdf8;
-      --accent-green: #22c55e;
-      --accent-gold: #fbbf24;
-      --accent-pink: #f43f5e;
-      --x-black: #0f1419;
-      --radius-lg: 18px;
+      --bg-page: #fffdf9;
+      --bg-dot: #e5e0d4;
+      --bg-card: #ffffff;
+      --ink-main: #2b221c;
+      --ink-muted: #675e56;
+      --border-ink: #2b221c;
+      --accent-primary: #16a34a;
+      --accent-primary-shadow: #15803d;
+      --accent-orange: #f97316;
+      --accent-cream: #fff5e1;
+      --x-black: #18181b;
+      --radius-lg: 20px;
       --radius-md: 12px;
-      --shadow-glow: 0 22px 55px rgba(0, 0, 0, 0.7);
+      --card-shadow: 0 7px 0 #dcd6c8;
     }
 
     * {
@@ -59,16 +60,17 @@
       padding: 0;
       width: 100%;
       min-height: 100dvh;
-      background: radial-gradient(circle at top, #12283d 0%, #0a1020 50%, var(--bg-deep) 85%);
-      color: var(--text-main);
-      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic", Meiryo, sans-serif;
+      background-color: var(--bg-page);
+      background-image: radial-gradient(var(--bg-dot) 1.2px, transparent 1.2px);
+      background-size: 20px 20px;
+      color: var(--ink-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Maru Gothic ProN", "Hiragino Kaku Gothic ProN", "Yu Gothic", Meiryo, sans-serif;
       display: flex;
       flex-direction: column;
       align-items: center;
       overflow-x: hidden;
     }
 
-    /* ---------- 上部ナビゲーション（回遊導線＋ミュートボタン） ---------- */
     .top-bar {
       width: 100%;
       max-width: 520px;
@@ -83,65 +85,65 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      padding: 6px 12px;
+      padding: 6px 13px;
       border-radius: 999px;
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid var(--border-subtle);
-      color: var(--text-main);
+      background: #ffffff;
+      border: 2px solid var(--border-ink);
+      box-shadow: 0 3px 0 #d8cfc2;
+      color: var(--ink-main);
       text-decoration: none;
       font-size: 0.82rem;
-      font-weight: 700;
-      transition: background 0.18s ease, transform 0.15s ease;
+      font-weight: 800;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
     }
 
     .portal-back-link:hover {
-      background: rgba(56, 189, 248, 0.22);
+      background: var(--accent-cream);
       transform: translateY(-1px);
     }
 
+    .portal-back-link:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #d8cfc2;
+    }
+
     .top-bar-right {
-      display: flex;
+      display: inline-flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
+    }
+
+    .game-badge {
+      font-size: 0.75rem;
+      font-weight: 800;
+      color: var(--ink-main);
+      background: #dcfce7;
+      border: 2px solid var(--border-ink);
+      padding: 4px 10px;
+      border-radius: 999px;
     }
 
     .mute-btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 4px;
-      padding: 5px 11px;
+      width: 34px;
+      height: 30px;
       border-radius: 999px;
-      background: rgba(255, 255, 255, 0.09);
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      color: var(--text-main);
-      font-family: inherit;
-      font-size: 0.78rem;
-      font-weight: 800;
+      background: #ffffff;
+      border: 2px solid var(--border-ink);
+      box-shadow: 0 3px 0 #d8cfc2;
       cursor: pointer;
-      transition: background 0.15s ease, transform 0.12s ease;
-    }
-
-    .mute-btn:hover {
-      background: rgba(56, 189, 248, 0.22);
+      font-size: 0.92rem;
+      padding: 0;
+      line-height: 1;
     }
 
     .mute-btn:active {
-      transform: scale(0.95);
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #d8cfc2;
     }
 
-    .game-badge {
-      font-size: 0.74rem;
-      font-weight: 800;
-      color: #4ade80;
-      background: rgba(34, 197, 94, 0.14);
-      border: 1px solid rgba(34, 197, 94, 0.35);
-      padding: 4px 10px;
-      border-radius: 999px;
-      letter-spacing: 0.03em;
-    }
-
-    /* ---------- メインゲーム領域（4:5 比率・中央配置） ---------- */
     .stage-container {
       width: 100%;
       flex: 1 0 auto;
@@ -154,14 +156,14 @@
 
     .game-frame {
       position: relative;
-      width: min(94vw, 440px, calc((100dvh - 155px) * 0.8));
+      width: min(94vw, 430px, calc((100dvh - 165px) * 0.8));
       min-width: 260px;
       aspect-ratio: 4 / 5;
       border-radius: var(--radius-lg);
       overflow: hidden;
-      background: #0a1222;
-      border: 2px solid rgba(56, 189, 248, 0.4);
-      box-shadow: var(--shadow-glow), 0 0 38px rgba(56, 189, 248, 0.22);
+      background: #e0f2fe;
+      border: 3px solid var(--border-ink);
+      box-shadow: var(--card-shadow);
       user-select: none;
       -webkit-user-select: none;
     }
@@ -174,7 +176,6 @@
       cursor: pointer;
     }
 
-    /* ---------- 共通オーバーレイ（タイトル / リザルト） ---------- */
     .overlay {
       position: absolute;
       inset: 0;
@@ -182,13 +183,12 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 20px 16px;
-      background: rgba(7, 11, 20, 0.76);
-      backdrop-filter: blur(7px);
-      -webkit-backdrop-filter: blur(7px);
+      padding: 14px 12px;
+      background: rgba(248, 250, 252, 0.86);
       text-align: center;
       z-index: 10;
-      transition: opacity 0.22s ease, visibility 0.22s ease;
+      overflow: hidden;
+      transition: opacity 0.18s ease, visibility 0.18s ease;
     }
 
     .overlay.hidden {
@@ -205,69 +205,94 @@
       overflow-x: hidden;
       container-type: inline-size;
       background: var(--bg-card);
-      border: 1px solid rgba(56, 189, 248, 0.3);
+      border: 3px solid var(--border-ink);
       border-radius: var(--radius-lg);
-      padding: 18px 14px;
-      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.6);
+      padding: 16px 14px;
+      box-shadow: 0 7px 0 #d8cfc2;
     }
 
     .title-eyebrow {
       display: inline-block;
       font-size: clamp(0.64rem, 3.6cqi, 0.74rem);
       font-weight: 900;
-      letter-spacing: 0.1em;
-      color: #4ade80;
-      margin-bottom: 6px;
+      letter-spacing: 0.06em;
+      color: #15803d;
+      background: #dcfce7;
+      border: 1.5px solid #86efac;
+      padding: 2px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
     }
 
     .overlay h1 {
       margin: 0 0 8px;
-      font-size: clamp(1.06rem, 6.8cqi, 1.56rem);
+      font-size: clamp(1.04rem, 6.6cqi, 1.48rem);
       line-height: 1.28;
       font-weight: 900;
+      color: var(--ink-main);
       overflow-wrap: anywhere;
-      background: linear-gradient(135deg, #ffffff 0%, #7dd3fc 52%, #4ade80 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
     }
 
     .howto-text {
-      margin: 0 0 14px;
-      font-size: clamp(0.75rem, 4.2cqi, 0.88rem);
-      line-height: 1.5;
-      color: #cbd5e1;
+      margin: 0 0 12px;
+      font-size: clamp(0.74rem, 4.1cqi, 0.88rem);
+      line-height: 1.55;
+      color: var(--ink-muted);
       overflow-wrap: anywhere;
     }
 
-    .sound-hint {
-      display: inline-block;
-      max-width: 100%;
-      margin-bottom: 14px;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: rgba(56, 189, 248, 0.14);
-      border: 1px solid rgba(56, 189, 248, 0.35);
-      color: #7dd3fc;
-      font-size: clamp(0.66rem, 3.6cqi, 0.75rem);
-      font-weight: 700;
+    .title-rules-pill {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin: 0 0 14px;
+      padding: 8px 10px;
+      background: #f0fdf4;
+      border: 2px solid #bbf7d0;
+      border-radius: 12px;
+      font-size: clamp(0.68rem, 3.8cqi, 0.8rem);
+      font-weight: 800;
+      color: #166534;
+      text-align: left;
+      line-height: 1.45;
+      overflow-wrap: anywhere;
     }
 
     .result-label {
       font-size: clamp(0.64rem, 3.6cqi, 0.76rem);
       font-weight: 900;
-      letter-spacing: 0.14em;
-      color: #4ade80;
+      letter-spacing: 0.12em;
+      color: var(--ink-muted);
       text-transform: uppercase;
       margin-bottom: 6px;
     }
 
+    .result-rank-badge {
+      display: inline-block;
+      max-width: 100%;
+      margin: 0 0 8px;
+      padding: 5px 13px;
+      border-radius: 999px;
+      background: #fef3c7;
+      border: 2px solid var(--border-ink);
+      box-shadow: 0 3px 0 #e5c678;
+      color: #92400e;
+      font-size: clamp(0.72rem, 4.3cqi, 0.86rem);
+      line-height: 1.35;
+      font-weight: 900;
+      overflow-wrap: anywhere;
+    }
+
+    .result-rank-badge.hidden {
+      display: none;
+    }
+
     .result-score {
       max-width: 100%;
-      font-size: clamp(1.12rem, 7.6cqi, 1.75rem);
+      font-size: clamp(1.16rem, 7.8cqi, 1.78rem);
       font-weight: 900;
       line-height: 1.24;
-      color: var(--accent-gold);
-      text-shadow: 0 0 18px rgba(251, 191, 36, 0.45);
+      color: var(--accent-primary);
       margin: 0 0 10px;
       white-space: normal;
       overflow-wrap: anywhere;
@@ -278,20 +303,19 @@
       max-width: 100%;
       margin: 0 0 14px;
       font-size: clamp(0.74rem, 4.1cqi, 0.88rem);
-      line-height: 1.5;
-      color: var(--text-main);
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(255, 255, 255, 0.09);
+      line-height: 1.52;
+      color: var(--ink-main);
+      background: #faf6ef;
+      border: 2px solid #e5dccd;
       border-radius: var(--radius-md);
       padding: 9px 11px;
       overflow-wrap: anywhere;
     }
 
-    /* ---------- ボタン ---------- */
     .btn-stack {
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 9px;
       width: 100%;
     }
 
@@ -299,63 +323,74 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
+      gap: 6px;
       width: 100%;
-      padding: 13px 16px;
+      padding: 11px 14px;
       border-radius: var(--radius-md);
-      border: none;
+      border: 2.5px solid var(--border-ink);
       font-family: inherit;
-      font-size: 0.98rem;
-      font-weight: 800;
+      font-size: clamp(0.84rem, 4.6cqi, 0.96rem);
+      font-weight: 900;
       cursor: pointer;
       text-decoration: none;
-      transition: transform 0.12s ease, filter 0.15s ease;
+      transition: transform 0.1s ease, box-shadow 0.1s ease, filter 0.12s ease;
     }
 
     .btn:active {
-      transform: scale(0.97);
+      transform: translateY(3px);
     }
 
     .btn-primary {
-      background: linear-gradient(135deg, #22c55e, #0284c7);
+      background: var(--accent-primary);
       color: #ffffff;
-      box-shadow: 0 8px 22px rgba(2, 132, 199, 0.45);
+      box-shadow: 0 4px 0 var(--accent-primary-shadow);
     }
 
     .btn-primary:hover {
-      filter: brightness(1.08);
+      filter: brightness(1.05);
+    }
+
+    .btn-primary:active {
+      box-shadow: 0 1px 0 var(--accent-primary-shadow);
     }
 
     .btn-x {
       background: var(--x-black);
       color: #ffffff;
-      border: 1px solid rgba(255, 255, 255, 0.25);
+      box-shadow: 0 4px 0 #000000;
     }
 
     .btn-x:hover {
-      background: #1c242c;
+      background: #27272a;
+    }
+
+    .btn-x:active {
+      box-shadow: 0 1px 0 #000000;
     }
 
     .btn-portal {
-      background: transparent;
-      color: var(--accent-primary);
-      border: 1px solid rgba(56, 189, 248, 0.4);
-      font-size: 0.88rem;
-      padding: 10px 14px;
+      background: #ffffff;
+      color: var(--ink-main);
+      box-shadow: 0 4px 0 #d8cfc2;
+      font-size: clamp(0.78rem, 4.2cqi, 0.88rem);
+      padding: 9px 12px;
     }
 
     .btn-portal:hover {
-      background: rgba(56, 189, 248, 0.12);
+      background: var(--accent-cream);
     }
 
-    /* ---------- フッター（回遊・制作者・プライバシーポリシー） ---------- */
+    .btn-portal:active {
+      box-shadow: 0 1px 0 #d8cfc2;
+    }
+
     .site-footer {
       width: 100%;
       max-width: 520px;
       padding: 10px 16px 12px;
       text-align: center;
       font-size: 0.78rem;
-      color: var(--text-muted);
+      color: var(--ink-muted);
     }
 
     .footer-links {
@@ -367,9 +402,9 @@
     }
 
     .footer-links a {
-      color: var(--text-muted);
+      color: var(--ink-muted);
       text-decoration: none;
-      transition: color 0.15s ease;
+      font-weight: 700;
     }
 
     .footer-links a:hover {
@@ -377,13 +412,12 @@
       text-decoration: underline;
     }
 
-    /* ---------- 広告バナー枠（誤タップ防止のためゲーム領域から離して最下部に配置） ---------- */
     .ad-banner-wrapper {
       width: 100%;
       margin-top: 18px;
       padding: 12px 10px 16px;
-      background: rgba(0, 0, 0, 0.35);
-      border-top: 1px solid var(--border-subtle);
+      background: #f3ede2;
+      border-top: 2px solid #e5dccd;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -394,7 +428,8 @@
     .ad-label {
       font-size: 0.65rem;
       letter-spacing: 0.1em;
-      color: #64748b;
+      color: #8c7e72;
+      font-weight: 700;
       text-transform: uppercase;
     }
 
@@ -415,25 +450,29 @@
       ← ゲーム一覧へ
     </a>
     <div class="top-bar-right">
-      <button type="button" class="mute-btn" id="muteBtn" aria-label="サウンド切替">🔊 BGM ON</button>
-      <span class="game-badge">🏪 #002 Matter.js</span>
+      <span class="game-badge">🏪 激ムズ剛体物理</span>
+      <button type="button" class="mute-btn" id="muteBtn" aria-label="サウンド切り替え" title="サウンド切り替え">🔊</button>
     </div>
   </header>
 
-  <!-- メインゲームステージ（4:5 Canvas 2x Retina + オーバーレイ） -->
+  <!-- メインゲームステージ（4:5 Canvas + オーバーレイ） -->
   <main class="stage-container">
     <div class="game-frame" id="gameFrame">
-      <canvas id="gameCanvas" width="800" height="1000" aria-label="レジ袋3円ケチって素手積み！ゲーム画面"></canvas>
+      <canvas id="gameCanvas" width="800" height="1000" aria-label="レジ袋3円ケチって素手積み ゲーム画面"></canvas>
 
       <!-- タイトル画面オーバーレイ -->
       <section class="overlay" id="titleOverlay" aria-label="タイトル画面">
         <div class="overlay-card">
-          <span class="title-eyebrow">MATTER.JS PHYSICS STACK</span>
+          <span class="title-eyebrow">Matter.js 剛体物理 × 自動ドア突風</span>
           <h1 id="gameTitle">レジ袋3円ケチって素手積み！</h1>
-          <p class="howto-text" id="gameHowTo">タップで商品を落として両手に積み上げろ！ど真ん中着地でFEVER倍率UP＆レンジ・原付・店舗まで大インフレ！</p>
-          <div class="sound-hint">🎵 適応型BGM＋効果音搭載（右上でミュート可）</div>
+          <p class="howto-text" id="gameHowTo">「袋いりません」と言った結果、おにぎりから原付・コンビニ店舗まで素手で積み上げるハメに！タップで落とせ！</p>
+          <div class="title-rules-pill">
+            <div>🎯 ど真ん中(±12px)着地でJUST安定化＆倍率アップ！</div>
+            <div>💨 3個目以降は「自動ドアの突風」がタワーを揺らす！</div>
+            <div>💥 1個でも落としたらスローモ大崩壊＆即ゲームオーバー</div>
+          </div>
           <div class="btn-stack">
-            <button type="button" class="btn btn-primary" id="startBtn">🍙 「袋いりません！」</button>
+            <button type="button" class="btn btn-primary" id="startBtn">🛍️ 「袋いりません！」で開始</button>
           </div>
         </div>
       </section>
@@ -441,14 +480,15 @@
       <!-- リザルト画面オーバーレイ -->
       <section class="overlay hidden" id="resultOverlay" aria-label="リザルト画面">
         <div class="overlay-card">
-          <div class="result-label">RECEIPT RESULT</div>
+          <div class="result-label">RESULT</div>
+          <div class="result-rank-badge hidden" id="resultRank"></div>
           <p class="result-score" id="resultScore">¥0</p>
           <p class="result-comment" id="resultComment">おつかれさま！</p>
           <div class="btn-stack">
             <a class="btn btn-x" id="shareXBtn" href="#" target="_blank" rel="noopener noreferrer">
               𝕏 結果をポストする
             </a>
-            <button type="button" class="btn btn-primary" id="retryBtn">↻ もう一回ケチる</button>
+            <button type="button" class="btn btn-primary" id="retryBtn">↻ もう一回あそぶ</button>
             <a class="btn btn-portal" id="portalResultBtn" data-portal-link data-portal-location="result" href="../index.html">
               🎮 他のミニゲームも遊ぶ
             </a>
@@ -487,13 +527,13 @@
   </aside>
 
   <!-- =========================================================
-       共通フレームワーク（GA4イベント / リザルト表示 / Xシェア / リンク解決）
+       共通フレームワーク（GA4イベント / 称号付きリザルト表示 / Xシェア / リンク解決）
        ========================================================= -->
   <script>
     window.GAME_CONFIG = {
       id: 'game_002',
       title: 'レジ袋3円ケチって素手積み！',
-      howTo: 'タップで商品を落として両手に積み上げろ！ど真ん中着地でFEVER倍率UP＆レンジ・原付・店舗まで大インフレ！',
+      howTo: '「袋いりません」と言った結果、おにぎりから原付・コンビニ店舗まで素手で積み上げるハメに！タップで落とせ！',
       hashtags: 'クソゲー',
       publicBaseUrl: 'https://Ara4M.github.io/X_games/'
     };
@@ -519,28 +559,40 @@
         return location.href.split('?')[0].split('#')[0];
       }
       const inGamesDir = /\/games\/[^/]+$/i.test(location.pathname.replace(/\\/g, '/'));
-      const fileName = location.pathname.replace(/\\/g, '/').split('/').pop() || `${window.GAME_CONFIG?.id || 'game_002'}.html`;
+      const fileName = location.pathname.replace(/\\/g, '/').split('/').pop() || `${window.GAME_CONFIG?.id || 'index'}.html`;
       if (base && !base.includes('あなたのユーザー名')) {
         return inGamesDir ? `${base}/games/${fileName}` : `${base}/${fileName}`;
       }
       return `${base || 'https://Ara4M.github.io/X_games'}/games/${window.GAME_CONFIG?.id || 'game_002'}.html`;
     }
 
-    function showResult(scoreText, commentText, customShareMessage) {
+    function showResult(scoreText, commentText, customShareMessage, rankTitle) {
       const titleOverlay = document.getElementById('titleOverlay');
       const resultOverlay = document.getElementById('resultOverlay');
+      const rankEl = document.getElementById('resultRank');
       const scoreEl = document.getElementById('resultScore');
       const commentEl = document.getElementById('resultComment');
       const shareBtn = document.getElementById('shareXBtn');
+
+      if (rankEl) {
+        if (rankTitle) {
+          rankEl.textContent = String(rankTitle);
+          rankEl.classList.remove('hidden');
+        } else {
+          rankEl.textContent = '';
+          rankEl.classList.add('hidden');
+        }
+      }
 
       scoreEl.textContent = String(scoreText);
       commentEl.textContent = commentText || '';
 
       const gameTitle = window.GAME_CONFIG?.title || document.title;
-      const defaultMsg = `【${gameTitle}】結果：${scoreText}！\n${commentText || ''}`;
+      const rankPrefix = rankTitle ? `称号【${rankTitle}】獲得！\n` : '';
+      const defaultMsg = `${rankPrefix}【${gameTitle}】結果：${scoreText}！\n${commentText || ''}`;
       const shareText = customShareMessage || defaultMsg;
       const shareUrl = getShareUrl();
-      const hashtags = window.GAME_CONFIG?.hashtags || '';
+      const hashtags = window.GAME_CONFIG?.hashtags ?? '';
 
       const intentUrl = new URL('https://x.com/intent/tweet');
       intentUrl.searchParams.set('text', shareText);
@@ -554,7 +606,8 @@
       resultOverlay.classList.remove('hidden');
 
       trackEvent('game_over', {
-        score: String(scoreText)
+        score: String(scoreText),
+        rank: rankTitle ? String(rankTitle) : 'none'
       });
     }
     window.showResult = showResult;
@@ -619,701 +672,210 @@
   </script>
 
   <!-- =========================================================
-       GAME LOGIC SECTION — レジ袋3円ケチって素手積み！(Matter.js Phase B 完成版)
+       GAME LOGIC: レジ袋3円ケチって素手積み！（昼コンビニポップ調 × Matter.js × 激ムズ）
        ========================================================= -->
   <script>
     (function () {
       const canvas = document.getElementById('gameCanvas');
       const ctx = canvas.getContext('2d');
       const muteBtn = document.getElementById('muteBtn');
+
       const W = 400;
       const H = 500;
-      const SCALE = canvas.width / W; // 2x Retina
+      const SCALE = canvas.width / W;
+      const TRAY_Y = 432;
+      const TRAY_W = 148; // 厳しめのトレイ幅
 
-      const { Engine, World, Bodies, Body, Events } = window.Matter;
+      // ---------- インフレ商品カタログ（おにぎり→コンビニ店舗！） ----------
+      const ITEMS = [
+        { name: 'ツナマヨおにぎり', emoji: '🍙', price: 160, w: 68, h: 46, bg: '#fffbeb', density: 0.0020 },
+        { name: 'たまごサンド', emoji: '🥪', price: 320, w: 76, h: 44, bg: '#fef3c7', density: 0.0022 },
+        { name: '紙パックカフェオレ', emoji: '🧃', price: 180, w: 54, h: 64, bg: '#ffedd5', density: 0.0026 },
+        { name: '幕の内デラックス弁当', emoji: '🍱', price: 780, w: 102, h: 40, bg: '#fee2e2', density: 0.0028 },
+        { name: 'まるごと大玉スイカ', emoji: '🍉', price: 2980, w: 72, h: 58, bg: '#dcfce7', density: 0.0038 },
+        { name: 'トイレットペーパー12R', emoji: '🧻', price: 680, w: 86, h: 56, bg: '#f1f5f9', density: 0.0018 },
+        { name: '業務用電子レンジ', emoji: '📟', price: 48000, w: 106, h: 56, bg: '#e0f2fe', density: 0.0044 },
+        { name: '配達用原付バイク', emoji: '🛵', price: 245000, w: 112, h: 60, bg: '#fce7f3', density: 0.0048 },
+        { name: 'コンビニの自動ドア', emoji: '🚪', price: 1450000, w: 88, h: 72, bg: '#e0e7ff', density: 0.0045 },
+        { name: 'コンビニ店舗ごと', emoji: '🏪', price: 85000000, w: 124, h: 74, bg: '#dcfce7', density: 0.0055 }
+      ];
 
-      // =========================================================
-      // Web Audio API：適応型BGM（テンポ加速）＋ 6種シンセSE ＋ ミュート
-      // =========================================================
+      function getItemSpec(idx) {
+        if (idx < ITEMS.length) return ITEMS[idx];
+        const extra = idx - ITEMS.length + 1;
+        return {
+          name: `フランチャイズ${extra + 1}号店`,
+          emoji: extra % 2 === 0 ? '🏬' : '🏪',
+          price: 85000000 * (extra + 1),
+          w: Math.max(82, 120 - extra * 4),
+          h: 68,
+          bg: extra % 2 === 0 ? '#fef3c7' : '#dcfce7',
+          density: 0.0055
+        };
+      }
+
+      // ---------- Web Audio API（コンビニ入店音風ポップBGM＋6種SE） ----------
       let audioCtx = null;
-      let masterGain = null;
-      let noiseBuf = null;
       let isMuted = false;
-      let bgmPlaying = false;
+      let bgmTimer = 0;
       let bgmStep = 0;
-      let bgmAccum = 0;
-      let currentBpm = 118;
 
-      function unlockAudio() {
-        try {
-          if (!audioCtx) {
-            const Ctx = window.AudioContext || window.webkitAudioContext;
-            if (!Ctx) return null;
-            audioCtx = new Ctx();
-            masterGain = audioCtx.createGain();
-            masterGain.gain.value = isMuted ? 0 : 0.85;
-            masterGain.connect(audioCtx.destination);
-
-            const len = audioCtx.sampleRate * 1.0;
-            noiseBuf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
-            const ch = noiseBuf.getChannelData(0);
-            for (let i = 0; i < len; i++) ch[i] = Math.random() * 2 - 1;
-          }
-          if (audioCtx.state === 'suspended') {
-            audioCtx.resume();
-          }
-          return audioCtx;
-        } catch (e) {
-          return null;
+      function ensureAudio() {
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) audioCtx = new AC();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
         }
       }
 
       muteBtn.addEventListener('click', () => {
+        ensureAudio();
         isMuted = !isMuted;
-        muteBtn.textContent = isMuted ? '🔇 MUTE' : '🔊 BGM ON';
-        if (masterGain && audioCtx) {
-          masterGain.gain.setTargetAtTime(isMuted ? 0 : 0.85, audioCtx.currentTime, 0.02);
-        }
+        muteBtn.textContent = isMuted ? '🔇' : '🔊';
       });
 
-      const BASS_PATTERN = [130.81, 0, 130.81, 155.56, 174.61, 0, 196.0, 155.56, 130.81, 0, 146.83, 155.56, 196.0, 174.61, 155.56, 146.83];
-      const LEAD_PATTERN = [523.25, 0, 622.25, 0, 698.46, 0, 783.99, 698.46, 523.25, 0, 587.33, 622.25, 783.99, 0, 932.33, 783.99];
+      function playTone(freq, type, duration, vol = 0.12, endFreq = null, delay = 0) {
+        if (isMuted || !audioCtx) return;
+        const now = audioCtx.currentTime + delay;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        if (endFreq !== null) {
+          osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), now + duration);
+        }
+        gain.gain.setValueAtTime(vol, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + duration + 0.02);
+      }
 
-      function triggerBgmStep(step, danger, isFever) {
-        if (!audioCtx || !masterGain || isMuted || !bgmPlaying) return;
+      function playNoise(duration, vol = 0.12, filterFreq = 1200) {
+        if (isMuted || !audioCtx) return;
         const now = audioCtx.currentTime;
+        const size = Math.max(1, Math.floor(audioCtx.sampleRate * duration));
+        const buf = audioCtx.createBuffer(1, size, audioCtx.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < size; i++) data[i] = Math.random() * 2 - 1;
+        const src = audioCtx.createBufferSource();
+        src.buffer = buf;
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(filterFreq, now);
+        const gain = audioCtx.createGain();
+        gain.gain.setValueAtTime(vol, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+        src.connect(filter);
+        filter.connect(gain);
+        gain.connect(audioCtx.destination);
+        src.start(now);
+      }
 
-        if (step % 4 === 0) {
-          const osc = audioCtx.createOscillator();
-          const g = audioCtx.createGain();
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(132, now);
-          osc.frequency.exponentialRampToValueAtTime(38, now + 0.09);
-          g.gain.setValueAtTime(0.18, now);
-          g.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
-          osc.connect(g);
-          g.connect(masterGain);
-          osc.start(now);
-          osc.stop(now + 0.12);
+      const SE = {
+        drop() {
+          playTone(460, 'sine', 0.11, 0.13, 220);
+        },
+        land() {
+          playTone(170, 'triangle', 0.11, 0.18, 95);
+          playNoise(0.05, 0.08, 700);
+        },
+        just(combo) {
+          const f = 587.3 * Math.pow(1.06, Math.min(combo, 10));
+          playTone(f, 'triangle', 0.13, 0.17);
+          playTone(f * 1.25, 'sine', 0.16, 0.12, f * 1.25, 0.05);
+          playTone(f * 1.5, 'sine', 0.2, 0.11, f * 1.5, 0.10);
+        },
+        registerBeep() {
+          // レジのピッ！音
+          playTone(2100, 'square', 0.06, 0.08);
+        },
+        windGust() {
+          playNoise(0.35, 0.11, 520);
+        },
+        collapse() {
+          playNoise(0.55, 0.24, 520);
+          playTone(220, 'sawtooth', 0.35, 0.18, 65);
+          playTone(145, 'triangle', 0.45, 0.18, 48, 0.15);
         }
+      };
 
-        if (noiseBuf && (step % 2 === 1 || danger > 0.5 || isFever)) {
-          const src = audioCtx.createBufferSource();
-          src.buffer = noiseBuf;
-          const hp = audioCtx.createBiquadFilter();
-          hp.type = 'highpass';
-          hp.frequency.value = 6800;
-          const g = audioCtx.createGain();
-          g.gain.setValueAtTime(step % 2 === 1 ? 0.048 : 0.024, now);
-          g.gain.exponentialRampToValueAtTime(0.001, now + 0.04);
-          src.connect(hp);
-          hp.connect(g);
-          g.connect(masterGain);
-          src.start(now);
-          src.stop(now + 0.045);
-        }
+      const BGM_NOTES = [523.25, 659.25, 587.33, 440.0, 523.25, 659.25, 783.99, 659.25];
+      const BGM_BASS = [130.8, 130.8, 146.8, 146.8, 164.8, 164.8, 196.0, 146.8];
 
-        const freq = BASS_PATTERN[step % BASS_PATTERN.length];
-        if (freq > 0) {
-          const osc = audioCtx.createOscillator();
-          const g = audioCtx.createGain();
-          osc.type = danger > 0.55 ? 'sawtooth' : 'triangle';
-          const pitchBoost = danger > 0.6 ? 1.05946 : 1.0;
-          osc.frequency.setValueAtTime(freq * pitchBoost, now);
-          g.gain.setValueAtTime(0.085, now);
-          g.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
-          osc.connect(g);
-          g.connect(masterGain);
-          osc.start(now);
-          osc.stop(now + 0.13);
-        }
-
-        // FEVER中はキラキラ上物シンセリードが加わってテンション爆上がり！
-        if (isFever) {
-          const lead = LEAD_PATTERN[step % LEAD_PATTERN.length];
-          if (lead > 0) {
-            const osc = audioCtx.createOscillator();
-            const g = audioCtx.createGain();
-            osc.type = 'square';
-            osc.frequency.setValueAtTime(lead, now);
-            g.gain.setValueAtTime(0.036, now);
-            g.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
-            osc.connect(g);
-            g.connect(masterGain);
-            osc.start(now);
-            osc.stop(now + 0.1);
+      function stepBGM(dt) {
+        if (state !== 'playing') return;
+        const speedUp = Math.min(1, stackedCount / 10);
+        const bpm = 118 + speedUp * 64 + Math.min(combo * 6, 24);
+        const stepDur = 60 / bpm / 2;
+        bgmTimer += dt;
+        if (bgmTimer >= stepDur) {
+          bgmTimer -= stepDur;
+          const idx = bgmStep % 8;
+          playTone(BGM_BASS[idx], 'triangle', 0.11, 0.06);
+          if (idx % 2 === 0) {
+            playTone(BGM_NOTES[idx], 'sine', 0.09, 0.05);
+            playTone(110, 'sine', 0.06, 0.07, 48);
+          } else {
+            playNoise(0.03, 0.04, 3800);
           }
+          bgmStep++;
         }
       }
 
-      function playDropSfx() {
-        const ac = unlockAudio();
-        if (!ac || isMuted) return;
-        const now = ac.currentTime;
-        const osc = ac.createOscillator();
-        const g = ac.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(540, now);
-        osc.frequency.exponentialRampToValueAtTime(185, now + 0.11);
-        g.gain.setValueAtTime(0.12, now);
-        g.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
-        osc.connect(g);
-        g.connect(masterGain);
-        osc.start(now);
-        osc.stop(now + 0.13);
-      }
-
-      function playLandSfx(weightRatio) {
-        const ac = unlockAudio();
-        if (!ac || isMuted) return;
-        const now = ac.currentTime;
-        const osc = ac.createOscillator();
-        const g = ac.createGain();
-        osc.type = 'triangle';
-        const f = Math.max(82, 230 - weightRatio * 95);
-        osc.frequency.setValueAtTime(f, now);
-        osc.frequency.exponentialRampToValueAtTime(44, now + 0.12);
-        g.gain.setValueAtTime(0.22, now);
-        g.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
-        osc.connect(g);
-        g.connect(masterGain);
-        osc.start(now);
-        osc.stop(now + 0.15);
-      }
-
-      function playPerfectSfx(comboCount) {
-        const ac = unlockAudio();
-        if (!ac || isMuted) return;
-        const now = ac.currentTime;
-        const notes = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5, 1174.66, 1318.5];
-        const root = notes[Math.min(notes.length - 1, Math.max(0, comboCount - 1))];
-        [root, root * 1.25, root * 1.5, root * 2].forEach((freq, i) => {
-          const osc = ac.createOscillator();
-          const g = ac.createGain();
-          osc.type = i === 0 ? 'triangle' : 'sine';
-          const t = now + i * 0.025;
-          osc.frequency.setValueAtTime(freq, t);
-          g.gain.setValueAtTime(0.12, t);
-          g.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
-          osc.connect(g);
-          g.connect(masterGain);
-          osc.start(t);
-          osc.stop(t + 0.24);
-        });
-      }
-
-      function playMilestoneSfx() {
-        const ac = unlockAudio();
-        if (!ac || isMuted) return;
-        const now = ac.currentTime;
-        [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
-          const osc = ac.createOscillator();
-          const g = ac.createGain();
-          osc.type = 'sawtooth';
-          const t = now + i * 0.055;
-          osc.frequency.setValueAtTime(f, t);
-          g.gain.setValueAtTime(0.09, t);
-          g.gain.exponentialRampToValueAtTime(0.001, t + 0.26);
-          osc.connect(g);
-          g.connect(masterGain);
-          osc.start(t);
-          osc.stop(t + 0.28);
-        });
-      }
-
-      function playTiltWarnSfx() {
-        const ac = unlockAudio();
-        if (!ac || isMuted) return;
-        const now = ac.currentTime;
-        const osc = ac.createOscillator();
-        const g = ac.createGain();
-        osc.type = 'square';
-        osc.frequency.setValueAtTime(920, now);
-        osc.frequency.setValueAtTime(680, now + 0.05);
-        g.gain.setValueAtTime(0.06, now);
-        g.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
-        osc.connect(g);
-        g.connect(masterGain);
-        osc.start(now);
-        osc.stop(now + 0.12);
-      }
-
-      function playCollapseSfx() {
-        const ac = unlockAudio();
-        if (!ac || isMuted) return;
-        const now = ac.currentTime;
-        if (noiseBuf) {
-          const src = ac.createBufferSource();
-          src.buffer = noiseBuf;
-          const lp = ac.createBiquadFilter();
-          lp.type = 'lowpass';
-          lp.frequency.setValueAtTime(2800, now);
-          lp.frequency.exponentialRampToValueAtTime(180, now + 0.72);
-          const g = ac.createGain();
-          g.gain.setValueAtTime(0.28, now);
-          g.gain.exponentialRampToValueAtTime(0.001, now + 0.75);
-          src.connect(lp);
-          lp.connect(g);
-          g.connect(masterGain);
-          src.start(now);
-          src.stop(now + 0.78);
-        }
-        [329.63, 293.66, 261.63, 196.0].forEach((f, i) => {
-          const osc = ac.createOscillator();
-          const g = ac.createGain();
-          osc.type = 'sawtooth';
-          const t = now + 0.14 + i * 0.12;
-          osc.frequency.setValueAtTime(f, t);
-          g.gain.setValueAtTime(0.1, t);
-          g.gain.exponentialRampToValueAtTime(0.001, t + 0.24);
-          osc.connect(g);
-          g.connect(masterGain);
-          osc.start(t);
-          osc.stop(t + 0.26);
-        });
-      }
-
-      // =========================================================
-      // 商品カタログ（Phase B強化：序盤から高速インフレ＋高コントラスト配色！）
-      // =========================================================
-      const ITEMS = [
-        { name: 'ツナマヨおにぎり', emoji: '🍙', price: 150,       w: 84,  h: 52, color1: '#1d4ed8', color2: '#0f172a', accent: '#38bdf8', tier: 0 },
-        { name: '特盛からあげ弁当', emoji: '🍱', price: 680,       w: 118, h: 48, color1: '#dc2626', color2: '#7f1d1d', accent: '#fca5a5', tier: 0 },
-        { name: '2L コーラ',        emoji: '🥤', price: 380,       w: 72,  h: 64, color1: '#be123c', color2: '#4c0519', accent: '#fda4af', tier: 1 },
-        { name: '丸ごと大玉スイカ', emoji: '🍉', price: 2980,      w: 94,  h: 62, color1: '#16a34a', color2: '#14532d', accent: '#86efac', tier: 2 },
-        { name: '業務用電子レンジ', emoji: '📺', price: 49800,     w: 116, h: 64, color1: '#4f46e5', color2: '#1e1b4b', accent: '#a5b4fc', tier: 2 },
-        { name: '配達用原付バイク', emoji: '🛵', price: 248000,    w: 120, h: 66, color1: '#c026d3', color2: '#4a044e', accent: '#f5d0fe', tier: 3 },
-        { name: 'コンビニ店舗ごと', emoji: '🏪', price: 38000000,  w: 126, h: 74, color1: '#059669', color2: '#064e3b', accent: '#6ee7b7', tier: 3 },
-        { name: '東京タワー',       emoji: '🗼', price: 999999999, w: 98,  h: 88, color1: '#ea580c', color2: '#7c2d12', accent: '#fde047', tier: 4 },
-        { name: '濃厚プリン',       emoji: '🍮', price: 240,       w: 76,  h: 48, color1: '#d97706', color2: '#78350f', accent: '#fde68a', tier: 0 },
-        { name: 'レジ横チキン',     emoji: '🍗', price: 320,       w: 88,  h: 48, color1: '#ea580c', color2: '#7c2d12', accent: '#fed7aa', tier: 1 }
-      ];
-
-      const MILESTONES = [
-        { target: 1000,      title: '素手ビギナー' },
-        { target: 4000,      title: '袋3円ガチ勢' },
-        { target: 50000,     title: '人間エコバッグ' },
-        { target: 300000,    title: '店員ドン引き級' },
-        { target: 30000000,  title: '店舗丸ごと持ち帰り神' },
-        { target: 500000000, title: '物理法則の破壊者' }
-      ];
-
-      const BEST_KEY = 'game_002_best_yen';
-      let bestYen = Number(localStorage.getItem(BEST_KEY) || 0);
-
-      // =========================================================
-      // Matter.js 物理世界＆ゲーム状態
-      // =========================================================
+      // ---------- Matter.js ワールド＆ゲーム状態 ----------
+      const { Engine, World, Bodies, Body, Events } = Matter;
       let engine = null;
       let world = null;
       let trayBody = null;
-      const TRAY_Y = 444;
-      const TRAY_W = 192;
-      const TRAY_H = 24;
+      let stackedItems = []; // { body, spec, landed }
+      let fallingItem = null; // 現在落下中のアイテム
 
-      let phase = 'idle'; // 'idle' | 'play' | 'slow_collapse' | 'slow_clear' | 'done'
+      let state = 'idle'; // idle | playing | collapsing | ended
       let resultShown = false;
-      let timeLeft = 28.0;
-      let lastNow = 0;
-      let animId = 0;
-      let hitStopTimer = 0;
-
-      let stackedBodies = [];
-      let fallingBody = null;
-      let nextItemSpec = ITEMS[0];
-      let droppedCount = 0;
+      let stackedCount = 0;
       let totalYen = 0;
-      let towerHeightCm = 0;
       let combo = 0;
       let maxCombo = 0;
-      let lastMilestoneIdx = -1;
-      let endReason = '';
+      let bestYen = 0;
+      let nextSpec = ITEMS[0];
 
-      // クレーン位置
-      let cranePhase = 0;
+      // クレーン（手）の振り子状態
+      let craneAngle = 0;
       let craneX = W / 2;
-      let craneReadyTimer = 0;
-
-      // カメラ＆プロ演出（ズーム・パン・スローモーション・シェイク）
-      let cameraY = 0;
+      let craneY = 128;
+      let cameraY = 0;        // 上に伸びるほど負になる
       let targetCameraY = 0;
-      let cameraZoom = 1.0;
-      let targetCameraZoom = 1.0;
-      let zoomHoldTimer = 0;
-      let slowMoTimer = 0;
-      let slowMoScale = 1.0;
+      let camZoom = 1.0;
       let screenShake = 0;
-      let flashAlpha = 0;
-      let flashColor = '#ffffff';
-      let endDramaTimer = 0;
-      let maxTiltDeg = 0;
-      let tiltWarnCooldown = 0;
+      let timeScale = 1.0;
+      let collapseTimer = 0;
+      let failCause = '';
 
-      // エフェクト・背景・落下トレイル・舞い散るレシート
+      // 自動ドアの突風システム（3個目から発動！）
+      let windForce = 0;       // -1 .. +1
+      let windTimer = 0;
+      let windActiveTimer = 0;
+      let windDir = 1;
+
       let particles = [];
       let shockwaves = [];
-      let floatingTexts = [];
-      let receiptSlips = [];
-      let fallTrails = [];
-      let bgStars = [];
-      let bgBuildings = [];
-      let bgClouds = [];
-      let dustMotes = [];
+      let popups = [];
+      let clouds = [
+        { x: 60, y: 95, s: 1.0 },
+        { x: 240, y: 140, s: 0.85 },
+        { x: 350, y: 65, s: 1.1 },
+        { x: 140, y: -120, s: 1.2 },
+        { x: 310, y: -280, s: 0.95 }
+      ];
+      let receipts = []; // 突風で舞うレシート
+      let lastTs = 0;
+      let animTime = 0;
 
-      function initBackgroundDecor() {
-        bgStars = [];
-        for (let i = 0; i < 65; i++) {
-          bgStars.push({
-            x: Math.random() * W,
-            y: Math.random() * H,
-            r: 0.9 + Math.random() * 2.2,
-            twinkle: Math.random() * Math.PI * 2
-          });
-        }
-        bgBuildings = [];
-        let bx = -10;
-        while (bx < W + 40) {
-          const bw = 32 + Math.random() * 44;
-          const bh = 95 + Math.random() * 145;
-          bgBuildings.push({ x: bx, w: bw, h: bh, seed: Math.random() * 10 });
-          bx += bw - 4;
-        }
-        bgClouds = [];
-        for (let i = 0; i < 7; i++) {
-          bgClouds.push({
-            x: Math.random() * W,
-            y: 95 + i * 52,
-            w: 70 + Math.random() * 85,
-            spd: 5 + Math.random() * 9,
-            alpha: 0.06 + Math.random() * 0.08
-          });
-        }
-        dustMotes = [];
-        for (let i = 0; i < 18; i++) {
-          dustMotes.push({
-            x: Math.random() * W,
-            y: Math.random() * H,
-            r: 1.5 + Math.random() * 2.5,
-            vy: 8 + Math.random() * 14,
-            phase: Math.random() * Math.PI * 2
-          });
-        }
-      }
-      initBackgroundDecor();
-
-      function formatYen(yen) {
-        if (yen >= 1e8) return `¥${(yen / 1e8).toFixed(2)}億`;
-        if (yen >= 1e5) return `¥${(yen / 1e4).toFixed(1)}万`;
-        return `¥${Math.round(yen).toLocaleString()}`;
-      }
-
-      // Phase B改善：序盤からテンポよく爆笑インフレへ突入する進行テーブル！
-      function pickNextItem(index) {
-        const ladder = [0, 1, 2, 3, 4, 5, 6, 7];
-        if (index < ladder.length) {
-          return ITEMS[ladder[index]];
-        }
-        // 8個目以降は超高額インフレ中心にランダム！
-        const highPool = [3, 4, 5, 6, 7];
-        return ITEMS[highPool[Math.floor(Math.random() * highPool.length)]];
-      }
-
-      function spawnParticles(x, y, count, colors, spdMin, spdMax, opts = {}) {
-        const list = Array.isArray(colors) ? colors : [colors];
-        for (let i = 0; i < count; i++) {
-          const a = opts.angle !== undefined
-            ? opts.angle + (Math.random() - 0.5) * (opts.spread || 1.2)
-            : Math.random() * Math.PI * 2;
-          const spd = spdMin + Math.random() * (spdMax - spdMin);
-          particles.push({
-            x, y,
-            vx: Math.cos(a) * spd,
-            vy: Math.sin(a) * spd,
-            r: (opts.rMin || 2.5) + Math.random() * ((opts.rMax || 6.5) - (opts.rMin || 2.5)),
-            color: list[Math.floor(Math.random() * list.length)],
-            gravity: opts.gravity !== undefined ? opts.gravity : 320,
-            glow: !!opts.glow,
-            life: (opts.lifeMin || 0.35) + Math.random() * ((opts.lifeMax || 0.8) - (opts.lifeMin || 0.35)),
-            maxLife: opts.lifeMax || 0.8
-          });
-        }
-      }
-
-      // Phase B改善：回転しながら舞い散るコンビニレシート紙吹雪！
-      function spawnReceipts(x, y, count) {
-        for (let i = 0; i < count; i++) {
-          const a = -Math.PI / 2 + (Math.random() - 0.5) * 2.4;
-          const spd = 90 + Math.random() * 240;
-          receiptSlips.push({
-            x, y,
-            vx: Math.cos(a) * spd,
-            vy: Math.sin(a) * spd,
-            rot: Math.random() * Math.PI * 2,
-            vrot: (Math.random() - 0.5) * 10,
-            w: 16 + Math.random() * 8,
-            h: 22 + Math.random() * 10,
-            life: 1.1 + Math.random() * 0.8,
-            maxLife: 1.9
-          });
-        }
-      }
-
-      function spawnShockwave(x, y, maxR, color, lw = 5) {
-        shockwaves.push({ x, y, r: 10, maxR, color, lw, alpha: 1 });
-      }
-
-      function spawnFloatingText(x, y, text, color, size = 20) {
-        floatingTexts.push({ x, y, vy: -58, text, color, size, life: 0.95, maxLife: 0.95 });
-      }
-
-      function triggerSlowMoZoom(scale, duration, zoom = 1.12) {
-        slowMoScale = Math.min(slowMoScale, scale);
-        slowMoTimer = Math.max(slowMoTimer, duration);
-        targetCameraZoom = Math.max(targetCameraZoom, zoom);
-        zoomHoldTimer = Math.max(zoomHoldTimer, duration + 0.14);
-      }
-
-      function getHighestStackedY() {
-        let minY = TRAY_Y - TRAY_H / 2;
-        stackedBodies.forEach((b) => {
-          if (b.bounds && b.bounds.min.y < minY) {
-            minY = b.bounds.min.y;
-          }
-        });
-        return minY;
-      }
-
-      function getTopSupportingCenterX() {
-        if (stackedBodies.length === 0) return W / 2;
-        let topBody = stackedBodies[0];
-        stackedBodies.forEach((b) => {
-          if (b.position.y < topBody.position.y) topBody = b;
-        });
-        return topBody.position.x;
-      }
-
-      function getDropperY() {
-        return getHighestStackedY() - 122;
-      }
-
-      function setupPhysicsWorld() {
-        engine = Engine.create();
-        engine.gravity.x = 0;
-        engine.gravity.y = 1.72;
-        engine.positionIterations = 12;
-        engine.velocityIterations = 10;
-        world = engine.world;
-
-        trayBody = Bodies.rectangle(W / 2, TRAY_Y, TRAY_W, TRAY_H, {
-          isStatic: true,
-          friction: 0.98,
-          frictionStatic: 2.0,
-          restitution: 0.02,
-          label: 'tray'
-        });
-        World.add(world, trayBody);
-
-        Events.on(engine, 'collisionStart', (event) => {
-          if (phase !== 'play' || !fallingBody || fallingBody._landed) return;
-          for (let i = 0; i < event.pairs.length; i++) {
-            const { bodyA, bodyB } = event.pairs[i];
-            if (bodyA === fallingBody || bodyB === fallingBody) {
-              const other = bodyA === fallingBody ? bodyB : bodyA;
-              handleItemLanded(fallingBody, other);
-              break;
-            }
-          }
-        });
-      }
-
-      function handleItemLanded(body, supportBody) {
-        body._landed = true;
-        body._squash = 0.28; // Phase B：着地スカッシュ伸縮アニメ！
-        stackedBodies.push(body);
-        fallingBody = null;
-        fallTrails = [];
-        craneReadyTimer = 0.22;
-
-        const spec = body._spec;
-        const dx = Math.abs(body.position.x - supportBody.position.x);
-        const isPerfect = dx <= 22; // Phase B：爽快なJUSTマグネット判定！
-
-        if (isPerfect) {
-          combo += 1;
-          maxCombo = Math.max(maxCombo, combo);
-          // 腕前報酬：ど真ん中着地はピタッと磁力安定化＋35msヒットストップ！
-          Body.setAngularVelocity(body, body.angularVelocity * 0.12);
-          Body.setAngle(body, body.angle * 0.2);
-          hitStopTimer = 0.035;
-
-          const mult = Math.min(5.0, 1.0 + combo * 0.5);
-          const earned = Math.round(spec.price * mult);
-          totalYen += earned;
-
-          playPerfectSfx(combo);
-          screenShake = Math.min(18, 8 + combo * 2);
-          flashAlpha = 0.24;
-          flashColor = '#fde047';
-          triggerSlowMoZoom(0.45, 0.22, combo >= 2 ? 1.13 : 1.08);
-
-          spawnShockwave(body.position.x, body.position.y + spec.h / 2, 125 + combo * 10, '#fde047', 6.5);
-          spawnParticles(body.position.x, body.position.y + spec.h / 2, 26, ['#fde047', '#4ade80', '#ffffff', spec.accent], 80, 310, {
-            rMin: 2.5, rMax: 7, glow: true, gravity: 170
-          });
-          spawnReceipts(body.position.x, body.position.y, 4);
-          spawnFloatingText(body.position.x, body.position.y - 30, `✨ PERFECT! x${mult.toFixed(1)}`, '#fde047', 22);
-          spawnFloatingText(body.position.x, body.position.y - 6, `+${formatYen(earned)}`, '#4ade80', 18);
-        } else {
-          combo = 0;
-          const earned = spec.price;
-          totalYen += earned;
-
-          playLandSfx(spec.tier / 4);
-          screenShake = Math.min(13, 5 + spec.tier * 2.2);
-          spawnShockwave(body.position.x, body.position.y + spec.h / 2, 64, spec.accent, 4);
-          spawnParticles(body.position.x, body.position.y + spec.h / 2, 14, [spec.accent, '#ffffff'], 50, 190, {
-            rMin: 2.2, rMax: 5.5, glow: true
-          });
-          spawnFloatingText(body.position.x, body.position.y - 18, `+${formatYen(earned)}`, '#e2e8f0', 17);
-        }
-
-        if (spec.tier >= 2) {
-          playMilestoneSfx();
-          triggerSlowMoZoom(0.38, 0.32, 1.15);
-          screenShake = Math.max(screenShake, 18);
-          spawnShockwave(body.position.x, body.position.y, 175, '#38bdf8', 7);
-          spawnReceipts(body.position.x, body.position.y, 6);
-          spawnFloatingText(W / 2, body.position.y - 52, `🚨 ${spec.name} 素手キープ!!`, '#7dd3fc', 19);
-        }
-
-        for (let i = lastMilestoneIdx + 1; i < MILESTONES.length; i++) {
-          if (totalYen >= MILESTONES[i].target) {
-            lastMilestoneIdx = i;
-            playMilestoneSfx();
-            triggerSlowMoZoom(0.42, 0.28, 1.12);
-            spawnFloatingText(W / 2, getHighestStackedY() - 66, `🏆 ${MILESTONES[i].title} 達成！`, '#fde047', 19);
-          }
-        }
-
-        droppedCount += 1;
-        nextItemSpec = pickNextItem(droppedCount);
-      }
-
-      function dropCurrentItem() {
-        if (phase !== 'play' || fallingBody || craneReadyTimer > 0) return;
-        const spec = nextItemSpec;
-        const dropY = getDropperY();
-        const body = Bodies.rectangle(craneX, dropY, spec.w, spec.h, {
-          chamfer: { radius: 8 },
-          friction: 0.94,
-          frictionStatic: 1.85,
-          frictionAir: 0.014,
-          restitution: 0.02,
-          density: 0.0022 + spec.tier * 0.00035,
-          label: 'item'
-        });
-        body._spec = spec;
-        body._landed = false;
-        body._squash = 0;
-        World.add(world, body);
-        fallingBody = body;
-        fallTrails = [];
-        playDropSfx();
-
-        spawnParticles(craneX, dropY, 9, [spec.accent, '#ffffff'], 40, 140, { rMin: 2, rMax: 4.5, gravity: 70, glow: true });
-      }
-
-      function triggerCollapseDrama() {
-        if (phase !== 'play') return;
-        phase = 'slow_collapse';
-        endReason = 'collapse';
-        endDramaTimer = 0;
-        bgmPlaying = false;
-        playCollapseSfx();
-
-        slowMoScale = 0.22;
-        slowMoTimer = 1.6;
-        targetCameraZoom = 1.18;
-        zoomHoldTimer = 1.6;
-        screenShake = 26;
-        flashAlpha = 0.72;
-        flashColor = '#ef4444';
-
-        const focusY = getHighestStackedY() + 35;
-        spawnShockwave(W / 2, focusY, 220, '#ef4444', 9);
-        spawnShockwave(W / 2, focusY, 150, '#fde047', 6);
-        spawnParticles(W / 2, focusY, 55, ['#ef4444', '#fde047', '#ffffff', '#38bdf8'], 100, 440, {
-          rMin: 3, rMax: 8.5, glow: true, gravity: 220, lifeMin: 0.55, lifeMax: 1.25
-        });
-        // Phase B：崩壊時にコンビニレシートが大量に舞い散る！
-        spawnReceipts(W / 2, focusY, 22);
-      }
-
-      function triggerVictoryDrama() {
-        if (phase !== 'play') return;
-        phase = 'slow_clear';
-        endReason = 'timeout';
-        endDramaTimer = 0;
-        bgmPlaying = false;
-        playMilestoneSfx();
-
-        slowMoScale = 0.34;
-        slowMoTimer = 1.35;
-        targetCameraZoom = 1.15;
-        zoomHoldTimer = 1.35;
-        flashAlpha = 0.45;
-        flashColor = '#4ade80';
-        const focusY = getHighestStackedY();
-        spawnShockwave(W / 2, focusY, 210, '#4ade80', 8);
-        spawnParticles(W / 2, focusY, 50, ['#fde047', '#4ade80', '#38bdf8', '#ffffff'], 90, 390, {
-          rMin: 3, rMax: 7.5, glow: true, gravity: 150, lifeMin: 0.6, lifeMax: 1.2
-        });
-        spawnReceipts(W / 2, focusY, 18);
-      }
-
-      function finalizeGame() {
-        if (resultShown) return;
-        resultShown = true;
-        phase = 'done';
-
-        if (totalYen > bestYen && totalYen > 0) {
-          bestYen = totalYen;
-          try { localStorage.setItem(BEST_KEY, String(bestYen)); } catch (e) {}
-        }
-
-        const count = stackedBodies.length;
-        const scoreText = `${formatYen(totalYen)}（${count}個）`;
-        let comment = '';
-        let shareMsg = '';
-
-        if (totalYen >= 38000000) {
-          comment = `レジ袋3円ケチってコンビニ店舗ごと素手で持ち帰り（高さ${towerHeightCm}cm / 最大${maxCombo}コンボ）！物理法則が泣いてる！`;
-          shareMsg = `レジ袋3円をケチった結果、素手で総額${formatYen(totalYen)}（${count}個・高さ${towerHeightCm}cm）積み上げました🏪🗼 これ超えられる人いる？`;
-        } else if (totalYen >= 40000) {
-          comment = `家電やバイクまで素手で抱えて${endReason === 'collapse' ? '大崩壊' : '奇跡の生還'}！3円の代償がデカすぎる！`;
-          shareMsg = `レジ袋3円をケチって素手で${formatYen(totalYen)}（${count}個）積み上げたら${endReason === 'collapse' ? '目の前で大崩壊しました' : '奇跡的に持ち帰れました'}📺🛵`;
-        } else if (count >= 4) {
-          comment = `3円ケチって${count}個素手積み（高さ${towerHeightCm}cm）！ど真ん中FEVERを繋げばレンジや店舗まで届くぞ！`;
-          shareMsg = `レジ袋3円ケチってコンビニ商品を素手で${count}個（${formatYen(totalYen)}）積み上げて崩壊させました🍙🍉💥`;
-        } else {
-          comment = `3円ケチった瞬間に${count}個で床へドボン！素直にレジ袋を買えばよかった…`;
-          shareMsg = `レジ袋3円をケチった結果、わずか${count}個（${formatYen(totalYen)}）で全部床にぶちまけました🍙😭`;
-        }
-
-        showResult(scoreText, comment, shareMsg);
-      }
-
-      canvas.addEventListener('pointerdown', (e) => {
-        unlockAudio();
-        if (phase !== 'play') return;
-        e.preventDefault();
-        dropCurrentItem();
-      });
-
-      // =========================================================
-      // 描画（多層パララックス＋FEVERオーラ＋高視認性カード＋高度ルーラー）
-      // =========================================================
-      function roundRect(x, y, w, h, r) {
+      function roundRectPath(x, y, w, h, r) {
         const radius = Math.max(0, Math.min(r, w / 2, h / 2));
         ctx.beginPath();
         ctx.moveTo(x + radius, y);
@@ -1324,783 +886,769 @@
         ctx.closePath();
       }
 
-      function drawParallaxBackground(nowSec) {
-        const alt = Math.min(1, Math.max(0, -cameraY / 820));
-        const isFever = combo >= 2;
+      function addPopup(x, y, text, color, size = 18) {
+        popups.push({ x, y, vy: -46, text, color, size, life: 1.0, maxLife: 1.0 });
+      }
 
-        // 空の多段グラデーション（ネオン夜 → 紫トワイライト → 宇宙オーロラ）
-        const sky = ctx.createLinearGradient(0, 0, 0, H);
-        if (alt < 0.45) {
-          sky.addColorStop(0, '#091a36');
-          sky.addColorStop(0.45, '#133158');
-          sky.addColorStop(1, '#1b2640');
-        } else {
-          sky.addColorStop(0, '#030616');
-          sky.addColorStop(0.5, '#1a1142');
-          sky.addColorStop(1, '#261e56');
-        }
-        ctx.fillStyle = sky;
-        ctx.fillRect(0, 0, W, H);
+      function addShockwave(x, y, color, maxR = 72) {
+        shockwaves.push({ x, y, r: 8, maxR, color, life: 0.35, maxLife: 0.35 });
+      }
 
-        // Phase B：上空ボリューメトリック・ネオングロー（寂しさを完全排除！）
-        const glow = ctx.createRadialGradient(W / 2, 165, 20, W / 2, 220, 260);
-        glow.addColorStop(0, isFever ? 'rgba(250, 204, 21, 0.22)' : 'rgba(56, 189, 248, 0.18)');
-        glow.addColorStop(0.55, isFever ? 'rgba(34, 197, 94, 0.1)' : 'rgba(99, 102, 241, 0.08)');
-        glow.addColorStop(1, 'rgba(0,0,0,0)');
-        ctx.fillStyle = glow;
-        ctx.fillRect(0, 0, W, H);
-
-        // パララックス層1：輝く星空
-        const starVis = 0.45 + alt * 0.55;
-        bgStars.forEach((s) => {
-          const sy = ((s.y - cameraY * 0.12) % H + H) % H;
-          const tw = 0.45 + 0.55 * Math.sin(nowSec * 3.2 + s.twinkle);
-          ctx.fillStyle = `rgba(224, 242, 254, ${starVis * tw})`;
-          ctx.beginPath();
-          ctx.arc(s.x, sy, s.r, 0, Math.PI * 2);
-          ctx.fill();
-        });
-
-        // パララックス層1.5：ゆっくり流れる夜景雲（0.18x）
-        bgClouds.forEach((c) => {
-          const cy = ((c.y - cameraY * 0.18) % (H + 80) + (H + 80)) % (H + 80) - 40;
-          ctx.fillStyle = `rgba(148, 197, 255, ${c.alpha})`;
-          ctx.beginPath();
-          ctx.ellipse(c.x, cy, c.w * 0.5, 16, 0, 0, Math.PI * 2);
-          ctx.fill();
-        });
-
-        // FEVERモード時の高速スピード集中線（2コンボ以上）
-        if (isFever && phase === 'play') {
-          ctx.save();
-          ctx.translate(W / 2, H / 2);
-          ctx.strokeStyle = 'rgba(254, 240, 138, 0.22)';
-          ctx.lineWidth = 2.2;
-          for (let i = 0; i < 20; i++) {
-            const a = (i / 20) * Math.PI * 2 + nowSec * 1.1;
-            ctx.beginPath();
-            ctx.moveTo(Math.cos(a) * 165, Math.sin(a) * 165);
-            ctx.lineTo(Math.cos(a) * 320, Math.sin(a) * 320);
-            ctx.stroke();
-          }
-          ctx.restore();
-        }
-
-        // パララックス層2：遠景ネオン街（0.25x）
-        const cityBaseY = H - 30 - cameraY * 0.25;
-        if (cityBaseY < H + 200) {
-          bgBuildings.forEach((b) => {
-            ctx.fillStyle = 'rgba(13, 24, 46, 0.88)';
-            ctx.fillRect(b.x, cityBaseY - b.h, b.w, b.h + 130);
-            ctx.fillStyle = 'rgba(56, 189, 248, 0.22)';
-            for (let wy = cityBaseY - b.h + 12; wy < cityBaseY - 12; wy += 16) {
-              for (let wx = b.x + 6; wx < b.x + b.w - 8; wx += 10) {
-                if (((wx + wy + b.seed) % 3) > 1) {
-                  ctx.fillRect(wx, wy, 5, 8);
-                }
-              }
-            }
+      function addParticles(x, y, color, count = 12, speed = 130) {
+        for (let i = 0; i < count; i++) {
+          const a = Math.random() * Math.PI * 2;
+          const sp = speed * (0.35 + Math.random() * 0.8);
+          particles.push({
+            x, y,
+            vx: Math.cos(a) * sp,
+            vy: Math.sin(a) * sp - 35,
+            r: 3 + Math.random() * 3.5,
+            color,
+            life: 0.45 + Math.random() * 0.35,
+            maxLife: 0.8
           });
         }
-
-        // パララックス層3：コンビニネオン看板＆ストライプ（0.55x）
-        const storeY = 330 - cameraY * 0.55;
-        if (storeY < H + 180 && storeY > -220) {
-          ctx.fillStyle = 'rgba(15, 25, 48, 0.76)';
-          ctx.fillRect(14, storeY, W - 28, 240);
-          ctx.save();
-          ctx.shadowColor = '#22c55e';
-          ctx.shadowBlur = 16;
-          ctx.fillStyle = '#22c55e';
-          ctx.fillRect(14, storeY, W - 28, 7);
-          ctx.fillStyle = '#f8fafc';
-          ctx.fillRect(14, storeY + 7, W - 28, 5);
-          ctx.shadowColor = '#f97316';
-          ctx.fillStyle = '#f97316';
-          ctx.fillRect(14, storeY + 12, W - 28, 7);
-          ctx.restore();
-
-          ctx.save();
-          ctx.fillStyle = 'rgba(56, 189, 248, 0.22)';
-          roundRect(W / 2 - 80, storeY + 26, 160, 28, 8);
-          ctx.fill();
-          ctx.fillStyle = '#e0f2fe';
-          ctx.font = '900 13px sans-serif';
-          ctx.textAlign = 'center';
-          ctx.fillText('🏪 24H MART  レジ袋 ¥3', W / 2, storeY + 45);
-          ctx.restore();
-        }
-
-        // 浮遊する光の粒子（奥行きダストモート）
-        dustMotes.forEach((m) => {
-          ctx.fillStyle = isFever ? 'rgba(254, 240, 138, 0.35)' : 'rgba(125, 211, 252, 0.28)';
-          ctx.beginPath();
-          ctx.arc(m.x + Math.sin(nowSec * 1.8 + m.phase) * 8, m.y, m.r, 0, Math.PI * 2);
-          ctx.fill();
-        });
-
-        // サイバーグリッド
-        ctx.strokeStyle = 'rgba(56, 189, 248, 0.07)';
-        ctx.lineWidth = 1;
-        const gridOffset = ((-cameraY * 0.7) % 40 + 40) % 40;
-        for (let gy = gridOffset; gy < H; gy += 40) {
-          ctx.beginPath();
-          ctx.moveTo(0, gy);
-          ctx.lineTo(W, gy);
-          ctx.stroke();
-        }
       }
 
-      // Phase B：ワールド空間右端の高度目盛りルーラー（高さを体感！）
-      function drawHeightRuler() {
-        ctx.save();
-        ctx.strokeStyle = 'rgba(148, 163, 184, 0.28)';
-        ctx.fillStyle = 'rgba(148, 163, 184, 0.55)';
-        ctx.font = 'bold 9.5px sans-serif';
-        ctx.textAlign = 'right';
-        const baseFloorY = TRAY_Y - TRAY_H / 2;
-        for (let cm = 50; cm <= 1000; cm += 50) {
-          const wy = baseFloorY - cm / 0.6;
-          if (wy < cameraY - 60 || wy > cameraY + H + 40) continue;
-          ctx.beginPath();
-          ctx.moveTo(W - 14, wy);
-          ctx.lineTo(W - 4, wy);
-          ctx.stroke();
-          ctx.fillText(`${cm}cm`, W - 18, wy + 3);
-        }
-        ctx.restore();
-      }
-
-      function drawTrayAndHands(nowSec) {
-        const x = trayBody.position.x;
-        const y = trayBody.position.y;
-        const isFever = combo >= 2;
-
-        ctx.save();
-        ctx.translate(x, y);
-
-        ctx.shadowColor = isFever ? '#fde047' : '#38bdf8';
-        ctx.shadowBlur = isFever ? 26 + Math.sin(nowSec * 14) * 6 : 18;
-        const trayGrad = ctx.createLinearGradient(-TRAY_W / 2, -TRAY_H / 2, TRAY_W / 2, TRAY_H / 2);
-        if (isFever) {
-          trayGrad.addColorStop(0, '#f59e0b');
-          trayGrad.addColorStop(0.5, '#fde047');
-          trayGrad.addColorStop(1, '#22c55e');
-        } else {
-          trayGrad.addColorStop(0, '#0284c7');
-          trayGrad.addColorStop(0.5, '#38bdf8');
-          trayGrad.addColorStop(1, '#22c55e');
-        }
-        ctx.fillStyle = trayGrad;
-        roundRect(-TRAY_W / 2, -TRAY_H / 2, TRAY_W, TRAY_H, 10);
-        ctx.fill();
-        ctx.shadowBlur = 0;
-
-        ctx.strokeStyle = 'rgba(255,255,255,0.75)';
-        ctx.lineWidth = 2.2;
-        ctx.stroke();
-
-        ctx.font = '900 12.5px sans-serif';
-        ctx.fillStyle = '#061424';
-        ctx.textAlign = 'center';
-        ctx.fillText(isFever ? '✨ FEVER素手キープ（袋 ¥0）' : '🤲 素手（レジ袋 ¥0）', 0, 5);
-
-        ctx.restore();
-      }
-
-      // Phase B強化：超高視認性アイテムカード（明るい円形スポット＋鮮明絵文字＋スカッシュ伸縮）
-      function drawItemBody(body, isPreview = false) {
-        const spec = body._spec;
-        const x = body.position.x;
-        const y = body.position.y;
-        const angle = body.angle || 0;
-        const sq = body._squash || 0;
-
-        ctx.save();
-        ctx.translate(x, y);
-        ctx.rotate(angle);
-        ctx.scale(1 + sq * 0.45, 1 - sq * 0.35);
-
-        const hw = spec.w / 2;
-        const hh = spec.h / 2;
-
-        ctx.shadowColor = spec.tier >= 2 ? spec.accent : 'rgba(0, 0, 0, 0.6)';
-        ctx.shadowBlur = spec.tier >= 2 ? 20 : 12;
-        ctx.shadowOffsetY = isPreview ? 2 : 5;
-
-        const grad = ctx.createLinearGradient(-hw, -hh, hw, hh);
-        grad.addColorStop(0, spec.color1);
-        grad.addColorStop(1, spec.color2);
-        ctx.fillStyle = grad;
-        roundRect(-hw, -hh, spec.w, spec.h, 11);
-        ctx.fill();
-        ctx.shadowBlur = 0;
-        ctx.shadowOffsetY = 0;
-
-        // 絵文字をくっきり浮き立たせる明るい内側スポットライト！
-        const spotR = Math.min(spec.w, spec.h) * 0.42;
-        const spot = ctx.createRadialGradient(0, -5, 2, 0, -5, spotR);
-        spot.addColorStop(0, 'rgba(255, 255, 255, 0.92)');
-        spot.addColorStop(0.65, 'rgba(255, 255, 255, 0.32)');
-        spot.addColorStop(1, 'rgba(255, 255, 255, 0)');
-        ctx.fillStyle = spot;
-        ctx.beginPath();
-        ctx.arc(0, -5, spotR, 0, Math.PI * 2);
-        ctx.fill();
-
-        // ネオン枠線
-        ctx.strokeStyle = spec.accent;
-        ctx.lineWidth = spec.tier >= 2 ? 2.8 : 2.0;
-        roundRect(-hw, -hh, spec.w, spec.h, 11);
-        ctx.stroke();
-
-        // 大きく鮮明な絵文字＋シャドウ
-        const emojiSize = Math.min(spec.w, spec.h) * 0.66;
-        ctx.save();
-        ctx.shadowColor = 'rgba(0, 0, 0, 0.45)';
-        ctx.shadowBlur = 4;
-        ctx.shadowOffsetY = 2;
-        ctx.font = `${Math.round(emojiSize)}px "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif`;
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText(spec.emoji, 0, -5);
-        ctx.restore();
-
-        // 下部値札バー
-        ctx.textBaseline = 'alphabetic';
-        ctx.fillStyle = 'rgba(6, 10, 20, 0.8)';
-        roundRect(-hw + 4, hh - 15, spec.w - 8, 13, 4);
-        ctx.fill();
-        ctx.fillStyle = '#fef08a';
-        ctx.font = '900 10px sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText(formatYen(spec.price), 0, hh - 5);
-
-        ctx.restore();
-      }
-
-      // Phase B：落下モーション残像トレイル
-      function drawFallTrails() {
-        fallTrails.forEach((tr) => {
-          ctx.save();
-          ctx.globalAlpha = tr.alpha * 0.35;
-          ctx.fillStyle = tr.color;
-          roundRect(tr.x - tr.w / 2, tr.y - tr.h / 2, tr.w, tr.h, 10);
-          ctx.fill();
-          ctx.restore();
-        });
-      }
-
-      function drawCraneAndPreview() {
-        if (phase !== 'play' || fallingBody || craneReadyTimer > 0) return;
-        const dropY = getDropperY();
-        const spec = nextItemSpec;
-        const landingY = getHighestStackedY();
-        const targetX = getTopSupportingCenterX();
-        const aligned = Math.abs(craneX - targetX) <= 22;
-
-        ctx.save();
-        // Phase B：着地予測ゴーストシルエット枠（操作の気持ちよさ2倍！）
-        ctx.fillStyle = aligned ? 'rgba(254, 240, 138, 0.16)' : 'rgba(56, 189, 248, 0.08)';
-        ctx.strokeStyle = aligned ? 'rgba(254, 240, 138, 0.85)' : 'rgba(56, 189, 248, 0.35)';
-        ctx.lineWidth = aligned ? 2.2 : 1.4;
-        ctx.setLineDash([5, 4]);
-        roundRect(craneX - spec.w / 2, landingY - spec.h, spec.w, spec.h, 10);
-        ctx.fill();
-        ctx.stroke();
-
-        // 垂直ガイドレーザー
-        ctx.beginPath();
-        ctx.moveTo(craneX, dropY + spec.h / 2);
-        ctx.lineTo(craneX, landingY - spec.h);
-        ctx.stroke();
-        ctx.setLineDash([]);
-
-        // クレーンアーム
-        ctx.strokeStyle = '#94a3b8';
-        ctx.lineWidth = 3;
-        ctx.beginPath();
-        ctx.moveTo(craneX, dropY - 120);
-        ctx.lineTo(craneX, dropY - spec.h / 2 - 4);
-        ctx.stroke();
-
-        // 商品名＆JUST LINEガイド
-        ctx.textAlign = 'center';
-        ctx.font = '900 11.5px sans-serif';
-        ctx.fillStyle = aligned ? '#fde047' : '#e2e8f0';
-        ctx.fillText(aligned ? `✨ JUST! ${spec.name}` : `NEXT: ${spec.name}`, craneX, dropY - spec.h / 2 - 12);
-        ctx.restore();
-
-        drawItemBody({ position: { x: craneX, y: dropY }, angle: Math.sin(cranePhase * 2) * 0.035, _spec: spec, _squash: 0 }, true);
-      }
-
-      function drawWorldEffects() {
-        shockwaves.forEach((sw) => {
-          ctx.save();
-          ctx.globalAlpha = Math.max(0, sw.alpha);
-          ctx.strokeStyle = sw.color;
-          ctx.shadowColor = sw.color;
-          ctx.shadowBlur = 14;
-          ctx.lineWidth = sw.lw * sw.alpha;
-          ctx.beginPath();
-          ctx.arc(sw.x, sw.y, sw.r, 0, Math.PI * 2);
-          ctx.stroke();
-          ctx.restore();
-        });
-
-        // 舞い散るレシート紙吹雪（Phase B追加）
-        receiptSlips.forEach((rc) => {
-          ctx.save();
-          ctx.globalAlpha = Math.min(1, rc.life / rc.maxLife * 1.4);
-          ctx.translate(rc.x, rc.y);
-          ctx.rotate(rc.rot);
-          ctx.fillStyle = '#f8fafc';
-          ctx.fillRect(-rc.w / 2, -rc.h / 2, rc.w, rc.h);
-          ctx.fillStyle = '#94a3b8';
-          ctx.fillRect(-rc.w / 2 + 3, -rc.h / 2 + 4, rc.w - 6, 2);
-          ctx.fillRect(-rc.w / 2 + 3, -rc.h / 2 + 9, rc.w - 8, 2);
-          ctx.fillStyle = '#ef4444';
-          ctx.fillRect(-rc.w / 2 + 3, rc.h / 2 - 6, rc.w - 6, 2.5);
-          ctx.restore();
-        });
-
-        particles.forEach((p) => {
-          ctx.save();
-          ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
-          if (p.glow) {
-            ctx.shadowColor = p.color;
-            ctx.shadowBlur = 12;
+      function getTowerTopY() {
+        let minY = TRAY_Y - 12;
+        for (const it of stackedItems) {
+          if (it.landed) {
+            minY = Math.min(minY, it.body.bounds.min.y);
           }
-          ctx.fillStyle = p.color;
-          ctx.beginPath();
-          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.restore();
-        });
-
-        floatingTexts.forEach((ft) => {
-          ctx.save();
-          ctx.globalAlpha = Math.min(1, (ft.life / ft.maxLife) * 1.8);
-          ctx.font = `900 ${ft.size}px sans-serif`;
-          ctx.textAlign = 'center';
-          ctx.lineWidth = 4.5;
-          ctx.strokeStyle = 'rgba(7, 11, 20, 0.92)';
-          ctx.strokeText(ft.text, ft.x, ft.y);
-          ctx.fillStyle = ft.color;
-          ctx.fillText(ft.text, ft.x, ft.y);
-          ctx.restore();
-        });
+        }
+        return minY;
       }
 
-      function drawTopTensionHud(nowSec) {
-        ctx.save();
-        ctx.fillStyle = 'rgba(7, 12, 24, 0.86)';
-        roundRect(12, 10, W - 24, 94, 14);
-        ctx.fill();
-        ctx.strokeStyle = maxTiltDeg > 13 ? 'rgba(244, 63, 94, 0.85)' : (combo >= 2 ? 'rgba(250, 204, 21, 0.7)' : 'rgba(56, 189, 248, 0.4)');
-        ctx.lineWidth = 2;
-        ctx.stroke();
+      function getTowerTargetX() {
+        if (stackedItems.length === 0) return W / 2;
+        // 一番上の着地済み商品の中心Xを目標ガイドに
+        let highest = null;
+        for (const it of stackedItems) {
+          if (it.landed && (!highest || it.body.position.y < highest.body.position.y)) {
+            highest = it;
+          }
+        }
+        return highest ? highest.body.position.x : W / 2;
+      }
 
-        // 左：素手キープ総額
-        ctx.textAlign = 'left';
-        ctx.fillStyle = '#94a3b8';
-        ctx.font = 'bold 10.5px sans-serif';
-        ctx.fillText(`素手キープ総額 (${stackedBodies.length}個 / ${towerHeightCm}cm)`, 24, 28);
-        ctx.fillStyle = '#fbbf24';
-        ctx.font = '900 22px sans-serif';
-        ctx.fillText(formatYen(totalYen), 24, 54);
+      function initPhysics() {
+        engine = Engine.create({
+          gravity: { x: 0, y: 1.18 },
+          positionIterations: 8,
+          velocityIterations: 6
+        });
+        world = engine.world;
+        stackedItems = [];
+        fallingItem = null;
 
-        // 中央：コンボ倍率バッジ
-        const mult = Math.min(5.0, 1.0 + combo * 0.5);
-        ctx.textAlign = 'center';
-        ctx.fillStyle = combo > 0 ? 'rgba(250, 204, 21, 0.22)' : 'rgba(255, 255, 255, 0.06)';
-        roundRect(W / 2 + 12, 18, 84, 38, 10);
-        ctx.fill();
-        ctx.fillStyle = combo >= 2 ? '#fde047' : (combo > 0 ? '#7dd3fc' : '#64748b');
-        ctx.font = '900 10.5px sans-serif';
-        ctx.fillText(combo >= 2 ? '🔥 FEVER' : 'COMBO', W / 2 + 54, 33);
-        ctx.font = '900 16px sans-serif';
-        ctx.fillText(`x${mult.toFixed(1)}`, W / 2 + 54, 51);
+        trayBody = Bodies.rectangle(W / 2, TRAY_Y, TRAY_W, 18, {
+          isStatic: true,
+          friction: 0.88,
+          restitution: 0.04,
+          label: 'tray'
+        });
+        World.add(world, trayBody);
 
-        // 右：残り時間
-        ctx.textAlign = 'right';
-        ctx.fillStyle = '#94a3b8';
-        ctx.font = 'bold 10.5px sans-serif';
-        ctx.fillText('残り時間', W - 24, 28);
-        ctx.fillStyle = timeLeft <= 5 ? '#f43f5e' : '#38bdf8';
-        ctx.font = '900 21px sans-serif';
-        ctx.fillText(`${Math.max(0, timeLeft).toFixed(1)}s`, W - 24, 54);
-
-        // 目標ライン進捗バー
-        let nextTarget = MILESTONES[MILESTONES.length - 1].target;
-        let nextLabel = MILESTONES[MILESTONES.length - 1].title;
-        let prevTarget = 0;
-
-        if (bestYen > 0 && totalYen < bestYen) {
-          nextTarget = bestYen;
-          nextLabel = '自己新記録';
-        } else {
-          for (let i = 0; i < MILESTONES.length; i++) {
-            if (totalYen < MILESTONES[i].target) {
-              nextTarget = MILESTONES[i].target;
-              nextLabel = MILESTONES[i].title;
-              prevTarget = i > 0 ? MILESTONES[i - 1].target : 0;
+        Events.on(engine, 'collisionStart', (event) => {
+          if (state !== 'playing' || !fallingItem || fallingItem.landed) return;
+          for (const pair of event.pairs) {
+            const a = pair.bodyA;
+            const b = pair.bodyB;
+            if (a === fallingItem.body || b === fallingItem.body) {
+              onItemLanded(fallingItem);
               break;
             }
           }
+        });
+      }
+
+      function onItemLanded(item) {
+        if (item.landed) return;
+        item.landed = true;
+        const targetX = getPrevCenterX(item);
+        const dx = Math.abs(item.body.position.x - targetX);
+        const isJust = dx <= 12; // 激ムズ極狭 ±12px JUST判定！
+
+        stackedCount += 1;
+        SE.registerBeep();
+
+        if (isJust) {
+          combo += 1;
+          if (combo > maxCombo) maxCombo = combo;
+          const mult = 1 + combo * 0.25;
+          const earned = Math.round(item.spec.price * mult);
+          totalYen += earned;
+          // JUST着地ボーナス：ほんの少しだけ回転ブレを抑えてくれる！
+          Body.setAngularVelocity(item.body, item.body.angularVelocity * 0.25);
+          Body.setVelocity(item.body, { x: item.body.velocity.x * 0.3, y: item.body.velocity.y * 0.4 });
+          screenShake = 7;
+          SE.just(combo);
+          addShockwave(item.body.position.x, item.body.position.y, '#f59e0b', 82);
+          addParticles(item.body.position.x, item.body.position.y, '#fbbf24', 16, 160);
+          addPopup(
+            item.body.position.x,
+            item.body.position.y - 24,
+            `✨ JUST! ¥${earned.toLocaleString()} (x${mult.toFixed(2)})`,
+            '#d97706',
+            16
+          );
+        } else {
+          combo = 0;
+          totalYen += item.spec.price;
+          screenShake = 4;
+          SE.land();
+          addParticles(item.body.position.x, item.body.position.y + item.spec.h / 2, '#94a3b8', 7, 90);
+          addPopup(
+            item.body.position.x,
+            item.body.position.y - 20,
+            `+¥${item.spec.price.toLocaleString()}`,
+            '#15803d',
+            15
+          );
         }
 
-        const remain = Math.max(0, nextTarget - totalYen);
-        const ratio = Math.min(1, Math.max(0, (totalYen - prevTarget) / Math.max(1, nextTarget - prevTarget)));
+        // カメラを上へスムーズ追従
+        const topY = getTowerTopY();
+        targetCameraY = Math.min(0, topY - 260);
+        nextSpec = getItemSpec(stackedCount);
+        fallingItem = null;
+      }
 
-        const gx = 24;
-        const gy = 80;
-        const gw = W - 48;
-        const gh = 11;
+      function getPrevCenterX(excludeItem) {
+        let highest = null;
+        for (const it of stackedItems) {
+          if (it !== excludeItem && it.landed) {
+            if (!highest || it.body.position.y < highest.body.position.y) highest = it;
+          }
+        }
+        return highest ? highest.body.position.x : W / 2;
+      }
 
-        ctx.textAlign = 'left';
-        ctx.fillStyle = remain === 0 ? '#4ade80' : '#7dd3fc';
-        ctx.font = '900 10.5px sans-serif';
-        ctx.fillText(
-          remain === 0
-            ? `🏆 最高称号「${nextLabel}」突破!!`
-            : `🎯 あと ${formatYen(remain)} で「${nextLabel}」!`,
-          gx,
-          73
-        );
+      function dropCurrentItem() {
+        if (state !== 'playing' || fallingItem) return;
+        const spec = nextSpec;
+        const spawnY = craneY + cameraY + 30;
+        const body = Bodies.rectangle(craneX, spawnY, spec.w, spec.h, {
+          friction: 0.72,
+          frictionStatic: 0.92,
+          restitution: 0.05,
+          density: spec.density,
+          frictionAir: 0.008
+        });
+        World.add(world, body);
+        const item = { body, spec, landed: false };
+        stackedItems.push(item);
+        fallingItem = item;
+        SE.drop();
+      }
 
-        // 右端：バランス傾き危険インジケータ（Phase B追加）
-        if (phase === 'play' && maxTiltDeg > 8) {
-          ctx.textAlign = 'right';
-          ctx.fillStyle = maxTiltDeg > 15 ? '#f43f5e' : '#fbbf24';
+      function triggerCollapse(reasonText) {
+        if (state !== 'playing') return;
+        state = 'collapsing';
+        failCause = reasonText;
+        timeScale = 0.28; // 崩壊スローモーション
+        camZoom = 1.1;
+        screenShake = 18;
+        collapseTimer = 1.45;
+        SE.collapse();
+        addPopup(W / 2, cameraY + 210, '💥 3円ケチって大惨事!!', '#dc2626', 24);
+      }
+
+      function getRankInfo() {
+        const yenStr = `¥${totalYen.toLocaleString()}`;
+        const lastItemName = stackedCount > 0 ? getItemSpec(stackedCount - 1).name : 'おにぎり';
+        if (stackedCount === 0) {
+          return {
+            rank: '😭 入口で全損バイト',
+            scoreText: '¥0（0個）',
+            comment: 'レジ袋3円をケチった結果、1個目のおにぎりすら床に叩き落として終了しました。大人しく3円払ってください。',
+            share: '称号【😭 入口で全損バイト】獲得！レジ袋3円をケチった結果、1個目のおにぎりすら床に叩き落として全損しました🍙💥'
+          };
+        }
+        if (stackedCount <= 2) {
+          return {
+            rank: '🍙 レジ袋買っとけ級',
+            scoreText: `${yenStr}（${stackedCount}個）`,
+            comment: `${lastItemName}まで積んだところで大崩壊！3円ケチって${yenStr}を床にぶちまける最高の赤字です。`,
+            share: `称号【🍙 レジ袋買っとけ級】獲得！レジ袋3円をケチって${lastItemName}まで素手積みした瞬間に崩壊しました（損害：${yenStr}）🏪`
+          };
+        }
+        if (stackedCount <= 4) {
+          return {
+            rank: '🛍️ 3円節約ケチ達人',
+            scoreText: `${yenStr}（${stackedCount}個）`,
+            comment: `自動ドアの突風に翻弄されながら${stackedCount}個死守！${lastItemName}を抱えて歩く姿に店員がざわついています。`,
+            share: `称号【🛍️ 3円節約ケチ達人】獲得！自動ドアの突風に耐えながら${lastItemName}まで素手で積み上げました（記録：${yenStr}）🏪💨`
+          };
+        }
+        if (stackedCount <= 6) {
+          return {
+            rank: '📦 バランス曲芸常連客',
+            scoreText: `${yenStr}（${stackedCount}個）`,
+            comment: `まさかの${lastItemName}まで素手で積載！最大${maxCombo}コンボの体幹バランスでコンビニ界の伝説に。`,
+            share: `称号【📦 バランス曲芸常連客】獲得！レジ袋3円をケチって${lastItemName}まで素手で積み上げました（記録：${yenStr}）📦🔥`
+          };
+        }
+        if (stackedCount <= 9) {
+          return {
+            rank: '🛵 物流の限界突破者',
+            scoreText: `${yenStr}（${stackedCount}個）`,
+            comment: `${lastItemName}を素手で運ぶ異常事態！あと少しでコンビニ店舗ごと持ち帰れる領域でした…！`,
+            share: `称号【🛵 物流の限界突破者】獲得！レジ袋3円をケチった結果、${lastItemName}まで素手で積み上げてしまいました（記録：${yenStr}）🛵💥`
+          };
+        }
+        return {
+          rank: '👑 物理法則の破壊神',
+          scoreText: `${yenStr}（${stackedCount}個）`,
+          comment: `ついに「${lastItemName}」まで素手で持ち帰り成功！3円の節約でコンビニの概念ごと粉砕しました！`,
+          share: `称号【👑 物理法則の破壊神】獲得！レジ袋3円をケチった結果、${lastItemName}まで素手で積み上げてしまいました（記録：${yenStr}）🏪👑`
+        };
+      }
+
+      function finishGame() {
+        if (resultShown) return;
+        resultShown = true;
+        state = 'ended';
+        timeScale = 1.0;
+        if (totalYen > bestYen) bestYen = totalYen;
+        const info = getRankInfo();
+        showResult(info.scoreText, info.comment, info.share, info.rank);
+      }
+
+      canvas.addEventListener('pointerdown', (e) => {
+        if (state !== 'playing') return;
+        e.preventDefault();
+        ensureAudio();
+        dropCurrentItem();
+      });
+
+      // ---------- 描画（昼間の明るいコンビニポップ調） ----------
+      function drawBackground() {
+        // 高度に応じた明るい空のグラデーション（AI暗黒ネオン禁止！）
+        const altitude = Math.min(1, Math.max(0, -cameraY / 700));
+        const skyGrad = ctx.createLinearGradient(0, 0, 0, H);
+        if (altitude < 0.5) {
+          skyGrad.addColorStop(0, '#7dd3fc');
+          skyGrad.addColorStop(0.55, '#e0f2fe');
+          skyGrad.addColorStop(1, '#fef9c3');
+        } else {
+          skyGrad.addColorStop(0, '#38bdf8');
+          skyGrad.addColorStop(0.6, '#bae6fd');
+          skyGrad.addColorStop(1, '#fff7ed');
+        }
+        ctx.fillStyle = skyGrad;
+        ctx.fillRect(0, 0, W, H);
+
+        // 太陽（ぽかぽか昼間）
+        const sunY = 82 - cameraY * 0.08;
+        ctx.fillStyle = 'rgba(254, 240, 138, 0.5)';
+        ctx.beginPath();
+        ctx.arc(345, sunY, 44, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#fde047';
+        ctx.strokeStyle = '#ca8a04';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(345, sunY, 26, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // ふわふわ白い雲（パララックス）
+        for (const cl of clouds) {
+          const cx = ((cl.x + animTime * 11) % (W + 120)) - 60;
+          const cy = cl.y - cameraY * 0.35;
+          if (cy < -80 || cy > H + 80) continue;
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.scale(cl.s, cl.s);
+          ctx.fillStyle = '#ffffff';
+          ctx.strokeStyle = '#93c5fd';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(-18, 4, 15, 0, Math.PI * 2);
+          ctx.arc(0, -4, 20, 0, Math.PI * 2);
+          ctx.arc(20, 4, 14, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // 地上：昼間の明るいコンビニ店舗（カメラに連動して下に下がる）
+        const groundY = 456 - cameraY;
+        if (groundY < H + 260) {
+          // 店舗の白い壁
+          ctx.fillStyle = '#ffffff';
+          ctx.strokeStyle = '#2b221c';
+          ctx.lineWidth = 3;
+          ctx.fillRect(22, groundY - 196, W - 44, 196);
+          ctx.strokeRect(22, groundY - 196, W - 44, 196);
+
+          // 定番3色ストライプ看板（オレンジ・緑・赤）
+          ctx.fillStyle = '#f97316';
+          ctx.fillRect(22, groundY - 196, W - 44, 16);
+          ctx.fillStyle = '#16a34a';
+          ctx.fillRect(22, groundY - 180, W - 44, 16);
+          ctx.fillStyle = '#ef4444';
+          ctx.fillRect(22, groundY - 164, W - 44, 10);
+
+          // 看板文字
+          ctx.fillStyle = '#ffffff';
+          ctx.strokeStyle = '#2b221c';
+          ctx.lineWidth = 2.2;
+          roundRectPath(122, groundY - 192, 156, 32, 8);
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = '#15803d';
+          ctx.font = '900 14px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('24H コンビニ工房', W / 2, groundY - 176);
+
+          // ガラス自動ドア（薄い水色＋光反射）
+          ctx.fillStyle = '#e0f2fe';
+          ctx.strokeStyle = '#2b221c';
+          ctx.lineWidth = 2.5;
+          ctx.fillRect(108, groundY - 134, 184, 134);
+          ctx.strokeRect(108, groundY - 134, 184, 134);
+          ctx.beginPath();
+          ctx.moveTo(W / 2, groundY - 134);
+          ctx.lineTo(W / 2, groundY);
+          ctx.stroke();
+
+          // レジ袋3円の貼り紙
+          ctx.fillStyle = '#fef3c7';
+          ctx.strokeStyle = '#b45309';
+          ctx.lineWidth = 1.8;
+          roundRectPath(34, groundY - 122, 62, 44, 6);
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = '#b91c1c';
           ctx.font = '900 10px sans-serif';
-          ctx.fillText(`⚠ 傾き ${Math.round(maxTiltDeg)}°`, W - 24, 73);
-        }
+          ctx.fillText('レジ袋', 65, groundY - 107);
+          ctx.fillText('1枚 3円', 65, groundY - 91);
 
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.1)';
-        roundRect(gx, gy, gw, gh, 6);
+          // 歩道タイル
+          ctx.fillStyle = '#e7e0d2';
+          ctx.fillRect(0, groundY, W, 120);
+          ctx.strokeStyle = '#2b221c';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(0, groundY);
+          ctx.lineTo(W, groundY);
+          ctx.stroke();
+        }
+      }
+
+      function drawTrayAndHands() {
+        const y = TRAY_Y - cameraY;
+        if (y > H + 80) return;
+
+        ctx.save();
+        // 両腕のイラスト（肌色＋濃い茶主線）
+        ctx.fillStyle = '#fed7aa';
+        ctx.strokeStyle = '#2b221c';
+        ctx.lineWidth = 3;
+        roundRectPath(W / 2 - TRAY_W / 2 - 14, y + 6, 30, 56, 12);
+        ctx.fill();
+        ctx.stroke();
+        roundRectPath(W / 2 + TRAY_W / 2 - 16, y + 6, 30, 56, 12);
+        ctx.fill();
+        ctx.stroke();
+
+        // クラフト段ボールトレイ本体
+        ctx.fillStyle = '#d99b66';
+        ctx.strokeStyle = '#2b221c';
+        ctx.lineWidth = 3.2;
+        roundRectPath(W / 2 - TRAY_W / 2, y - 9, TRAY_W, 18, 7);
+        ctx.fill();
+        ctx.stroke();
+
+        // センターガイド印（ど真ん中目安）
+        ctx.fillStyle = '#15803d';
+        ctx.beginPath();
+        ctx.moveTo(W / 2, y - 8);
+        ctx.lineTo(W / 2 - 6, y + 4);
+        ctx.lineTo(W / 2 + 6, y + 4);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function drawItemBox(x, y, angle, spec, isPreview = false) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(angle);
+        if (isPreview) ctx.globalAlpha = 0.96;
+
+        // 柔らかい影
+        ctx.fillStyle = 'rgba(43, 34, 28, 0.14)';
+        roundRectPath(-spec.w / 2 + 2, -spec.h / 2 + 4, spec.w, spec.h, 10);
         ctx.fill();
 
-        const gGrad = ctx.createLinearGradient(gx, 0, gx + gw, 0);
-        gGrad.addColorStop(0, '#38bdf8');
-        gGrad.addColorStop(0.6, '#22c55e');
-        gGrad.addColorStop(1, '#fde047');
-        ctx.fillStyle = gGrad;
-        if (ratio > 0.01) {
-          roundRect(gx, gy, gw * ratio, gh, 6);
-          ctx.fill();
-        }
+        // 商品カード本体
+        ctx.fillStyle = spec.bg;
+        ctx.strokeStyle = '#2b221c';
+        ctx.lineWidth = 3;
+        roundRectPath(-spec.w / 2, -spec.h / 2, spec.w, spec.h, 10);
+        ctx.fill();
+        ctx.stroke();
 
-        // 崩壊スローモーション／クリア時の派手バナー
-        if (phase === 'slow_collapse') {
-          ctx.save();
-          ctx.shadowColor = '#ef4444';
-          ctx.shadowBlur = 24;
-          ctx.fillStyle = 'rgba(127, 29, 29, 0.9)';
-          roundRect(30, 152, W - 60, 82, 16);
-          ctx.fill();
-          ctx.strokeStyle = '#fde047';
-          ctx.lineWidth = 3.2;
-          ctx.stroke();
-          ctx.textAlign = 'center';
-          ctx.fillStyle = '#fde047';
-          ctx.font = '900 28px sans-serif';
-          ctx.fillText('💥 3円ケチった末路!!', W / 2, 198);
-          ctx.fillStyle = '#fecaca';
-          ctx.font = 'bold 12px sans-serif';
-          ctx.fillText('SLOW MOTION COLLAPSE', W / 2, 222);
-          ctx.restore();
-        } else if (phase === 'slow_clear') {
-          ctx.save();
-          ctx.shadowColor = '#4ade80';
-          ctx.shadowBlur = 24;
-          ctx.fillStyle = 'rgba(6, 78, 59, 0.9)';
-          roundRect(30, 152, W - 60, 82, 16);
-          ctx.fill();
-          ctx.strokeStyle = '#4ade80';
-          ctx.lineWidth = 3.2;
-          ctx.stroke();
-          ctx.textAlign = 'center';
-          ctx.fillStyle = '#fde047';
-          ctx.font = '900 25px sans-serif';
-          ctx.fillText('🎉 奇跡の素手持ち帰り!!', W / 2, 200);
-          ctx.restore();
-        }
+        // 上部ハイライト帯
+        ctx.fillStyle = 'rgba(255,255,255,0.6)';
+        roundRectPath(-spec.w / 2 + 4, -spec.h / 2 + 3, spec.w - 8, 8, 4);
+        ctx.fill();
 
-        // 傾き危険レッドビネット
-        if (phase === 'play' && maxTiltDeg > 12) {
-          const dangerA = Math.min(0.42, ((maxTiltDeg - 12) / 18) * (0.55 + 0.45 * Math.sin(nowSec * 14)));
-          const vig = ctx.createRadialGradient(W / 2, H / 2, 120, W / 2, H / 2, 310);
-          vig.addColorStop(0, 'rgba(239, 68, 68, 0)');
-          vig.addColorStop(1, `rgba(239, 68, 68, ${dangerA})`);
-          ctx.fillStyle = vig;
-          ctx.fillRect(0, 0, W, H);
-        }
+        // 鮮明な絵文字
+        const emojiSize = Math.min(spec.h * 0.68, 36);
+        ctx.font = `${emojiSize}px sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(spec.emoji, 0, 1);
+
+        // 右上値札シール
+        ctx.fillStyle = '#ef4444';
+        ctx.strokeStyle = '#2b221c';
+        ctx.lineWidth = 1.6;
+        roundRectPath(spec.w / 2 - 34, -spec.h / 2 - 6, 36, 15, 5);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '900 8px sans-serif';
+        const shortPrice = spec.price >= 10000 ? `${Math.round(spec.price / 10000)}万` : `¥${spec.price}`;
+        ctx.fillText(shortPrice, spec.w / 2 - 16, -spec.h / 2 + 2);
 
         ctx.restore();
       }
 
-      // =========================================================
-      // 更新ループ（ヒットストップ・Matter.js・スローモ・BGM・背景）
-      // =========================================================
-      function update(dt) {
-        if (hitStopTimer > 0) {
-          hitStopTimer = Math.max(0, hitStopTimer - dt);
-          flashAlpha = Math.max(0, flashAlpha - 2.4 * dt);
-          return;
+      function drawCraneAndGuide() {
+        if (state !== 'playing' || fallingItem) return;
+        const spec = nextSpec;
+        const targetX = getTowerTargetX();
+        const isAligned = Math.abs(craneX - targetX) <= 12;
+
+        // 落下ガイドライン＆ど真ん中JUST帯
+        ctx.save();
+        ctx.fillStyle = isAligned ? 'rgba(22, 163, 74, 0.2)' : 'rgba(245, 158, 11, 0.14)';
+        ctx.fillRect(targetX - 12, craneY + 24, 24, H - craneY);
+
+        ctx.strokeStyle = isAligned ? '#16a34a' : '#d97706';
+        ctx.lineWidth = 2.2;
+        ctx.setLineDash([6, 6]);
+        ctx.beginPath();
+        ctx.moveTo(craneX, craneY + 30);
+        ctx.lineTo(craneX, H);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // クレーンアーム（上から吊り下げ）
+        ctx.strokeStyle = '#2b221c';
+        ctx.lineWidth = 3.5;
+        ctx.beginPath();
+        ctx.moveTo(craneX, 74);
+        ctx.lineTo(craneX, craneY + 8);
+        ctx.stroke();
+
+        // 掴むクリップ
+        ctx.fillStyle = isAligned ? '#22c55e' : '#f97316';
+        roundRectPath(craneX - 16, craneY + 2, 32, 14, 5);
+        ctx.fill();
+        ctx.stroke();
+
+        // 次アイテムのプレビュー
+        drawItemBox(craneX, craneY + 32, 0, spec, true);
+
+        if (isAligned) {
+          ctx.fillStyle = '#15803d';
+          ctx.font = '900 12px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.lineWidth = 4;
+          ctx.strokeStyle = '#ffffff';
+          ctx.strokeText('✨ ど真ん中 JUST! ✨', craneX, craneY - 2);
+          ctx.fillText('✨ ど真ん中 JUST! ✨', craneX, craneY - 2);
         }
-
-        if (slowMoTimer > 0) {
-          slowMoTimer = Math.max(0, slowMoTimer - dt);
-          if (slowMoTimer === 0) slowMoScale = 1.0;
-        }
-        if (zoomHoldTimer > 0) {
-          zoomHoldTimer = Math.max(0, zoomHoldTimer - dt);
-          if (zoomHoldTimer === 0) targetCameraZoom = 1.0;
-        }
-
-        cameraZoom += (targetCameraZoom - cameraZoom) * Math.min(1, dt * 8);
-        screenShake = Math.max(0, screenShake - 34 * dt);
-        flashAlpha = Math.max(0, flashAlpha - 2.3 * dt);
-
-        // 背景の雲＆浮遊粒子アニメ
-        bgClouds.forEach((c) => {
-          c.x += c.spd * dt;
-          if (c.x - c.w > W) c.x = -c.w;
-        });
-        dustMotes.forEach((m) => {
-          m.y -= m.vy * dt;
-          if (m.y < -10) m.y = H + 10;
-        });
-
-        // 着地スカッシュ減衰
-        stackedBodies.forEach((b) => {
-          if (b._squash > 0.005) b._squash *= Math.pow(0.002, dt);
-          else b._squash = 0;
-        });
-
-        // 落下中の残像トレイル記録
-        if (fallingBody) {
-          fallTrails.push({
-            x: fallingBody.position.x,
-            y: fallingBody.position.y,
-            w: fallingBody._spec.w,
-            h: fallingBody._spec.h,
-            color: fallingBody._spec.accent,
-            alpha: 0.7
-          });
-          if (fallTrails.length > 7) fallTrails.shift();
-        }
-        fallTrails.forEach((tr) => { tr.alpha -= dt * 3.8; });
-        fallTrails = fallTrails.filter((tr) => tr.alpha > 0);
-
-        // Matter.js ステップ更新
-        if (engine && (phase === 'play' || phase === 'slow_collapse' || phase === 'slow_clear')) {
-          engine.timing.timeScale = slowMoScale;
-          Engine.update(engine, Math.min(33, dt * 1000));
-        }
-
-        // 適応型BGM
-        if (bgmPlaying && phase === 'play') {
-          const dangerNorm = Math.min(1, Math.max(0, (maxTiltDeg - 6) / 18));
-          currentBpm = 118 + Math.min(30, combo * 5) + dangerNorm * 26;
-          const stepDur = 60 / currentBpm / 4;
-          bgmAccum += dt;
-          if (bgmAccum >= stepDur) {
-            bgmAccum -= stepDur;
-            triggerBgmStep(bgmStep, dangerNorm, combo >= 2);
-            bgmStep = (bgmStep + 1) % 16;
-          }
-        }
-
-        // エフェクト更新
-        const fxDt = dt * (0.45 + 0.55 * slowMoScale);
-        particles.forEach((p) => {
-          p.x += p.vx * fxDt;
-          p.y += p.vy * fxDt;
-          p.vy += p.gravity * fxDt;
-          p.life -= fxDt;
-        });
-        particles = particles.filter((p) => p.life > 0);
-
-        receiptSlips.forEach((rc) => {
-          rc.x += rc.vx * fxDt;
-          rc.y += rc.vy * fxDt;
-          rc.vy += 150 * fxDt;
-          rc.vx *= Math.pow(0.4, fxDt);
-          rc.rot += rc.vrot * fxDt;
-          rc.life -= fxDt;
-        });
-        receiptSlips = receiptSlips.filter((rc) => rc.life > 0);
-
-        shockwaves.forEach((sw) => {
-          sw.r += (sw.maxR - sw.r) * Math.min(1, fxDt * 10);
-          sw.alpha -= fxDt * 2.1;
-        });
-        shockwaves = shockwaves.filter((sw) => sw.alpha > 0);
-
-        floatingTexts.forEach((ft) => {
-          ft.y += ft.vy * fxDt;
-          ft.life -= fxDt;
-        });
-        floatingTexts = floatingTexts.filter((ft) => ft.life > 0);
-
-        if (phase === 'play') {
-          timeLeft -= dt;
-          if (craneReadyTimer > 0) craneReadyTimer = Math.max(0, craneReadyTimer - dt);
-
-          const swingSpeed = 1.75 + Math.min(1.5, droppedCount * 0.12);
-          cranePhase += dt * swingSpeed;
-          const amp = Math.min(116, 68 + droppedCount * 5.5);
-          craneX = W / 2 + Math.sin(cranePhase) * amp;
-
-          const highestY = getHighestStackedY();
-          towerHeightCm = Math.max(0, Math.round((TRAY_Y - TRAY_H / 2 - highestY) * 0.6));
-          targetCameraY = Math.min(0, highestY - 268);
-          cameraY += (targetCameraY - cameraY) * Math.min(1, dt * 4.5);
-
-          maxTiltDeg = 0;
-          let fellOff = false;
-          for (let i = 0; i < stackedBodies.length; i++) {
-            const b = stackedBodies[i];
-            const deg = Math.abs((b.angle * 180) / Math.PI);
-            if (deg > maxTiltDeg) maxTiltDeg = deg;
-            if (b.position.y > TRAY_Y + 72 || b.position.x < -70 || b.position.x > W + 70) {
-              fellOff = true;
-            }
-          }
-          if (fallingBody && fallingBody.position.y > TRAY_Y + 72) {
-            fellOff = true;
-          }
-
-          if (maxTiltDeg > 15) {
-            tiltWarnCooldown -= dt;
-            if (tiltWarnCooldown <= 0) {
-              tiltWarnCooldown = 0.45;
-              playTiltWarnSfx();
-            }
-          }
-
-          if (fellOff) {
-            triggerCollapseDrama();
-          } else if (timeLeft <= 0) {
-            timeLeft = 0;
-            triggerVictoryDrama();
-          }
-        } else if (phase === 'slow_collapse' || phase === 'slow_clear') {
-          endDramaTimer += dt;
-          if (endDramaTimer >= 1.5) {
-            finalizeGame();
-          }
-        }
+        ctx.restore();
       }
 
-      function render(nowMs) {
-        const nowSec = nowMs / 1000;
+      function drawWindEffect() {
+        if (windActiveTimer <= 0) return;
+        ctx.save();
+        // 自動ドア突風バナー
+        ctx.fillStyle = '#fff7ed';
+        ctx.strokeStyle = '#ea580c';
+        ctx.lineWidth = 2.5;
+        roundRectPath(W / 2 - 110, 88, 220, 28, 999);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#c2410c';
+        ctx.font = '900 12px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        const arrow = windDir > 0 ? '→→→' : '←←←';
+        ctx.fillText(`💨 自動ドアの突風! ${arrow}`, W / 2, 102);
+
+        // 舞い飛ぶレシート＆風ライン
+        ctx.strokeStyle = 'rgba(234, 88, 12, 0.45)';
+        ctx.lineWidth = 2;
+        for (let i = 0; i < 6; i++) {
+          const ly = 135 + i * 56;
+          const lx = ((animTime * 280 * windDir + i * 85) % (W + 100) + (W + 100)) % (W + 100) - 50;
+          ctx.beginPath();
+          ctx.moveTo(lx, ly);
+          ctx.lineTo(lx + 42 * windDir, ly);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      function drawHUD() {
+        ctx.save();
+        ctx.fillStyle = '#ffffff';
+        ctx.strokeStyle = '#2b221c';
+        ctx.lineWidth = 2.8;
+        roundRectPath(12, 10, W - 24, 68, 14);
+        ctx.fill();
+        ctx.stroke();
+
+        // 左：積載合計金額
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = '#675e56';
+        ctx.font = '900 10.5px sans-serif';
+        ctx.fillText(`積載数: ${stackedCount}個（次: ${nextSpec.name}）`, 24, 25);
+
+        ctx.fillStyle = '#15803d';
+        ctx.font = '900 22px sans-serif';
+        ctx.fillText(`¥${totalYen.toLocaleString()}`, 24, 48);
+
+        // 右：コンボ＆目標ゲージ
+        ctx.textAlign = 'right';
+        ctx.fillStyle = combo > 0 ? '#d97706' : '#675e56';
+        ctx.font = '900 12px sans-serif';
+        ctx.fillText(`JUST COMBO x${(1 + combo * 0.25).toFixed(2)}`, W - 24, 25);
+
+        const nextTarget = stackedCount < 3 ? 3 : (stackedCount < 5 ? 5 : (stackedCount < 7 ? 7 : 10));
+        const rem = Math.max(0, nextTarget - stackedCount);
+        ctx.fillStyle = '#0f766e';
+        ctx.font = '800 10.5px sans-serif';
+        ctx.fillText(
+          rem > 0 ? `あと ${rem}個 で次の称号！` : '👑 コンビニ店舗積載達成！',
+          W - 24,
+          44
+        );
+
+        // 目標進捗バー
+        const pbx = 24, pby = 62, pbw = W - 48, pbh = 8;
+        ctx.fillStyle = '#f3ede2';
+        roundRectPath(pbx, pby, pbw, pbh, 4);
+        ctx.fill();
+        const prog = Math.min(1, stackedCount / 10);
+        if (prog > 0) {
+          ctx.fillStyle = '#22c55e';
+          roundRectPath(pbx, pby, pbw * prog, pbh, 4);
+          ctx.fill();
+        }
+        ctx.strokeStyle = '#2b221c';
+        ctx.lineWidth = 1.6;
+        roundRectPath(pbx, pby, pbw, pbh, 4);
+        ctx.stroke();
+
+        // 下部タップヒント（サムゾーン）
+        if (state === 'playing' && stackedCount === 0 && !fallingItem) {
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
+          ctx.strokeStyle = '#2b221c';
+          ctx.lineWidth = 2.2;
+          roundRectPath(W / 2 - 115, H - 46, 230, 32, 999);
+          ctx.fill();
+          ctx.stroke();
+          ctx.textAlign = 'center';
+          ctx.fillStyle = '#2b221c';
+          ctx.font = '900 13px sans-serif';
+          ctx.fillText('👇 画面タップで商品を落とす！', W / 2, H - 30);
+        }
+        ctx.restore();
+      }
+
+      function render() {
         ctx.save();
         ctx.scale(SCALE, SCALE);
 
-        drawParallaxBackground(nowSec);
+        const sx = (Math.random() - 0.5) * screenShake;
+        const sy = (Math.random() - 0.5) * screenShake;
+        ctx.translate(W / 2 + sx, H / 2 + sy);
+        ctx.scale(camZoom, camZoom);
+        ctx.translate(-W / 2, -H / 2);
 
-        ctx.save();
-        const shakeX = screenShake > 0.3 ? (Math.random() - 0.5) * screenShake : 0;
-        const shakeY = screenShake > 0.3 ? (Math.random() - 0.5) * screenShake : 0;
-        ctx.translate(W / 2 + shakeX, H / 2 + shakeY);
-        ctx.scale(cameraZoom, cameraZoom);
-        ctx.translate(-W / 2, -H / 2 - cameraY);
+        drawBackground();
+        drawTrayAndHands();
 
-        drawHeightRuler();
-        if (trayBody) drawTrayAndHands(nowSec);
-        drawFallTrails();
-        stackedBodies.forEach((b) => drawItemBody(b, false));
-        if (fallingBody) drawItemBody(fallingBody, false);
-        drawCraneAndPreview();
-        drawWorldEffects();
+        // 積まれた剛体たちを描画
+        for (const it of stackedItems) {
+          drawItemBox(it.body.position.x, it.body.position.y - cameraY, it.body.angle, it.spec, false);
+        }
+
+        drawCraneAndGuide();
+
+        // 衝撃波・パーティクル・ポップアップ
+        for (const sw of shockwaves) {
+          const p = 1 - sw.life / sw.maxLife;
+          ctx.save();
+          ctx.strokeStyle = sw.color;
+          ctx.lineWidth = 4.5 * (1 - p);
+          ctx.globalAlpha = Math.max(0, 1 - p);
+          ctx.beginPath();
+          ctx.arc(sw.x, sw.y - cameraY, sw.r + (sw.maxR - sw.r) * p, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+        for (const pt of particles) {
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
+          ctx.fillStyle = pt.color;
+          ctx.strokeStyle = '#2b221c';
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y - cameraY, pt.r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+        }
+        for (const pop of popups) {
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, pop.life / pop.maxLife);
+          ctx.font = `900 ${pop.size}px sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.lineWidth = 5;
+          ctx.strokeStyle = '#ffffff';
+          ctx.strokeText(pop.text, pop.x, pop.y - cameraY);
+          ctx.fillStyle = pop.color;
+          ctx.fillText(pop.text, pop.x, pop.y - cameraY);
+          ctx.restore();
+        }
 
         ctx.restore();
 
-        drawTopTensionHud(nowSec);
-
-        if (flashAlpha > 0.01) {
-          ctx.fillStyle = flashColor;
-          ctx.globalAlpha = flashAlpha;
-          ctx.fillRect(0, 0, W, H);
-          ctx.globalAlpha = 1;
-        }
-
+        // 固定HUDと突風バナー
+        ctx.save();
+        ctx.scale(SCALE, SCALE);
+        drawWindEffect();
+        drawHUD();
         ctx.restore();
       }
 
-      function loop(now) {
-        if (phase === 'done') return;
-        const dt = Math.min(0.05, (now - lastNow) / 1000);
-        lastNow = now;
-        update(dt);
-        render(now);
-        if (phase !== 'done') {
-          animId = requestAnimationFrame(loop);
+      function update(rawDt) {
+        animTime += rawDt;
+        const dt = rawDt * timeScale;
+        stepBGM(rawDt);
+
+        if (engine) {
+          Engine.update(engine, Math.min(25, dt * 1000));
         }
+
+        cameraY += (targetCameraY - cameraY) * Math.min(1, rawDt * 4.5);
+        camZoom += (1.0 - camZoom) * Math.min(1, rawDt * 3.2);
+        screenShake = Math.max(0, screenShake - rawDt * 36);
+
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const pt = particles[i];
+          pt.x += pt.vx * dt;
+          pt.y += pt.vy * dt;
+          pt.vy += 280 * dt;
+          pt.life -= rawDt;
+          if (pt.life <= 0) particles.splice(i, 1);
+        }
+        for (let i = shockwaves.length - 1; i >= 0; i--) {
+          shockwaves[i].life -= rawDt;
+          if (shockwaves[i].life <= 0) shockwaves.splice(i, 1);
+        }
+        for (let i = popups.length - 1; i >= 0; i--) {
+          popups[i].y += popups[i].vy * rawDt;
+          popups[i].life -= rawDt;
+          if (popups[i].life <= 0) popups.splice(i, 1);
+        }
+
+        if (state === 'playing') {
+          // クレーンの左右往復（積むほど急激に加速！）
+          const craneSpeed = 1.95 + stackedCount * 0.34;
+          craneAngle += rawDt * craneSpeed;
+          const swingAmp = Math.min(138, 102 + stackedCount * 5);
+          craneX = W / 2 + Math.sin(craneAngle) * swingAmp;
+
+          // 3個目以降：自動ドアの突風ギミック
+          if (stackedCount >= 3) {
+            windTimer -= rawDt;
+            if (windTimer <= 0 && windActiveTimer <= 0) {
+              windDir = Math.random() < 0.5 ? -1 : 1;
+              windActiveTimer = 1.45;
+              windTimer = 3.2 + Math.random() * 1.4;
+              SE.windGust();
+            }
+          }
+          if (windActiveTimer > 0) {
+            windActiveTimer -= rawDt;
+            // 上部の積載物に横風フォースを加える（絶妙な揺れ！）
+            const strength = 0.00024 + Math.min(stackedCount * 0.00004, 0.00025);
+            for (const it of stackedItems) {
+              if (it.landed && it.body.position.y < TRAY_Y - 55) {
+                Body.applyForce(it.body, it.body.position, { x: windDir * strength * it.body.mass, y: 0 });
+              }
+            }
+          }
+
+          // 落下判定（どれか1個でもトレイより下へ落ちたら即崩壊！）
+          for (const it of stackedItems) {
+            if (it.body.position.y > TRAY_Y + 72 || it.body.position.x < -55 || it.body.position.x > W + 55) {
+              triggerCollapse(`${it.spec.name}が転落！`);
+              break;
+            }
+          }
+        } else if (state === 'collapsing') {
+          collapseTimer -= rawDt;
+          if (collapseTimer <= 0) {
+            finishGame();
+          }
+        }
+      }
+
+      function loop(ts) {
+        if (!lastTs) lastTs = ts;
+        const rawDt = Math.min(0.05, (ts - lastTs) / 1000);
+        lastTs = ts;
+        update(rawDt);
+        render();
+        requestAnimationFrame(loop);
       }
 
       window.onGameStart = function () {
-        unlockAudio();
-        cancelAnimationFrame(animId);
-
-        if (engine) {
-          World.clear(engine.world, false);
-          Engine.clear(engine);
-        }
-        setupPhysicsWorld();
-
-        phase = 'play';
+        ensureAudio();
+        initPhysics();
+        state = 'playing';
         resultShown = false;
-        timeLeft = 28.0;
-        hitStopTimer = 0;
-        stackedBodies = [];
-        fallingBody = null;
-        fallTrails = [];
-        droppedCount = 0;
+        stackedCount = 0;
         totalYen = 0;
-        towerHeightCm = 0;
         combo = 0;
         maxCombo = 0;
-        lastMilestoneIdx = -1;
-        endReason = '';
-        nextItemSpec = pickNextItem(0);
-
-        cranePhase = 0;
+        nextSpec = ITEMS[0];
+        craneAngle = -0.8;
         craneX = W / 2;
-        craneReadyTimer = 0;
-
         cameraY = 0;
         targetCameraY = 0;
-        cameraZoom = 1.0;
-        targetCameraZoom = 1.0;
-        zoomHoldTimer = 0;
-        slowMoTimer = 0;
-        slowMoScale = 1.0;
+        camZoom = 1.0;
         screenShake = 0;
-        flashAlpha = 0;
-        endDramaTimer = 0;
-        maxTiltDeg = 0;
-        tiltWarnCooldown = 0;
-
+        timeScale = 1.0;
+        windTimer = 2.6;
+        windActiveTimer = 0;
         particles = [];
         shockwaves = [];
-        floatingTexts = [];
-        receiptSlips = [];
-
-        bgmPlaying = true;
+        popups = [];
+        bgmTimer = 0;
         bgmStep = 0;
-        bgmAccum = 0;
-
-        lastNow = performance.now();
-        render(lastNow);
-        animId = requestAnimationFrame(loop);
       };
 
-      setupPhysicsWorld();
-      render(performance.now());
+      initPhysics();
+      requestAnimationFrame(loop);
     })();
   </script>
 </body>
