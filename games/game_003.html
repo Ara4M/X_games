@@ -179,12 +179,13 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 20px 16px;
-      background: rgba(6, 10, 20, 0.76);
+      padding: 12px 10px;
+      background: rgba(6, 10, 20, 0.78);
       backdrop-filter: blur(7px);
       -webkit-backdrop-filter: blur(7px);
       text-align: center;
       z-index: 10;
+      overflow: hidden;
       transition: opacity 0.2s ease, visibility 0.2s ease;
     }
 
@@ -197,53 +198,60 @@
     .overlay-card {
       width: 100%;
       max-width: 344px;
+      max-height: 100%;
+      overflow-y: auto;
+      overflow-x: hidden;
+      container-type: inline-size;
       background: var(--bg-card);
       border: 1px solid rgba(56, 189, 248, 0.34);
       border-radius: var(--radius-lg);
-      padding: 22px 18px;
+      padding: 18px 14px;
       box-shadow: 0 18px 44px rgba(0, 0, 0, 0.65);
     }
 
     .title-eyebrow {
       display: inline-block;
-      font-size: 0.72rem;
+      font-size: clamp(0.64rem, 3.6cqi, 0.74rem);
       font-weight: 900;
       letter-spacing: 0.1em;
       color: var(--accent-gold);
-      margin-bottom: 8px;
+      margin-bottom: 6px;
     }
 
     .overlay h1 {
-      margin: 0 0 10px;
-      font-size: clamp(1.3rem, 4.7vw, 1.66rem);
+      margin: 0 0 8px;
+      font-size: clamp(1.06rem, 6.8cqi, 1.56rem);
       line-height: 1.28;
       font-weight: 900;
+      overflow-wrap: anywhere;
       background: linear-gradient(135deg, #ffffff 0%, #7dd3fc 52%, #fbbf24 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
     }
 
     .howto-text {
-      margin: 0 0 14px;
-      font-size: 0.89rem;
-      line-height: 1.55;
+      margin: 0 0 12px;
+      font-size: clamp(0.75rem, 4.2cqi, 0.88rem);
+      line-height: 1.5;
       color: #cbd5e1;
+      overflow-wrap: anywhere;
     }
 
     .sound-hint {
       display: inline-block;
-      margin-bottom: 16px;
+      max-width: 100%;
+      margin-bottom: 14px;
       padding: 4px 10px;
       border-radius: 999px;
       background: rgba(56, 189, 248, 0.14);
       border: 1px solid rgba(56, 189, 248, 0.35);
       color: #7dd3fc;
-      font-size: 0.74rem;
+      font-size: clamp(0.66rem, 3.6cqi, 0.75rem);
       font-weight: 700;
     }
 
     .result-label {
-      font-size: 0.76rem;
+      font-size: clamp(0.64rem, 3.6cqi, 0.76rem);
       font-weight: 900;
       letter-spacing: 0.14em;
       color: var(--accent-primary);
@@ -253,45 +261,52 @@
 
     .result-rank-badge {
       display: inline-block;
-      margin: 0 0 10px;
-      padding: 6px 14px;
+      max-width: 100%;
+      margin: 0 0 8px;
+      padding: 5px 12px;
       border-radius: 999px;
       background: linear-gradient(135deg, rgba(251, 191, 36, 0.25), rgba(244, 63, 94, 0.25));
       border: 1px solid rgba(251, 191, 36, 0.65);
       color: #fef08a;
-      font-size: 0.85rem;
+      font-size: clamp(0.72rem, 4.3cqi, 0.86rem);
+      line-height: 1.35;
       font-weight: 900;
+      overflow-wrap: anywhere;
       box-shadow: 0 0 16px rgba(251, 191, 36, 0.3);
     }
 
     .result-rank-badge.hidden { display: none; }
 
-    /* Phase B調整：1行で力強く収まるスコア文字サイズ */
     .result-score {
-      font-size: clamp(1.65rem, 6.2vw, 2.15rem);
+      max-width: 100%;
+      font-size: clamp(1.12rem, 7.6cqi, 1.72rem);
       font-weight: 900;
-      line-height: 1.2;
+      line-height: 1.24;
       color: var(--accent-gold);
       text-shadow: 0 0 18px rgba(251, 191, 36, 0.45);
       margin: 0 0 10px;
-      white-space: nowrap;
+      white-space: normal;
+      overflow-wrap: anywhere;
+      word-break: keep-all;
     }
 
     .result-comment {
-      margin: 0 0 18px;
-      font-size: 0.9rem;
-      line-height: 1.55;
+      max-width: 100%;
+      margin: 0 0 14px;
+      font-size: clamp(0.74rem, 4.1cqi, 0.88rem);
+      line-height: 1.5;
       color: var(--text-main);
       background: rgba(255, 255, 255, 0.06);
       border: 1px solid rgba(255, 255, 255, 0.09);
       border-radius: var(--radius-md);
-      padding: 10px 12px;
+      padding: 9px 11px;
+      overflow-wrap: anywhere;
     }
 
     .btn-stack {
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 8px;
       width: 100%;
     }
 
@@ -299,13 +314,13 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
+      gap: 6px;
       width: 100%;
-      padding: 13px 16px;
+      padding: 11px 14px;
       border-radius: var(--radius-md);
       border: none;
       font-family: inherit;
-      font-size: 0.98rem;
+      font-size: clamp(0.82rem, 4.5cqi, 0.96rem);
       font-weight: 800;
       cursor: pointer;
       text-decoration: none;

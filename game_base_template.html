@@ -167,39 +167,45 @@
     .overlay-card {
       width: 100%;
       max-width: 340px;
+      max-height: 100%;
+      overflow-y: auto;
+      overflow-x: hidden;
+      container-type: inline-size;
       background: var(--bg-card);
       border: 1px solid var(--border-subtle);
       border-radius: var(--radius-lg);
-      padding: 24px 18px;
+      padding: 18px 14px;
       box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
     }
 
     .title-eyebrow {
       display: inline-block;
-      font-size: 0.72rem;
+      font-size: clamp(0.64rem, 3.6cqi, 0.74rem);
       font-weight: 800;
       letter-spacing: 0.08em;
       color: var(--accent-gold);
-      margin-bottom: 8px;
+      margin-bottom: 6px;
     }
 
     .overlay h1 {
-      margin: 0 0 10px;
-      font-size: clamp(1.35rem, 5vw, 1.75rem);
+      margin: 0 0 8px;
+      font-size: clamp(1.06rem, 6.8cqi, 1.56rem);
       line-height: 1.25;
       font-weight: 900;
       letter-spacing: -0.01em;
+      overflow-wrap: anywhere;
     }
 
     .howto-text {
-      margin: 0 0 22px;
-      font-size: 0.92rem;
+      margin: 0 0 16px;
+      font-size: clamp(0.75rem, 4.2cqi, 0.9rem);
       line-height: 1.5;
       color: var(--text-muted);
+      overflow-wrap: anywhere;
     }
 
     .result-label {
-      font-size: 0.78rem;
+      font-size: clamp(0.64rem, 3.6cqi, 0.76rem);
       font-weight: 800;
       letter-spacing: 0.12em;
       color: var(--accent-primary);
@@ -209,15 +215,18 @@
 
     .result-rank-badge {
       display: inline-block;
+      max-width: 100%;
       margin: 0 0 8px;
-      padding: 5px 14px;
+      padding: 5px 12px;
       border-radius: 999px;
       background: linear-gradient(135deg, rgba(251, 191, 36, 0.22), rgba(244, 63, 94, 0.22));
       border: 1px solid rgba(251, 191, 36, 0.55);
       color: #fef08a;
-      font-size: 0.86rem;
+      font-size: clamp(0.72rem, 4.3cqi, 0.86rem);
+      line-height: 1.35;
       font-weight: 900;
       letter-spacing: 0.03em;
+      overflow-wrap: anywhere;
       box-shadow: 0 0 14px rgba(251, 191, 36, 0.25);
     }
 
@@ -226,22 +235,27 @@
     }
 
     .result-score {
-      font-size: clamp(2rem, 8vw, 2.7rem);
+      max-width: 100%;
+      font-size: clamp(1.12rem, 7.6cqi, 1.72rem);
       font-weight: 900;
-      line-height: 1.15;
+      line-height: 1.24;
       color: var(--accent-gold);
       margin: 0 0 10px;
-      word-break: break-word;
+      white-space: normal;
+      overflow-wrap: anywhere;
+      word-break: keep-all;
     }
 
     .result-comment {
-      margin: 0 0 20px;
-      font-size: 0.95rem;
+      max-width: 100%;
+      margin: 0 0 14px;
+      font-size: clamp(0.74rem, 4.1cqi, 0.88rem);
       line-height: 1.5;
       color: var(--text-main);
       background: rgba(255, 255, 255, 0.05);
       border-radius: var(--radius-md);
-      padding: 10px 12px;
+      padding: 9px 11px;
+      overflow-wrap: anywhere;
     }
 
     /* ---------- ボタン ---------- */
