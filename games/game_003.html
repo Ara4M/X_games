@@ -1744,12 +1744,13 @@
       }
 
       function roundRect(x, y, w, h, r) {
+        const radius = Math.max(0, Math.min(r, w / 2, h / 2));
         ctx.beginPath();
-        ctx.moveTo(x + r, y);
-        ctx.arcTo(x + w, y, x + w, y + h, r);
-        ctx.arcTo(x + w, y + h, x, y + h, r);
-        ctx.arcTo(x, y + h, x, y, r);
-        ctx.arcTo(x, y, x + w, y, r);
+        ctx.moveTo(x + radius, y);
+        ctx.arcTo(x + w, y, x + w, y + h, radius);
+        ctx.arcTo(x + w, y + h, x, y + h, radius);
+        ctx.arcTo(x, y + h, x, y, radius);
+        ctx.arcTo(x, y, x + w, y, radius);
         ctx.closePath();
       }
 
@@ -1779,10 +1780,10 @@
           ctx.restore();
         }
 
-        // 傾き危険ビネット
-        if (phase === 'play' && danger > 0.55) {
-          const da = Math.min(0.46, ((danger - 0.55) / 0.45) * (0.55 + 0.45 * Math.sin(nowSec * 18)));
-          const vig = ctx.createRadialGradient(W / 2, H / 2, 110, W / 2, H / 2, 310);
+        // 傾き危険ビネット（画面を見やすく保つため控えめに端だけ赤く警告）
+        if (phase === 'play' && danger > 0.6) {
+          const da = Math.min(0.28, ((danger - 0.6) / 0.4) * (0.55 + 0.45 * Math.sin(nowSec * 18)));
+          const vig = ctx.createRadialGradient(W / 2, H / 2, 145, W / 2, H / 2, 315);
           vig.addColorStop(0, 'rgba(239, 68, 68, 0)');
           vig.addColorStop(1, `rgba(239, 68, 68, ${da})`);
           ctx.fillStyle = vig;
@@ -1886,7 +1887,7 @@
             const gDirTxt = currentG >= 0 ? `右方向G ▶▶▶` : `◀◀◀ 左方向G`;
             ctx.save();
             ctx.fillStyle = 'rgba(7, 12, 24, 0.78)';
-            roundRect(96, 112, W - 192, 26, 999);
+            roundRect(96, 112, W - 192, 26, 13);
             ctx.fill();
             ctx.strokeStyle = absG >= 10 ? '#f43f5e' : 'rgba(56, 189, 248, 0.5)';
             ctx.lineWidth = 1.5;
