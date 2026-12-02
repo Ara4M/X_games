@@ -62,6 +62,18 @@
       "path": "games/game_005.html",
       "tags": ["Matter.js", "摩擦制御", "日常もどかしさ"],
       "created_at": "2026-12-02"
+    },
+    {
+      "id": "game_006",
+      "title": "プッチン！ぷるぷる着地プリン",
+      "description": "ツメを折っても真空で落ちない！低い位置でそっと揺らして着地させ、お皿でプルプル軟体揺れを2秒受け止めてど真ん中自立を目指せ！",
+      "theme": "プリンをプッチンしたのに落ちず、焦ると潰れたり横転する日常もどかしさ",
+      "mechanic": "Matter.js飛沫＆祝福紙吹雪＋真空解除の低空揺すり制御＋着地後の軟体ゼリー倒立振子バランス（2秒自立）",
+      "preview": "games/game_006_preview.png",
+      "accent_color": "#d97706",
+      "path": "games/game_006.html",
+      "tags": ["Matter.js", "軟体バランス", "日常もどかしさ"],
+      "created_at": "2026-12-02"
     }
   ]
 }

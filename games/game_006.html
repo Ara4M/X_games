@@ -1,0 +1,1209 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>プッチン！ぷるぷる着地プリン | 10秒ミニゲーム</title>
+  <meta name="description" content="ツメを折っても真空で落ちない！焦って振ると急に滑り出し、高すぎると潰れ、着地後はプルプル揺れて横転する絶品プリン着地バランス！" />
+
+  <!-- OGP -->
+  <meta property="og:title" content="プッチン！ぷるぷる着地プリン | 10秒ミニゲーム" />
+  <meta property="og:description" content="真空の粘り×プルプル軟体揺れ！お皿のど真ん中に一寸の崩れもなくプリンを着地させろ！" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+
+  <!-- Matter.js 2D Physics Engine (CDN) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.20.0/matter.min.js" crossorigin="anonymous"></script>
+
+  <!-- Google Analytics 4 (GA4) — 削除禁止 -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag() { dataLayer.push(arguments); }
+    gtag('js', new Date());
+    gtag('config', 'G-XXXXXXXXXX');
+  </script>
+
+  <!-- Google AdSense ベースコード — 削除禁止 -->
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-XXXXXXXXXXXXXXXX"
+    crossorigin="anonymous"></script>
+
+  <style>
+    :root {
+      --bg-page: #fffdf9;
+      --bg-dot: #ebe1d0;
+      --bg-card: #ffffff;
+      --ink-main: #2b1e16;
+      --ink-muted: #6b5e54;
+      --border-ink: #2b1e16;
+      --accent-primary: #d97706;
+      --accent-primary-shadow: #92400e;
+      --accent-cream: #fff5e1;
+      --x-black: #18181b;
+      --radius-lg: 20px;
+      --radius-md: 12px;
+      --card-shadow: 0 7px 0 #e2d7c5;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0; padding: 0; width: 100%; min-height: 100dvh;
+      background-color: var(--bg-page);
+      background-image: radial-gradient(var(--bg-dot) 1.2px, transparent 1.2px);
+      background-size: 20px 20px;
+      color: var(--ink-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Maru Gothic ProN", "Hiragino Kaku Gothic ProN", "Yu Gothic", Meiryo, sans-serif;
+      display: flex; flex-direction: column; align-items: center; overflow-x: hidden;
+    }
+
+    .top-bar { width: 100%; max-width: 520px; padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .portal-back-link { display: inline-flex; align-items: center; gap: 6px; padding: 6px 13px; border-radius: 999px; background: #ffffff; border: 2px solid var(--border-ink); box-shadow: 0 3px 0 #d8cfc2; color: var(--ink-main); text-decoration: none; font-size: 0.82rem; font-weight: 800; transition: transform 0.12s ease; }
+    .portal-back-link:hover { background: var(--accent-cream); transform: translateY(-1px); }
+    .portal-back-link:active { transform: translateY(2px); box-shadow: 0 1px 0 #d8cfc2; }
+    .top-bar-right { display: inline-flex; align-items: center; gap: 6px; }
+    .game-badge { display: inline-flex; align-items: center; gap: 5px; font-size: 0.74rem; font-weight: 900; color: #92400e; background: #fef3c7; border: 2px solid var(--border-ink); padding: 4px 10px; border-radius: 999px; }
+    .mute-btn { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 30px; border-radius: 999px; background: #ffffff; border: 2px solid var(--border-ink); box-shadow: 0 3px 0 #d8cfc2; color: var(--ink-main); cursor: pointer; padding: 0; }
+    .mute-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #d8cfc2; }
+    .stage-container { width: 100%; flex: 1 0 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 4px 12px 16px; }
+    .game-frame { position: relative; width: min(94vw, 430px, calc((100dvh - 165px) * 0.8)); min-width: 260px; aspect-ratio: 4 / 5; border-radius: var(--radius-lg); overflow: hidden; background: #fffbeb; border: 3px solid var(--border-ink); box-shadow: var(--card-shadow); user-select: none; -webkit-user-select: none; }
+    #gameCanvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+    #gameCanvas:active { cursor: grabbing; }
+
+    .overlay { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 14px 12px; background: rgba(255, 250, 240, 0.88); text-align: center; z-index: 10; overflow: hidden; transition: opacity 0.18s ease, visibility 0.18s ease; }
+    .overlay.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+    .overlay-card { width: 100%; max-width: 344px; max-height: 100%; overflow-y: auto; overflow-x: hidden; container-type: inline-size; background: var(--bg-card); border: 3px solid var(--border-ink); border-radius: var(--radius-lg); padding: 13px 12px; box-shadow: 0 7px 0 #d8cfc2; }
+    .title-eyebrow { display: inline-block; font-size: clamp(0.64rem, 3.6cqi, 0.74rem); font-weight: 900; color: #92400e; background: #fef3c7; border: 1.5px solid #fcd34d; padding: 2px 10px; border-radius: 999px; margin-bottom: 8px; }
+    .overlay h1 { margin: 0 0 8px; font-size: clamp(1.04rem, 6.6cqi, 1.48rem); line-height: 1.28; font-weight: 900; color: var(--ink-main); overflow-wrap: anywhere; }
+    .howto-text { margin: 0 0 12px; font-size: clamp(0.74rem, 4.1cqi, 0.88rem); line-height: 1.55; color: var(--ink-muted); overflow-wrap: anywhere; }
+    .title-rules-pill { display: flex; flex-direction: column; gap: 5px; margin: 0 0 14px; padding: 9px 11px; background: #fffbeb; border: 2px solid #fde68a; border-radius: 12px; font-size: clamp(0.68rem, 3.8cqi, 0.8rem); font-weight: 800; color: #78350f; text-align: left; line-height: 1.45; overflow-wrap: anywhere; }
+    .result-label { font-size: clamp(0.62rem, 3.4cqi, 0.74rem); font-weight: 900; letter-spacing: 0.12em; color: var(--ink-muted); text-transform: uppercase; margin-bottom: 4px; }
+    .result-rank-badge { display: inline-block; max-width: 100%; margin: 0 0 6px; padding: 4px 12px; border-radius: 999px; background: #fef3c7; border: 2px solid var(--border-ink); box-shadow: 0 3px 0 #e5c678; color: #92400e; font-size: clamp(0.7rem, 4.1cqi, 0.84rem); line-height: 1.3; font-weight: 900; overflow-wrap: anywhere; }
+    .result-rank-badge.hidden { display: none; }
+    .result-score { max-width: 100%; font-size: clamp(1.02rem, 6.6cqi, 1.48rem); font-weight: 900; line-height: 1.22; color: var(--accent-primary); margin: 0 0 8px; white-space: normal; overflow-wrap: anywhere; word-break: keep-all; }
+    .result-comment { max-width: 100%; margin: 0 0 11px; font-size: clamp(0.72rem, 3.9cqi, 0.84rem); line-height: 1.46; color: var(--ink-main); background: #faf6ef; border: 2px solid #e5dccd; border-radius: var(--radius-md); padding: 8px 10px; overflow-wrap: anywhere; }
+    .btn-stack { display: flex; flex-direction: column; gap: 7px; width: 100%; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; width: 100%; padding: 9px 12px; border-radius: var(--radius-md); border: 2.5px solid var(--border-ink); font-family: inherit; font-size: clamp(0.8rem, 4.4cqi, 0.92rem); font-weight: 900; cursor: pointer; text-decoration: none; transition: transform 0.1s ease; }
+    .btn:active { transform: translateY(3px); }
+    .btn-primary { background: var(--accent-primary); color: #ffffff; box-shadow: 0 4px 0 var(--accent-primary-shadow); }
+    .btn-primary:active { box-shadow: 0 1px 0 var(--accent-primary-shadow); }
+    .btn-x { background: var(--x-black); color: #ffffff; box-shadow: 0 4px 0 #000000; }
+    .btn-portal { background: #ffffff; color: var(--ink-main); box-shadow: 0 4px 0 #d8cfc2; font-size: clamp(0.78rem, 4.2cqi, 0.88rem); padding: 9px 12px; }
+    .site-footer { width: 100%; max-width: 520px; padding: 10px 16px 12px; text-align: center; font-size: 0.78rem; color: var(--ink-muted); }
+    .footer-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 18px; margin-bottom: 6px; }
+    .footer-links a { color: var(--ink-muted); text-decoration: none; font-weight: 700; }
+    .ad-banner-wrapper { width: 100%; margin-top: 18px; padding: 12px 10px 16px; background: #f3ede2; border-top: 2px solid #e5dccd; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+    .ad-label { font-size: 0.65rem; letter-spacing: 0.1em; color: #8c7e72; font-weight: 700; }
+    .ad-slot-box { width: 100%; max-width: 728px; min-height: 60px; display: flex; align-items: center; justify-content: center; }
+  </style>
+</head>
+<body>
+  <header class="top-bar">
+    <a class="portal-back-link" data-portal-link data-portal-location="header" href="../index.html">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg>
+      <span>ゲーム一覧へ</span>
+    </a>
+    <div class="top-bar-right">
+      <span class="game-badge">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 18h16l-2-10H6l-2 10z"/><path d="M7 8c1.5-2 8.5-2 10 0"/></svg>
+        <span>軟体プルプル物理</span>
+      </span>
+      <button type="button" class="mute-btn" id="muteBtn" aria-label="サウンド切り替え" title="サウンド切り替え">
+        <svg id="iconSoundOn" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+        <svg id="iconSoundOff" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="display:none;" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="stage-container">
+    <div class="game-frame" id="gameFrame">
+      <canvas id="gameCanvas" width="800" height="1000" aria-label="プッチン！ぷるぷる着地プリン ゲーム画面"></canvas>
+
+      <section class="overlay" id="titleOverlay" aria-label="タイトル画面">
+        <div class="overlay-card">
+          <span class="title-eyebrow">真空解除 × プルプル軟体自立バランス</span>
+          <h1 id="gameTitle">プッチン！ぷるぷる着地プリン</h1>
+          <p class="howto-text" id="gameHowTo">ツメを折っても落ちないプリンを低い位置でそっと揺らして着地させ、お皿を左右に動かしてプルプル揺れを2秒止めろ！</p>
+          <div class="title-rules-pill">
+            <div>・1段階目：お皿スレスレの低い位置でカップを小刻みに揺らし真空解除！</div>
+            <div>・高すぎると「グチャッ」と粉砕、フチを外すとテーブルへ滑落！</div>
+            <div>・2段階目：着地後はお皿を左右にそっと動かして2秒間プルプル自立！</div>
+          </div>
+          <div class="btn-stack">
+            <button type="button" class="btn btn-primary" id="startBtn">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 4.5v15l13-7.5-13-7.5z"/></svg>
+              <span>プッチンして開始！</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <section class="overlay hidden" id="resultOverlay" aria-label="リザルト画面">
+        <div class="overlay-card">
+          <div class="result-label">RESULT</div>
+          <div class="result-rank-badge hidden" id="resultRank"></div>
+          <p class="result-score" id="resultScore">0 mm</p>
+          <p class="result-comment" id="resultComment">おつかれさま！</p>
+          <div class="btn-stack">
+            <a class="btn btn-x" id="shareXBtn" href="#" target="_blank" rel="noopener noreferrer">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+              <span>結果をポストする</span>
+            </a>
+            <button type="button" class="btn btn-primary" id="retryBtn">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+              <span>もう一回プッチンする</span>
+            </button>
+            <a class="btn btn-portal" id="portalResultBtn" data-portal-link data-portal-location="result" href="../index.html">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+              <span>他のミニゲームも遊ぶ</span>
+            </a>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <nav class="footer-links" aria-label="フッターリンク">
+      <a data-portal-link data-portal-location="footer" href="../index.html">ゲーム一覧</a>
+      <a href="https://x.com/ponpokoponchiz" target="_blank" rel="noopener noreferrer">制作者Xアカウント</a>
+      <a data-privacy-link href="../privacy.html">プライバシーポリシー</a>
+    </nav>
+    <div>© 10秒ミニゲーム工房</div>
+  </footer>
+
+  <aside class="ad-banner-wrapper" aria-label="広告">
+    <span class="ad-label">SPONSORED</span>
+    <div class="ad-slot-box">
+      <ins class="adsbygoogle" style="display:block; width:100%; max-width:728px; height:60px;" data-ad-client="ca-pub-XXXXXXXXXXXXXXXX" data-ad-slot="0000000000" data-ad-format="horizontal" data-full-width-responsive="true"></ins>
+      <script>try { (adsbygoogle = window.adsbygoogle || []).push({}); } catch (e) {}</script>
+    </div>
+  </aside>
+
+  <!-- 共通フレームワーク（削除禁止） -->
+  <script>
+    window.GAME_CONFIG = {
+      id: 'game_006',
+      title: 'プッチン！ぷるぷる着地プリン',
+      howTo: 'ツメを折っても落ちないプリンを低い位置でそっと揺らして着地させ、お皿を左右に動かしてプルプル揺れを2秒止めろ！',
+      hashtags: 'クソゲー',
+      publicBaseUrl: 'https://Ara4M.github.io/X_games/'
+    };
+
+    function trackEvent(eventName, params = {}) {
+      const payload = Object.assign({
+        game_id: window.GAME_CONFIG?.id || 'unknown',
+        game_title: window.GAME_CONFIG?.title || document.title
+      }, params);
+      if (typeof window.gtag === 'function') window.gtag('event', eventName, payload);
+      else console.debug('[trackEvent]', eventName, payload);
+    }
+    window.trackEvent = trackEvent;
+
+    function getShareUrl() {
+      const base = (window.GAME_CONFIG?.publicBaseUrl || '').replace(/\/+$/, '');
+      const isLocal = location.protocol === 'file:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+      if (!isLocal && location.href.startsWith('http')) return location.href.split('?')[0].split('#')[0];
+      return `${base || 'https://Ara4M.github.io/X_games'}/games/${window.GAME_CONFIG?.id || 'game_006'}.html`;
+    }
+
+    function showResult(scoreText, commentText, customShareMessage, rankTitle) {
+      const titleOverlay = document.getElementById('titleOverlay');
+      const resultOverlay = document.getElementById('resultOverlay');
+      const rankEl = document.getElementById('resultRank');
+      const scoreEl = document.getElementById('resultScore');
+      const commentEl = document.getElementById('resultComment');
+      const shareBtn = document.getElementById('shareXBtn');
+      if (rankEl) {
+        if (rankTitle) { rankEl.textContent = String(rankTitle); rankEl.classList.remove('hidden'); }
+        else { rankEl.textContent = ''; rankEl.classList.add('hidden'); }
+      }
+      scoreEl.textContent = String(scoreText);
+      commentEl.textContent = commentText || '';
+      const gameTitle = window.GAME_CONFIG?.title || document.title;
+      const rankPrefix = rankTitle ? `称号【${rankTitle}】獲得！\n` : '';
+      const shareText = customShareMessage || `${rankPrefix}【${gameTitle}】結果：${scoreText}！\n${commentText || ''}`;
+      const intentUrl = new URL('https://x.com/intent/tweet');
+      intentUrl.searchParams.set('text', shareText);
+      intentUrl.searchParams.set('url', getShareUrl());
+      if (window.GAME_CONFIG?.hashtags) intentUrl.searchParams.set('hashtags', window.GAME_CONFIG.hashtags);
+      shareBtn.href = intentUrl.toString();
+      titleOverlay.classList.add('hidden');
+      resultOverlay.classList.remove('hidden');
+      trackEvent('game_over', { score: String(scoreText), rank: rankTitle ? String(rankTitle) : 'none' });
+    }
+    window.showResult = showResult;
+
+    function getCanvasPos(canvas, event) {
+      const rect = canvas.getBoundingClientRect();
+      const clientX = event.touches ? event.touches[0].clientX : event.clientX;
+      const clientY = event.touches ? event.touches[0].clientY : event.clientY;
+      return {
+        x: ((clientX - rect.left) / rect.width) * canvas.width,
+        y: ((clientY - rect.top) / rect.height) * canvas.height
+      };
+    }
+    window.getCanvasPos = getCanvasPos;
+
+    function initTemplateFramework() {
+      const prefix = /\/games\/[^/]*$/i.test(location.pathname.replace(/\\/g, '/')) ? '../' : '';
+      document.querySelectorAll('[data-portal-link]').forEach((el) => {
+        el.setAttribute('href', `${prefix}index.html`);
+        el.addEventListener('click', () => trackEvent('click_portal', { location: el.dataset.portalLocation || 'unknown' }));
+      });
+      document.querySelectorAll('[data-privacy-link]').forEach((el) => el.setAttribute('href', `${prefix}privacy.html`));
+      document.title = `${window.GAME_CONFIG.title} | 10秒ミニゲーム`;
+      document.getElementById('gameTitle').textContent = window.GAME_CONFIG.title;
+      document.getElementById('gameHowTo').textContent = window.GAME_CONFIG.howTo;
+      document.getElementById('shareXBtn').addEventListener('click', () => {
+        trackEvent('share_x', { score: document.getElementById('resultScore').textContent });
+      });
+      document.getElementById('startBtn').addEventListener('click', () => {
+        document.getElementById('titleOverlay').classList.add('hidden');
+        document.getElementById('resultOverlay').classList.add('hidden');
+        trackEvent('game_start', { trigger: 'start_button' });
+        if (typeof window.onGameStart === 'function') window.onGameStart();
+      });
+      document.getElementById('retryBtn').addEventListener('click', () => {
+        document.getElementById('resultOverlay').classList.add('hidden');
+        trackEvent('game_start', { trigger: 'retry_button' });
+        if (typeof window.onGameStart === 'function') window.onGameStart();
+      });
+    }
+    window.addEventListener('DOMContentLoaded', initTemplateFramework);
+  </script>
+
+  <!-- =========================================================
+       STEP 3: game_006 v1.0 コア物理＆音響実装（docs/design_006.md 準拠）
+       ========================================================= -->
+  <script>
+    (function () {
+      const canvas = document.getElementById('gameCanvas');
+      const ctx = canvas.getContext('2d');
+      const muteBtn = document.getElementById('muteBtn');
+      const iconSoundOn = document.getElementById('iconSoundOn');
+      const iconSoundOff = document.getElementById('iconSoundOff');
+
+      const W = 400;
+      const H = 500;
+      const SCALE = canvas.width / W;
+      const PLATE_Y = 374;
+      const SAFE_DROP_Y = 248; // これより上（高い位置）から落とすと衝撃で粉砕！
+      const STABILIZE_GOAL = 2.0; // 2.0秒間プルプル自立させれば大成功！
+
+      // ---------- Matter.js（失敗時のカラメル飛沫・崩れたプリン塊・成功時紙吹雪） ----------
+      const { Engine, World, Bodies, Body } = Matter;
+      let engine = null;
+      let world = null;
+      let physBits = [];
+
+      function initPhysics() {
+        engine = Engine.create({ gravity: { x: 0, y: 1.0 } });
+        world = engine.world;
+        physBits = [];
+        const tableFloor = Bodies.rectangle(W / 2, 412, W + 100, 36, { isStatic: true, restitution: 0.35, friction: 0.5 });
+        World.add(world, [tableFloor]);
+      }
+
+      function spawnPuddingSplat(cx, cy) {
+        for (let i = 0; i < 16; i++) {
+          const isCaramel = i < 7;
+          const r = isCaramel ? (5 + Math.random() * 5) : (8 + Math.random() * 7);
+          const body = Bodies.circle(cx + (Math.random() - 0.5) * 30, cy - 12, r, { restitution: 0.35, friction: 0.4 });
+          Body.setVelocity(body, { x: (Math.random() - 0.5) * 10, y: -3 - Math.random() * 6 });
+          World.add(world, body);
+          physBits.push({ body, kind: 'glob', r, color: isCaramel ? '#7c2d12' : '#facc15' });
+        }
+      }
+
+      function spawnWinConfetti(cx, cy) {
+        const colors = ['#facc15', '#fb7185', '#38bdf8', '#4ade80', '#fb923c', '#ffffff'];
+        for (let i = 0; i < 46; i++) {
+          const ang = -Math.PI * 0.1 - Math.random() * Math.PI * 0.8;
+          const sp = 4 + Math.random() * 10;
+          const w = 7 + Math.random() * 5;
+          const h = 4 + Math.random() * 4;
+          const body = Bodies.rectangle(cx + (Math.random() - 0.5) * 40, cy - 30, w, h, { frictionAir: 0.038, angle: Math.random() * Math.PI });
+          Body.setVelocity(body, { x: Math.cos(ang) * sp, y: Math.sin(ang) * sp - 3 });
+          Body.setAngularVelocity(body, (Math.random() - 0.5) * 0.3);
+          World.add(world, body);
+          physBits.push({ body, kind: 'confetti', w, h, color: colors[i % colors.length] });
+        }
+      }
+
+      // ---------- Web Audio API（おやつタイム・3拍子ワルツBGM＋6種SE） ----------
+      let audioCtx = null;
+      let isMuted = false;
+      let bgmTimer = 0;
+      let bgmStep = 0;
+
+      function ensureAudio() {
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) audioCtx = new AC();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+      }
+
+      muteBtn.addEventListener('click', () => {
+        ensureAudio();
+        isMuted = !isMuted;
+        iconSoundOn.style.display = isMuted ? 'none' : 'block';
+        iconSoundOff.style.display = isMuted ? 'block' : 'none';
+      });
+
+      function playTone(freq, type, duration, vol = 0.11, endFreq = null, delay = 0) {
+        if (isMuted || !audioCtx) return;
+        const now = audioCtx.currentTime + delay;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        if (endFreq !== null) osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), now + duration);
+        gain.gain.setValueAtTime(vol, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + duration + 0.02);
+      }
+
+      function playNoise(duration, vol = 0.12, filterFreq = 900) {
+        if (isMuted || !audioCtx) return;
+        const now = audioCtx.currentTime;
+        const size = Math.max(1, Math.floor(audioCtx.sampleRate * duration));
+        const buf = audioCtx.createBuffer(1, size, audioCtx.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < size; i++) data[i] = Math.random() * 2 - 1;
+        const src = audioCtx.createBufferSource();
+        src.buffer = buf;
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(filterFreq, now);
+        const gain = audioCtx.createGain();
+        gain.gain.setValueAtTime(vol, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+        src.connect(filter);
+        filter.connect(gain);
+        gain.connect(audioCtx.destination);
+        src.start(now);
+      }
+
+      const SE = {
+        popTab() {
+          playTone(580, 'triangle', 0.07, 0.14, 920);
+        },
+        airBubble(p) {
+          const f = 330 + (1 - p) * 260;
+          playTone(f, 'sine', 0.09, 0.09, f * 1.45);
+        },
+        slipOut() {
+          playTone(620, 'sine', 0.18, 0.13, 300);
+          playTone(300, 'triangle', 0.16, 0.1, 520, 0.1);
+        },
+        jiggleLand() {
+          playTone(155, 'sine', 0.2, 0.18, 240);
+          playTone(240, 'triangle', 0.22, 0.14, 175, 0.08);
+        },
+        splatFail() {
+          playNoise(0.28, 0.24, 520);
+          playTone(260, 'sawtooth', 0.3, 0.15, 82);
+          playTone(170, 'triangle', 0.36, 0.14, 64, 0.14);
+        },
+        hallelujahWin() {
+          const seq = [
+            { t: 0.02, notes: [349.2, 440.0, 523.3], d: 0.22 },
+            { t: 0.24, notes: [392.0, 493.9, 587.3], d: 0.22 },
+            { t: 0.46, notes: [523.3, 659.3, 784.0, 1046.5], d: 0.65 }
+          ];
+          for (const ch of seq) {
+            for (const f of ch.notes) {
+              playTone(f, 'triangle', ch.d, 0.11, null, ch.t);
+              playTone(f * 0.5, 'sine', ch.d, 0.08, null, ch.t);
+            }
+          }
+        }
+      };
+
+      const WALTZ_BASS = [196.0, 293.7, 293.7, 174.6, 261.6, 261.6];
+      const WALTZ_MELO = [587.3, 0, 659.3, 698.5, 0, 587.3];
+
+      function stepBGM(dt) {
+        if (state !== 'shake' && state !== 'falling' && state !== 'balance') return;
+        const tension = state === 'balance' ? Math.min(1, Math.abs(wobbleAngle) / 0.62) : (1 - vacuumHold) * 0.5;
+        const bpm = 114 + tension * 46;
+        const stepDur = 60 / bpm;
+        bgmTimer += dt;
+        if (bgmTimer >= stepDur) {
+          bgmTimer -= stepDur;
+          const idx = bgmStep % 6;
+          playTone(WALTZ_BASS[idx], 'triangle', 0.15, 0.055);
+          if (WALTZ_MELO[idx] > 0) playTone(WALTZ_MELO[idx], 'sine', 0.14, 0.05);
+          bgmStep++;
+        }
+      }
+
+      // ---------- ゲーム状態変数 ----------
+      // state: idle | shake | falling | balance | drama_win | drama_fail | ended
+      let state = 'idle';
+      let resultShown = false;
+      let failType = ''; // 'crush' | 'miss' | 'topple'
+
+      // フェーズ1: カップ＆真空
+      let cupX = 200;
+      let cupY = 235;
+      let cupTargetX = 200;
+      let cupTargetY = 235;
+      let cupVx = 0;
+      let cupVy = 0;
+      let cupAngle = 0;
+      let vacuumHold = 1.0; // 1.0 -> 0.0 でチュルンと解放！
+      let bubbleCooldown = 0;
+      let cupFadeOut = 1.0;
+
+      // 落下＆フェーズ2: 軟体プリン＆お皿バランス
+      let pudX = 200;
+      let pudY = 265;
+      let pudVx = 0;
+      let pudVy = 0;
+      let releaseHeight = 0;
+      let plateX = 200;
+      let plateTargetX = 200;
+      let plateVx = 0;
+      let prevPlateVx = 0;
+      let pudOffsetOnPlate = 0;
+      let wobbleAngle = 0;
+      let wobbleVel = 0;
+      let squashAmt = 0;
+      let stableTimer = 0;
+      let landingAccuracyMm = 0;
+
+      let isPointerDown = false;
+      let statusHint = 'お皿スレスレまで下げて小刻みに揺らせ！';
+      let statusColor = '#92400e';
+
+      let timeScale = 1.0;
+      let camZoom = 1.0;
+      let screenShake = 0;
+      let dramaTimer = 0;
+      let sunrayAngle = 0;
+      let animTime = 0;
+      let lastTs = 0;
+
+      let bubbles = [];
+      let particles = [];
+      let shockwaves = [];
+
+      function roundRectPath(x, y, w, h, r) {
+        const radius = Math.max(0, Math.min(r, w / 2, h / 2));
+        ctx.beginPath();
+        ctx.moveTo(x + radius, y);
+        ctx.arcTo(x + w, y, x + w, y + h, radius);
+        ctx.arcTo(x + w, y + h, x, y + h, radius);
+        ctx.arcTo(x, y + h, x, y, radius);
+        ctx.arcTo(x, y, x + w, y, radius);
+        ctx.closePath();
+      }
+
+      function addShockwave(x, y, color, maxR = 110) {
+        shockwaves.push({ x, y, r: 10, maxR, color, life: 0.42, maxLife: 0.42 });
+      }
+
+      function addParticles(x, y, color, count = 10, speed = 120) {
+        for (let i = 0; i < count; i++) {
+          const a = Math.random() * Math.PI * 2;
+          const sp = speed * (0.35 + Math.random() * 0.8);
+          particles.push({
+            x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 35,
+            r: 2.5 + Math.random() * 3, color, life: 0.45 + Math.random() * 0.3, maxLife: 0.75
+          });
+        }
+      }
+
+      function triggerFail(type, cx, cy, msg) {
+        if (state === 'drama_fail' || state === 'ended') return;
+        state = 'drama_fail';
+        failType = type;
+        isPointerDown = false;
+        statusHint = msg;
+        statusColor = '#dc2626';
+        timeScale = 0.3;
+        camZoom = 1.1;
+        screenShake = 18;
+        dramaTimer = 1.55;
+        SE.splatFail();
+        spawnPuddingSplat(cx, cy);
+        addShockwave(cx, cy, '#9a3412', 120);
+      }
+
+      function triggerWin() {
+        if (state === 'drama_win' || state === 'ended') return;
+        state = 'drama_win';
+        isPointerDown = false;
+        landingAccuracyMm = Math.round(Math.abs(pudOffsetOnPlate) * 0.65);
+        statusHint = '祝・お皿のど真ん中にプルンと自立!!';
+        statusColor = '#b45309';
+        timeScale = 0.25;
+        camZoom = 1.12;
+        screenShake = 10;
+        dramaTimer = 2.0;
+        SE.hallelujahWin();
+        spawnWinConfetti(plateX + pudOffsetOnPlate, PLATE_Y - 30);
+        addShockwave(plateX + pudOffsetOnPlate, PLATE_Y - 24, '#facc15', 165);
+      }
+
+      function getRankInfo() {
+        if (failType !== '') {
+          if (failType === 'crush') {
+            return {
+              rank: '重力カラメル粉砕機',
+              scoreText: '粉砕（高所落下）',
+              comment: '高い位置から落としすぎてお皿の上で完全粉砕！ただの甘いスクランブルエッグになりました。',
+              share: '称号【重力カラメル粉砕機】獲得！プリンを高い位置からプッチンしてしまい、お皿の上で完全粉砕させました'
+            };
+          }
+          if (failType === 'miss') {
+            return {
+              rank: 'フチ外しテーブル直撃犯',
+              scoreText: '滑落（フチ外れ）',
+              comment: '見事にお皿のフチを外してランチョンマットへ直撃！見守っていた家族が静かに布巾を取りに行きました。',
+              share: '称号【フチ外しテーブル直撃犯】獲得！プッチンしたプリンがお皿のフチを外れてランチョンマットに直撃しました'
+            };
+          }
+          return {
+            rank: 'プルプル慣性の敗北者',
+            scoreText: `横転（あと${Math.max(0.1, STABILIZE_GOAL - stableTimer).toFixed(1)}秒）`,
+            comment: 'お皿には乗ったのにプルプル揺れを止めきれずカラメルごと横転！お皿を傾いた方へそっと追いかけるのがコツだ！',
+            share: `称号【プルプル慣性の敗北者】獲得！プリンはお皿に乗ったのにプルプル揺れを止めきれずカラメルごと横転しました`
+          };
+        }
+
+        const absPx = Math.abs(pudOffsetOnPlate);
+        const accStr = `中央ズレ ${landingAccuracyMm} mm（完璧自立！）`;
+        if (absPx < 9) {
+          return {
+            rank: '甘味着地工学・名誉教授',
+            scoreText: accStr,
+            comment: '誤差数ミリのど真ん中へ一寸の崩れもなく着地！カラメルが神々しく輝き交響楽団が泣いています。',
+            share: `称号【甘味着地工学・名誉教授】獲得！プッチンしたプリンを誤差わずか${landingAccuracyMm}mmでお皿のど真ん中にプルンと自立させました`
+          };
+        }
+        if (absPx < 24) {
+          return {
+            rank: '午後のぷるぷるバランス職人',
+            scoreText: accStr,
+            comment: '絶妙な低空リリースと繊細なお皿さばき！喫茶店に出せるレベルの美しいプルン着地です。',
+            share: `称号【午後のぷるぷるバランス職人】獲得！プッチンしたプリンのプルプル揺れをお皿で受け止め、ズレ${landingAccuracyMm}mmで自立させました`
+          };
+        }
+        return {
+          rank: 'ちょっと端寄りおやつ係',
+          scoreText: accStr,
+          comment: '無事に自立したけどお皿のちょい端っこ！次はど真ん中（ズレ5mm以内）の名誉教授を狙おう！',
+          share: `称号【ちょっと端寄りおやつ係】獲得！なんとかプリンを崩さず着地させたけど中央から${landingAccuracyMm}mmズレました`
+        };
+      }
+
+      function finishGame() {
+        if (resultShown) return;
+        resultShown = true;
+        const info = getRankInfo();
+        state = 'ended';
+        timeScale = 1.0;
+        showResult(info.scoreText, info.comment, info.share, info.rank);
+      }
+
+      // ---------- 親指操作（フェーズ1：カップ移動＆揺すり / フェーズ2：お皿の左右受け止め） ----------
+      function updatePointer(e) {
+        const pos = getCanvasPos(canvas, e);
+        const px = pos.x / SCALE;
+        const py = pos.y / SCALE;
+        if (state === 'shake') {
+          cupTargetX = Math.max(76, Math.min(W - 76, px));
+          cupTargetY = Math.max(150, Math.min(312, py - 24));
+        } else if (state === 'balance' || state === 'falling') {
+          plateTargetX = Math.max(106, Math.min(W - 106, px));
+        }
+      }
+
+      canvas.addEventListener('pointerdown', (e) => {
+        if (state !== 'shake' && state !== 'falling' && state !== 'balance') return;
+        e.preventDefault();
+        ensureAudio();
+        isPointerDown = true;
+        updatePointer(e);
+      });
+      canvas.addEventListener('pointermove', (e) => {
+        if (!isPointerDown) return;
+        e.preventDefault();
+        updatePointer(e);
+      });
+      function endPointer() { isPointerDown = false; }
+      canvas.addEventListener('pointerup', endPointer);
+      window.addEventListener('pointerup', endPointer);
+      canvas.addEventListener('pointercancel', endPointer);
+
+      // ---------- 4層オリジナルベジェイラスト描画 ----------
+      function drawDiningBackground() {
+        const wallGrad = ctx.createLinearGradient(0, 0, 0, 260);
+        wallGrad.addColorStop(0, '#fffdf5');
+        wallGrad.addColorStop(1, '#fef3c7');
+        ctx.fillStyle = wallGrad;
+        ctx.fillRect(0, 0, W, 265);
+
+        ctx.fillStyle = 'rgba(251, 191, 36, 0.08)';
+        for (let x = 0; x < W; x += 28) ctx.fillRect(x, 0, 12, 265);
+
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.34)';
+        ctx.beginPath();
+        ctx.moveTo(220, 0); ctx.lineTo(365, 0); ctx.lineTo(250, 265); ctx.lineTo(120, 265);
+        ctx.closePath(); ctx.fill();
+
+        // 3時の壁掛け時計
+        ctx.save();
+        ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#2b1e16'; ctx.lineWidth = 2.4;
+        ctx.beginPath(); ctx.arc(342, 134, 22, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(342, 134); ctx.lineTo(342, 119); ctx.moveTo(342, 134); ctx.lineTo(354, 134); ctx.stroke();
+        ctx.restore();
+
+        // メープル木目テーブル
+        const tbl = ctx.createLinearGradient(0, 260, 0, H);
+        tbl.addColorStop(0, '#eab981'); tbl.addColorStop(1, '#c98648');
+        ctx.fillStyle = tbl; ctx.fillRect(0, 260, W, H - 260);
+        ctx.strokeStyle = '#2b1e16'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(0, 260); ctx.lineTo(W, 260); ctx.stroke();
+
+        // ランチョンマット
+        ctx.save();
+        ctx.fillStyle = '#fff9ec'; ctx.strokeStyle = '#2b1e16'; ctx.lineWidth = 2.4;
+        roundRectPath(34, 314, W - 68, 114, 14); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); roundRectPath(34, 314, W - 68, 114, 14); ctx.clip();
+        ctx.fillStyle = 'rgba(251, 146, 60, 0.14)';
+        for (let x = 34; x < W - 34; x += 24) ctx.fillRect(x, 314, 12, 114);
+        for (let y = 314; y < 428; y += 24) ctx.fillRect(34, y, W - 68, 12);
+        ctx.restore();
+
+        // 右端に添えた銀のスプーン
+        ctx.save();
+        ctx.translate(334, 376);
+        ctx.rotate(0.14);
+        ctx.fillStyle = '#e2e8f0'; ctx.strokeStyle = '#2b1e16'; ctx.lineWidth = 2;
+        roundRectPath(-3, -18, 6, 48, 3); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.ellipse(0, -24, 9, 13, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath(); ctx.ellipse(-3, -27, 2.5, 5, 0.2, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+
+        // フェーズ1用：安全高さガイドライン（これより低くして落とそう！）
+        if (state === 'shake') {
+          const isTooHigh = cupY < SAFE_DROP_Y;
+          ctx.save();
+          ctx.strokeStyle = isTooHigh ? 'rgba(220, 38, 38, 0.65)' : 'rgba(22, 163, 74, 0.55)';
+          ctx.lineWidth = 2;
+          ctx.setLineDash([6, 5]);
+          ctx.beginPath();
+          ctx.moveTo(46, SAFE_DROP_Y + 34);
+          ctx.lineTo(W - 46, SAFE_DROP_Y + 34);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.fillStyle = isTooHigh ? '#dc2626' : '#15803d';
+          ctx.font = '900 10px sans-serif';
+          ctx.textAlign = 'right';
+          ctx.fillText(isTooHigh ? '高すぎ！この線より下へ下げろ！' : '安全高さOK！ここで揺らせ！', W - 48, SAFE_DROP_Y + 26);
+          ctx.restore();
+        }
+      }
+
+      function drawWatchingKid() {
+        const cx = 74, cy = 198;
+        const panic = state === 'balance' ? Math.min(1, Math.abs(wobbleAngle) / 0.58) : (state === 'drama_fail' ? 1 : 0);
+        const lookX = ((state === 'shake' ? cupX : plateX + pudOffsetOnPlate) - cx) * 0.015;
+        ctx.save();
+        ctx.fillStyle = '#38bdf8'; ctx.strokeStyle = '#2b1e16'; ctx.lineWidth = 2.6;
+        roundRectPath(cx - 32, cy + 20, 64, 46, 16); ctx.fill(); ctx.stroke();
+        const skin = ctx.createRadialGradient(cx - 5, cy - 5, 4, cx, cy, 24);
+        skin.addColorStop(0, '#ffedd5'); skin.addColorStop(1, '#fdba74');
+        ctx.fillStyle = skin; ctx.beginPath(); ctx.arc(cx, cy, 22, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#3f2a20';
+        ctx.beginPath();
+        ctx.moveTo(cx - 21, cy - 2);
+        ctx.bezierCurveTo(cx - 24, cy - 28, cx + 24, cy - 28, cx + 21, cy - 2);
+        ctx.lineTo(cx + 10, cy - 11); ctx.lineTo(cx + 3, cy - 5); ctx.lineTo(cx - 5, cy - 12); ctx.lineTo(cx - 12, cy - 5);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+
+        // 動的表情（眉＋目＋冷や汗粒！）
+        for (const ex of [-7.5, 7.5]) {
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath(); ctx.arc(cx + ex, cy + 1, 4.6 + panic * 1.4, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#1f1612';
+          ctx.beginPath(); ctx.arc(cx + ex + Math.max(-2, Math.min(2, lookX)), cy + 2, Math.max(1.3, 2.2 - panic * 0.7), 0, Math.PI * 2); ctx.fill();
+        }
+        // 動的な眉
+        ctx.strokeStyle = '#2b1e16'; ctx.lineWidth = 2.2; ctx.lineCap = 'round';
+        const bTilt = panic > 0.4 ? -3 * panic : 0.8;
+        ctx.beginPath();
+        ctx.moveTo(cx - 12, cy - 7 + bTilt); ctx.lineTo(cx - 4, cy - 8 - bTilt * 0.5);
+        ctx.moveTo(cx + 4, cy - 8 - bTilt * 0.5); ctx.lineTo(cx + 12, cy - 7 + bTilt);
+        ctx.stroke();
+        // ピンチ時の冷や汗粒
+        if (panic > 0.45) {
+          ctx.fillStyle = '#38bdf8'; ctx.strokeStyle = '#0369a1'; ctx.lineWidth = 1.2;
+          ctx.beginPath(); ctx.moveTo(cx + 22, cy - 10); ctx.bezierCurveTo(cx + 26, cy - 4, cx + 26, cy + 1, cx + 22, cy + 1); ctx.bezierCurveTo(cx + 18, cy + 1, cx + 18, cy - 4, cx + 22, cy - 10); ctx.fill(); ctx.stroke();
+        }
+        if (state === 'drama_fail' || panic > 0.65) {
+          ctx.fillStyle = '#991b1b';
+          ctx.beginPath(); ctx.ellipse(cx, cy + 12, 5, 5.5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        } else {
+          ctx.fillStyle = '#fb7185';
+          ctx.beginPath(); ctx.arc(cx, cy + 10, state === 'drama_win' ? 6 : 4.5, 0, Math.PI); ctx.fill(); ctx.stroke();
+        }
+
+        // セリフ吹き出し（カップと重ならない上部位置へ綺麗に配置！）
+        const kidMsg =
+          state === 'drama_win' ? 'うわあ！完璧だ!!' :
+          state === 'drama_fail' ? 'あーあ…崩れた…' :
+          state === 'balance' ? (panic > 0.5 ? '倒れるっ!! 受け止めて!' : 'プルプル耐えろー!') :
+          (cupY < SAFE_DROP_Y ? 'もっと低くしてー!' : 'そっと揺らして!');
+        ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#2b1e16'; ctx.lineWidth = 2;
+        roundRectPath(106, 98, 148, 28, 10); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = state === 'drama_fail' || panic > 0.6 ? '#dc2626' : '#2b1e16';
+        ctx.font = '900 10.5px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(kidMsg, 180, 112);
+        ctx.restore();
+      }
+
+      function drawGoldenSunbeams() {
+        if (state !== 'drama_win') return;
+        ctx.save();
+        ctx.translate(plateX + pudOffsetOnPlate, PLATE_Y - 28);
+        ctx.rotate(sunrayAngle);
+        for (let i = 0; i < 12; i++) {
+          ctx.rotate(Math.PI / 6);
+          const g = ctx.createLinearGradient(0, 0, 240, 0);
+          g.addColorStop(0, 'rgba(250, 204, 21, 0.54)');
+          g.addColorStop(1, 'rgba(250, 204, 21, 0)');
+          ctx.fillStyle = g;
+          ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(240, -24); ctx.lineTo(240, 24); ctx.closePath(); ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      function drawPlate(px, py) {
+        ctx.save();
+        ctx.fillStyle = 'rgba(84, 42, 16, 0.22)';
+        ctx.beginPath(); ctx.ellipse(px, py + 15, 86, 20, 0, 0, Math.PI * 2); ctx.fill();
+        const pg = ctx.createLinearGradient(px, py - 14, px, py + 24);
+        pg.addColorStop(0, '#ffffff'); pg.addColorStop(1, '#e2e8f0');
+        ctx.fillStyle = pg; ctx.strokeStyle = '#2b1e16'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.ellipse(px, py + 6, 82, 20, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.ellipse(px, py + 5, 62, 13, 0, 0, Math.PI * 2); ctx.stroke();
+        ctx.strokeStyle = 'rgba(217, 119, 6, 0.4)'; ctx.setLineDash([4, 4]);
+        ctx.beginPath(); ctx.ellipse(px, py + 4, 20, 5, 0, 0, Math.PI * 2); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.restore();
+      }
+
+      function drawSoftPudding(x, y, wobble, squash) {
+        const baseW = 44 * (1 + squash * 0.16);
+        const topW = 30 * (1 + squash * 0.08);
+        const h = 60 * (1 - squash * 0.16);
+        const harmonic = state === 'balance' ? Math.sin(animTime * 13) * Math.min(0.06, Math.abs(wobbleVel) * 0.03) : 0;
+        const shear = Math.sin(wobble + harmonic) * 34;
+
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.fillStyle = 'rgba(120, 53, 15, 0.45)';
+        ctx.beginPath(); ctx.ellipse(0, 4, baseW + 10, 11, 0, 0, Math.PI * 2); ctx.fill();
+
+        const custGrad = ctx.createLinearGradient(-baseW, -h, baseW, 0);
+        custGrad.addColorStop(0, '#fef08a'); custGrad.addColorStop(0.55, '#facc15'); custGrad.addColorStop(1, '#eab308');
+        ctx.fillStyle = custGrad; ctx.strokeStyle = '#2b1e16'; ctx.lineWidth = 2.8;
+        ctx.beginPath();
+        ctx.moveTo(-baseW, 0);
+        ctx.bezierCurveTo(-baseW + shear * 0.25, -h * 0.4, -topW + shear * 0.85, -h * 0.72, -topW + shear, -h);
+        ctx.quadraticCurveTo(shear, -h - 7, topW + shear, -h);
+        ctx.bezierCurveTo(topW + shear * 0.85, -h * 0.72, baseW + shear * 0.25, -h * 0.4, baseW, 0);
+        ctx.quadraticCurveTo(0, 10, -baseW, 0);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+
+        const carGrad = ctx.createLinearGradient(-topW + shear, -h - 6, topW + shear, -h + 26);
+        carGrad.addColorStop(0, '#7c2d12'); carGrad.addColorStop(0.5, '#9a3412'); carGrad.addColorStop(1, '#451a03');
+        ctx.fillStyle = carGrad;
+        ctx.beginPath();
+        ctx.moveTo(-topW + shear - 2, -h + 15);
+        ctx.bezierCurveTo(-topW + shear * 0.9, -h - 4, -topW * 0.6 + shear, -h - 7, shear, -h - 6);
+        ctx.bezierCurveTo(topW * 0.6 + shear, -h - 7, topW + shear * 0.9, -h - 4, topW + shear + 2, -h + 15);
+        ctx.bezierCurveTo(topW * 0.6 + shear, -h + 28, topW * 0.25 + shear, -h + 12, shear + 2, -h + 24);
+        ctx.bezierCurveTo(-topW * 0.3 + shear, -h + 32, -topW * 0.65 + shear, -h + 14, -topW + shear - 2, -h + 15);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.65)';
+        ctx.beginPath(); ctx.ellipse(-11 + shear, -h + 4, 9.5, 3.4, -0.22, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.48)';
+        ctx.beginPath(); ctx.ellipse(-19 + shear * 0.45, -h * 0.42, 4.2, 12, 0.14, 0, Math.PI * 2); ctx.fill();
+
+        // 大成功のご褒美：生クリーム＆真っ赤なさくらんぼ＋ミントの葉が降臨！
+        if (state === 'drama_win' || (state === 'ended' && failType === '')) {
+          // ふわふわ生クリーム
+          ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#2b1e16'; ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.arc(shear - 7, -h - 7, 7, 0, Math.PI * 2);
+          ctx.arc(shear + 7, -h - 7, 7, 0, Math.PI * 2);
+          ctx.arc(shear, -h - 13, 8, 0, Math.PI * 2);
+          ctx.fill(); ctx.stroke();
+          // 緑のミント葉
+          ctx.fillStyle = '#22c55e';
+          ctx.beginPath(); ctx.ellipse(shear + 11, -h - 16, 7, 3.5, -0.4, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          // 真っ赤なさくらんぼ＆ツヤ
+          ctx.fillStyle = '#dc2626';
+          ctx.beginPath(); ctx.arc(shear - 2, -h - 21, 7.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath(); ctx.arc(shear - 4.5, -h - 23.5, 2.2, 0, Math.PI * 2); ctx.fill();
+        }
+
+        // フェーズ2の視覚アフォーダンス：プリン真上のプルプル傾きアークゲージ！
+        if (state === 'balance') {
+          ctx.save();
+          ctx.translate(0, -h - 28);
+          ctx.strokeStyle = 'rgba(43, 30, 22, 0.2)'; ctx.lineWidth = 6; ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.arc(0, 22, 42, -Math.PI * 0.72, -Math.PI * 0.28); ctx.stroke();
+          // 緑の安全自立ゾーン
+          ctx.strokeStyle = '#22c55e'; ctx.lineWidth = 6;
+          ctx.beginPath(); ctx.arc(0, 22, 42, -Math.PI * 0.58, -Math.PI * 0.42); ctx.stroke();
+          // 現在の傾きポインター
+          const ptrAng = -Math.PI / 2 + wobbleAngle * 0.95;
+          const px = Math.cos(ptrAng) * 42, py = 22 + Math.sin(ptrAng) * 42;
+          ctx.fillStyle = Math.abs(wobbleAngle) > 0.35 ? '#dc2626' : '#f59e0b';
+          ctx.strokeStyle = '#2b1e16'; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.arc(px, py, 6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.restore();
+        }
+        ctx.restore();
+      }
+
+      function drawInvertedCup() {
+        if (cupFadeOut <= 0.02) return;
+        ctx.save();
+        ctx.globalAlpha = cupFadeOut;
+        ctx.translate(cupX, cupY);
+        ctx.rotate(cupAngle);
+
+        // カップ内のプリンが少しずつ下へズレて顔を出す！
+        if (state === 'shake') {
+          const peek = (1 - vacuumHold) * 14;
+          ctx.fillStyle = '#facc15';
+          ctx.beginPath(); ctx.ellipse(0, 30 + peek, 38, 10, 0, 0, Math.PI * 2); ctx.fill();
+        }
+
+        const cg = ctx.createLinearGradient(-46, 0, 46, 0);
+        cg.addColorStop(0, 'rgba(255, 251, 235, 0.92)');
+        cg.addColorStop(0.5, 'rgba(255, 255, 255, 0.78)');
+        cg.addColorStop(1, 'rgba(254, 243, 199, 0.92)');
+        ctx.fillStyle = cg; ctx.strokeStyle = '#2b1e16'; ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.moveTo(-46, 30); ctx.lineTo(-33, -32); ctx.quadraticCurveTo(0, -38, 33, -32); ctx.lineTo(46, 30);
+        ctx.quadraticCurveTo(0, 36, -46, 30); ctx.closePath(); ctx.fill(); ctx.stroke();
+
+        // 縦リブ線
+        ctx.strokeStyle = 'rgba(180, 140, 90, 0.35)'; ctx.lineWidth = 1.8;
+        for (const rx of [-22, -8, 8, 22]) {
+          ctx.beginPath(); ctx.moveTo(rx * 0.85, -26); ctx.lineTo(rx * 1.15, 26); ctx.stroke();
+        }
+        // 折れたプッチンツメ
+        ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#2b1e16'; ctx.lineWidth = 2.2;
+        roundRectPath(-14, -44, 20, 9, 4); ctx.fill(); ctx.stroke();
+        // 左右から挟む指先
+        ctx.fillStyle = '#fed7aa';
+        ctx.beginPath(); ctx.ellipse(-42, -4, 11, 8, 0.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.ellipse(42, -4, 11, 8, -0.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.restore();
+      }
+
+      function drawHUD() {
+        ctx.save();
+        ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#2b1e16'; ctx.lineWidth = 2.8;
+        roundRectPath(12, 8, W - 24, 74, 14); ctx.fill(); ctx.stroke();
+
+        ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+        if (state === 'shake' || state === 'idle') {
+          ctx.fillStyle = '#6b5e54'; ctx.font = '900 10px sans-serif';
+          ctx.fillText('ステップ1：真空解除（低い位置で小刻みに揺らせ！）', 22, 22);
+          const prog = Math.max(0, Math.min(1, 1 - vacuumHold));
+          ctx.fillStyle = '#d97706'; ctx.font = '900 20px sans-serif';
+          ctx.fillText(`空気流入 ${Math.round(prog * 100)}%`, 22, 46);
+
+          const bx = 178, by = 38, bw = 194, bh = 14;
+          ctx.fillStyle = '#f3ede2'; roundRectPath(bx, by, bw, bh, 6); ctx.fill();
+          if (prog > 0) {
+            ctx.fillStyle = cupY < SAFE_DROP_Y ? '#ef4444' : '#f59e0b';
+            roundRectPath(bx, by, bw * prog, bh, 6); ctx.fill();
+          }
+          ctx.strokeStyle = '#2b1e16'; ctx.lineWidth = 1.8; roundRectPath(bx, by, bw, bh, 6); ctx.stroke();
+          ctx.fillStyle = cupY < SAFE_DROP_Y ? '#dc2626' : '#15803d'; ctx.font = '900 9.5px sans-serif';
+          ctx.fillText(cupY < SAFE_DROP_Y ? '警告：高すぎ！落とすと潰れる！' : '高さOK！ど真ん中を狙え！', 22, 68);
+        } else {
+          ctx.fillStyle = '#6b5e54'; ctx.font = '900 10px sans-serif';
+          ctx.fillText('ステップ2：お皿を左右に動かしてプルプル自立（2.0秒）', 22, 22);
+          const stabRatio = Math.max(0, Math.min(1, stableTimer / STABILIZE_GOAL));
+          ctx.fillStyle = '#16a34a'; ctx.font = '900 20px sans-serif';
+          ctx.fillText(`自立 ${stableTimer.toFixed(1)} / 2.0s`, 22, 46);
+
+          const bx = 178, by = 38, bw = 194, bh = 14;
+          ctx.fillStyle = '#f3ede2'; roundRectPath(bx, by, bw, bh, 6); ctx.fill();
+          if (stabRatio > 0) {
+            ctx.fillStyle = '#16a34a'; roundRectPath(bx, by, bw * stabRatio, bh, 6); ctx.fill();
+          }
+          ctx.strokeStyle = '#2b1e16'; ctx.lineWidth = 1.8; roundRectPath(bx, by, bw, bh, 6); ctx.stroke();
+
+          const tiltDeg = Math.round(Math.abs(wobbleAngle) * 57.3);
+          ctx.fillStyle = tiltDeg > 24 ? '#dc2626' : '#0369a1'; ctx.font = '900 9.5px sans-serif';
+          ctx.fillText(`プルプル傾き：${tiltDeg}°（39°超えで横転！）`, 22, 68);
+        }
+
+        // 下部実況バー
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.95)'; ctx.strokeStyle = '#2b1e16'; ctx.lineWidth = 2.4;
+        roundRectPath(18, 452, W - 36, 34, 999); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = statusColor; ctx.font = '900 12px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(statusHint, W / 2, 469);
+
+        // クライマックス中央バナー（さくらんぼの冠も子供の顔も隠さない配置！）
+        if (state === 'drama_win' || state === 'drama_fail') {
+          const isWin = state === 'drama_win';
+          const by = 260;
+          ctx.fillStyle = isWin ? '#fef3c7' : '#fee2e2'; ctx.strokeStyle = '#2b1e16'; ctx.lineWidth = 3.2;
+          roundRectPath(24, by - 28, W - 48, 56, 16); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = isWin ? '#b45309' : '#dc2626'; ctx.font = '900 19px sans-serif';
+          ctx.fillText(
+            isWin ? '祝・ど真ん中プルン着地!!' : (failType === 'crush' ? 'グチャッ!! 落下粉砕!!' : (failType === 'miss' ? 'ツルンッ!! テーブル滑落!!' : 'ベチャッ!! カラメル横転!!')),
+            W / 2, by - 4
+          );
+          ctx.fillStyle = '#2b1e16'; ctx.font = '800 10.5px sans-serif';
+          ctx.fillText(
+            isWin ? `中央ズレ ${landingAccuracyMm}mm！甘味着地工学の奇跡！` : '見守っていた家族が静かに布巾を取りに行った…',
+            W / 2, by + 16
+          );
+        }
+        ctx.restore();
+      }
+
+      function update(rawDt) {
+        animTime += rawDt;
+        sunrayAngle += rawDt * 0.45;
+        const dt = rawDt * timeScale;
+        stepBGM(rawDt);
+
+        if (engine) Engine.update(engine, Math.min(22, dt * 1000));
+        camZoom += (1.0 - camZoom) * Math.min(1, rawDt * 2.8);
+        screenShake = Math.max(0, screenShake - rawDt * 36);
+        bubbleCooldown = Math.max(0, bubbleCooldown - rawDt);
+        squashAmt = Math.max(0, squashAmt - rawDt * 3.8);
+
+        for (let i = bubbles.length - 1; i >= 0; i--) {
+          bubbles[i].y -= 42 * rawDt; bubbles[i].life -= rawDt;
+          if (bubbles[i].life <= 0) bubbles.splice(i, 1);
+        }
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const pt = particles[i]; pt.x += pt.vx * dt; pt.y += pt.vy * dt; pt.vy += 240 * dt; pt.life -= rawDt;
+          if (pt.life <= 0) particles.splice(i, 1);
+        }
+        for (let i = shockwaves.length - 1; i >= 0; i--) {
+          shockwaves[i].life -= rawDt; if (shockwaves[i].life <= 0) shockwaves.splice(i, 1);
+        }
+
+        if (state === 'shake') {
+          const prevX = cupX, prevY = cupY;
+          cupX += (cupTargetX - cupX) * Math.min(1, rawDt * 14);
+          cupY += (cupTargetY - cupY) * Math.min(1, rawDt * 14);
+          cupVx = (cupX - prevX) / Math.max(0.008, rawDt);
+          cupVy = (cupY - prevY) / Math.max(0.008, rawDt);
+          cupAngle = Math.max(-0.34, Math.min(0.34, cupVx * 0.001));
+
+          const shakeEnergy = Math.abs(cupVy) + Math.abs(cupVx) * 0.45;
+          if (shakeEnergy > 75) {
+            const delta = Math.min(1.2, (shakeEnergy - 65) / 310) * 0.72 * rawDt;
+            vacuumHold = Math.max(0, vacuumHold - delta);
+            if (bubbleCooldown <= 0) {
+              SE.airBubble(vacuumHold);
+              bubbles.push({ x: cupX + (Math.random() - 0.5) * 26, y: cupY + 20, r: 4 + Math.random() * 3, life: 0.45 });
+              bubbleCooldown = 0.16;
+            }
+          }
+          statusHint = cupY < SAFE_DROP_Y ? '高すぎ！お皿スレスレまで下げて揺らせ！' : 'いい高さ！小刻みに揺らして真空を外せ！';
+          statusColor = cupY < SAFE_DROP_Y ? '#dc2626' : '#15803d';
+
+          if (vacuumHold <= 0) {
+            state = 'falling';
+            pudX = cupX;
+            pudY = cupY + 34;
+            releaseHeight = PLATE_Y - pudY;
+            pudVx = Math.max(-140, Math.min(140, cupVx * 0.35 + Math.sin(cupAngle) * 110));
+            pudVy = Math.max(45, cupVy * 0.3);
+            SE.slipOut();
+            statusHint = 'チュルンッ！お皿を動かして受け止めろ！';
+            statusColor = '#d97706';
+          }
+        } else if (state === 'falling') {
+          cupFadeOut = Math.max(0, cupFadeOut - rawDt * 3.5);
+          cupY -= 70 * rawDt;
+          plateX += (plateTargetX - plateX) * Math.min(1, rawDt * 10);
+          pudVy += 520 * rawDt;
+          pudX += pudVx * rawDt;
+          pudY += pudVy * rawDt;
+
+          if (pudY >= PLATE_Y) {
+            pudY = PLATE_Y;
+            if (releaseHeight > 128) {
+              triggerFail('crush', pudX, PLATE_Y, '高すぎて着地衝撃で完全粉砕!!');
+              return;
+            }
+            const dx = pudX - plateX;
+            if (Math.abs(dx) > 64) {
+              triggerFail('miss', pudX, PLATE_Y + 8, 'お皿のフチを外してテーブルへ滑落!!');
+              return;
+            }
+            // フェーズ2（軟体プルプル自立）へ突入！
+            state = 'balance';
+            pudOffsetOnPlate = dx;
+            squashAmt = 0.95;
+            // 着地ズレ＋横速度＋少しのプルプル初期インパルス！
+            const dir = (dx !== 0 ? Math.sign(dx) : 1);
+            wobbleAngle = Math.max(-0.28, Math.min(0.28, dx * 0.0045));
+            wobbleVel = Math.max(-2.1, Math.min(2.1, pudVx * 0.011 + dir * (0.75 + Math.abs(dx) * 0.012)));
+            screenShake = 7;
+            SE.jiggleLand();
+            addParticles(pudX, PLATE_Y, '#9a3412', 10, 95);
+            statusHint = 'お皿を傾いた方へそっと動かして2秒自立させろ！';
+            statusColor = '#0284c7';
+          }
+        } else if (state === 'balance') {
+          cupFadeOut = Math.max(0, cupFadeOut - rawDt * 3.5);
+          prevPlateVx = plateVx;
+          const nextPlateX = plateX + (plateTargetX - plateX) * Math.min(1, rawDt * 8.5);
+          plateVx = (nextPlateX - plateX) / Math.max(0.008, rawDt);
+          const plateAccel = (plateVx - prevPlateVx) / Math.max(0.008, rawDt);
+          plateX = nextPlateX;
+
+          // 軟体ゼリー倒立振子物理：お皿を傾いた側へ素早く動かすと慣性で戻る！
+          const alpha = -11.5 * wobbleAngle + 8.6 * Math.sin(wobbleAngle) - 0.0052 * plateAccel;
+          wobbleVel += alpha * rawDt;
+          wobbleVel *= Math.exp(-0.78 * rawDt);
+          wobbleAngle += wobbleVel * rawDt;
+
+          if (Math.abs(wobbleAngle) > 0.68) {
+            triggerFail('topple', plateX + pudOffsetOnPlate + Math.sign(wobbleAngle) * 32, PLATE_Y, 'プルプル揺れを止めきれず横転!!');
+            return;
+          }
+
+          if (Math.abs(wobbleAngle) < 0.25 && Math.abs(wobbleVel) < 1.35) {
+            stableTimer += rawDt;
+            statusHint = `いいぞ！そのまま静止キープ… (${stableTimer.toFixed(1)} / 2.0s)`;
+            statusColor = '#15803d';
+            if (stableTimer >= STABILIZE_GOAL) {
+              triggerWin();
+              return;
+            }
+          } else {
+            stableTimer = Math.max(0, stableTimer - rawDt * 0.35);
+            statusHint = wobbleAngle > 0 ? '右へ倒れそう！お皿を右へそっと追いかけろ！' : '左へ倒れそう！お皿を左へそっと追いかけろ！';
+            statusColor = '#ea580c';
+          }
+        } else if (state === 'drama_win' || state === 'drama_fail') {
+          dramaTimer -= rawDt;
+          if (dramaTimer <= 0) finishGame();
+        }
+      }
+
+      function render() {
+        ctx.save();
+        ctx.scale(SCALE, SCALE);
+        const sx = (Math.random() - 0.5) * screenShake;
+        const sy = (Math.random() - 0.5) * screenShake;
+        ctx.translate(W / 2 + sx, H / 2 + sy);
+        ctx.scale(camZoom, camZoom);
+        ctx.translate(-W / 2, -H / 2);
+
+        drawDiningBackground();
+        drawWatchingKid();
+        drawGoldenSunbeams();
+        drawPlate(plateX, PLATE_Y);
+
+        if (state === 'falling') {
+          drawSoftPudding(pudX, pudY, pudVx * 0.002, 0.1);
+        } else if (state === 'balance' || state === 'drama_win' || (state === 'ended' && failType === '')) {
+          drawSoftPudding(plateX + pudOffsetOnPlate, PLATE_Y, wobbleAngle, squashAmt);
+        } else if (state === 'idle') {
+          drawSoftPudding(200, PLATE_Y, Math.sin(animTime * 2) * 0.12, 0);
+        }
+
+        drawInvertedCup();
+
+        // 空気泡
+        for (const b of bubbles) {
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.85)'; ctx.strokeStyle = '#0284c7'; ctx.lineWidth = 1.5;
+          ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        }
+
+        // Matter.js 飛沫・紙吹雪
+        for (const bit of physBits) {
+          const { position, angle } = bit.body;
+          ctx.save(); ctx.translate(position.x, position.y); ctx.rotate(angle);
+          ctx.fillStyle = bit.color; ctx.strokeStyle = '#2b1e16'; ctx.lineWidth = 1.5;
+          if (bit.kind === 'glob') {
+            ctx.beginPath(); ctx.arc(0, 0, bit.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          } else {
+            ctx.fillRect(-bit.w / 2, -bit.h / 2, bit.w, bit.h); ctx.strokeRect(-bit.w / 2, -bit.h / 2, bit.w, bit.h);
+          }
+          ctx.restore();
+        }
+        for (const sw of shockwaves) {
+          const p = 1 - sw.life / sw.maxLife;
+          ctx.save(); ctx.strokeStyle = sw.color; ctx.lineWidth = 5 * (1 - p); ctx.globalAlpha = Math.max(0, 1 - p);
+          ctx.beginPath(); ctx.arc(sw.x, sw.y, sw.r + (sw.maxR - sw.r) * p, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+        }
+        for (const pt of particles) {
+          ctx.save(); ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
+          ctx.fillStyle = pt.color; ctx.beginPath(); ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+        }
+        ctx.restore();
+
+        ctx.save(); ctx.scale(SCALE, SCALE);
+        drawHUD();
+        ctx.restore();
+      }
+
+      function loop(ts) {
+        if (!lastTs) lastTs = ts;
+        const rawDt = Math.min(0.05, (ts - lastTs) / 1000);
+        lastTs = ts;
+        update(rawDt);
+        render();
+        requestAnimationFrame(loop);
+      }
+
+      window.onGameStart = function () {
+        ensureAudio();
+        initPhysics();
+        SE.popTab();
+        state = 'shake';
+        resultShown = false;
+        failType = '';
+        cupX = 200; cupY = 206; cupTargetX = 200; cupTargetY = 206;
+        cupVx = 0; cupVy = 0; cupAngle = 0;
+        vacuumHold = 1.0; cupFadeOut = 1.0;
+        plateX = 200; plateTargetX = 200; plateVx = 0; prevPlateVx = 0;
+        pudOffsetOnPlate = 0; wobbleAngle = 0; wobbleVel = 0; squashAmt = 0; stableTimer = 0;
+        isPointerDown = false;
+        statusHint = 'お皿スレスレまで下げて小刻みに揺らせ！';
+        statusColor = '#dc2626';
+        timeScale = 1.0; camZoom = 1.0; screenShake = 0;
+        bubbles = []; particles = []; shockwaves = [];
+        bgmTimer = 0; bgmStep = 0;
+      };
+
+      initPhysics();
+      requestAnimationFrame(loop);
+    })();
+  </script>
+</body>
+</html>
