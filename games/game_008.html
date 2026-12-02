@@ -1,0 +1,1887 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ツルツル黒豆・クセ強お箸つまみ | 10秒ミニゲーム</title>
+  <meta name="description" content="弱いとツルンッ、力むとピーン!! ツルツル滑る黒豆3粒を絶妙な力加減で小鉢へ運ぶ10秒ブラウザミニゲーム。" />
+
+  <!-- OGP -->
+  <meta property="og:title" content="ツルツル黒豆・クセ強お箸つまみ" />
+  <meta property="og:description" content="力みすぎると箸先がクロスして黒豆が湯のみへダイブ！ツルツル黒豆を3粒運べるか？" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+
+  <!-- Google Analytics 4 (GA4) — 削除禁止 -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag() { dataLayer.push(arguments); }
+    gtag('js', new Date());
+    gtag('config', 'G-XXXXXXXXXX');
+  </script>
+
+  <!-- Google AdSense ベースコード — 削除禁止 -->
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-XXXXXXXXXXXXXXXX"
+    crossorigin="anonymous"></script>
+
+  <!-- Matter.js CDN（弾き飛び黒豆・緑茶しぶき・和風紙吹雪の物理演算） -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.20.0/matter.min.js"></script>
+
+  <style>
+    :root {
+      --bg-page: #fffaf0;
+      --bg-dot: #f2dfd0;
+      --bg-card: #ffffff;
+      --ink-main: #2b1e16;
+      --ink-muted: #6b5649;
+      --border-ink: #2b1e16;
+      --accent-primary: #c2410c;
+      --accent-primary-shadow: #7c2d12;
+      --accent-secondary: #15803d;
+      --accent-gold: #d97706;
+      --accent-cream: #fef3c7;
+      --x-black: #18181b;
+      --radius-lg: 20px;
+      --radius-md: 12px;
+      --card-shadow: 0 7px 0 #e6d5c3;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100dvh;
+      background-color: var(--bg-page);
+      background-image: radial-gradient(var(--bg-dot) 1.4px, transparent 1.4px);
+      background-size: 20px 20px;
+      color: var(--ink-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Maru Gothic ProN", "Hiragino Kaku Gothic ProN", "Yu Gothic", Meiryo, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      overflow-x: hidden;
+    }
+
+    .top-bar {
+      width: 100%;
+      max-width: 520px;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .portal-back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 13px;
+      border-radius: 999px;
+      background: #ffffff;
+      border: 2px solid var(--border-ink);
+      box-shadow: 0 3px 0 #dfd0c0;
+      color: var(--ink-main);
+      text-decoration: none;
+      font-size: 0.82rem;
+      font-weight: 800;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+
+    .portal-back-link:hover { background: var(--accent-cream); transform: translateY(-1px); }
+    .portal-back-link:active { transform: translateY(2px); box-shadow: 0 1px 0 #dfd0c0; }
+
+    .top-right-group { display: inline-flex; align-items: center; gap: 7px; }
+
+    .game-badge {
+      font-size: 0.75rem;
+      font-weight: 800;
+      color: #9a3412;
+      background: #ffedd5;
+      border: 2px solid var(--border-ink);
+      padding: 4px 11px;
+      border-radius: 999px;
+    }
+
+    .mute-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      background: #ffffff;
+      border: 2px solid var(--border-ink);
+      box-shadow: 0 3px 0 #dfd0c0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: var(--ink-main);
+      padding: 0;
+    }
+
+    .mute-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #dfd0c0; }
+
+    .stage-container {
+      width: 100%;
+      flex: 1 0 auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 4px 12px 16px;
+    }
+
+    .game-frame {
+      position: relative;
+      width: min(94vw, 430px, calc((100dvh - 165px) * 0.8));
+      min-width: 260px;
+      aspect-ratio: 4 / 5;
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      background: #f9ebd6;
+      border: 3px solid var(--border-ink);
+      box-shadow: var(--card-shadow);
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    #gameCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      cursor: grab;
+    }
+
+    .overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 12px 11px;
+      background: rgba(255, 250, 240, 0.86);
+      text-align: center;
+      z-index: 10;
+      overflow: hidden;
+      transition: opacity 0.18s ease, visibility 0.18s ease;
+    }
+
+    .overlay.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+
+    .overlay-card {
+      width: 100%;
+      max-width: 344px;
+      max-height: 100%;
+      overflow-y: auto;
+      overflow-x: hidden;
+      container-type: inline-size;
+      background: var(--bg-card);
+      border: 3px solid var(--border-ink);
+      border-radius: var(--radius-lg);
+      padding: 13px 12px;
+      box-shadow: 0 6px 0 #dfd0c0;
+    }
+
+    .title-eyebrow {
+      display: inline-block;
+      font-size: clamp(0.62rem, 3.4cqi, 0.72rem);
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      color: #9a3412;
+      background: #ffedd5;
+      border: 1.5px solid #fdba74;
+      padding: 2px 10px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+
+    .overlay h1 {
+      margin: 0 0 7px;
+      font-size: clamp(1.02rem, 6.4cqi, 1.44rem);
+      line-height: 1.26;
+      font-weight: 900;
+      color: var(--ink-main);
+      overflow-wrap: anywhere;
+    }
+
+    .howto-text {
+      margin: 0 0 12px;
+      font-size: clamp(0.73rem, 3.9cqi, 0.85rem);
+      line-height: 1.5;
+      color: var(--ink-muted);
+      overflow-wrap: anywhere;
+    }
+
+    .result-label {
+      font-size: clamp(0.62rem, 3.4cqi, 0.72rem);
+      font-weight: 900;
+      letter-spacing: 0.12em;
+      color: var(--ink-muted);
+      text-transform: uppercase;
+      margin-bottom: 5px;
+    }
+
+    .result-rank-badge {
+      display: inline-block;
+      max-width: 100%;
+      margin: 0 0 6px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: #fef3c7;
+      border: 2px solid var(--border-ink);
+      box-shadow: 0 3px 0 #e5c678;
+      color: #92400e;
+      font-size: clamp(0.72rem, 4.1cqi, 0.84rem);
+      line-height: 1.3;
+      font-weight: 900;
+      overflow-wrap: anywhere;
+    }
+
+    .result-rank-badge.hidden { display: none; }
+
+    .result-score {
+      max-width: 100%;
+      font-size: clamp(1.02rem, 6.6cqi, 1.48rem);
+      font-weight: 900;
+      line-height: 1.22;
+      color: var(--accent-primary);
+      margin: 0 0 8px;
+      white-space: normal;
+      overflow-wrap: anywhere;
+      word-break: keep-all;
+    }
+
+    .result-comment {
+      max-width: 100%;
+      margin: 0 0 10px;
+      font-size: clamp(0.72rem, 3.9cqi, 0.84rem);
+      line-height: 1.46;
+      color: var(--ink-main);
+      background: #fffbeb;
+      border: 2px solid #fde68a;
+      border-radius: var(--radius-md);
+      padding: 7px 10px;
+      overflow-wrap: anywhere;
+    }
+
+    .btn-stack { display: flex; flex-direction: column; gap: 7px; width: 100%; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: var(--radius-md);
+      border: 2.5px solid var(--border-ink);
+      font-family: inherit;
+      font-size: clamp(0.8rem, 4.4cqi, 0.92rem);
+      font-weight: 900;
+      cursor: pointer;
+      text-decoration: none;
+      transition: transform 0.1s ease, box-shadow 0.1s ease, filter 0.12s ease;
+    }
+
+    .btn:active { transform: translateY(3px); }
+    .btn-primary { background: var(--accent-primary); color: #ffffff; box-shadow: 0 4px 0 var(--accent-primary-shadow); }
+    .btn-primary:hover { filter: brightness(1.06); }
+    .btn-primary:active { box-shadow: 0 1px 0 var(--accent-primary-shadow); }
+    .btn-x { background: var(--x-black); color: #ffffff; box-shadow: 0 4px 0 #000000; }
+    .btn-x:hover { background: #27272a; }
+    .btn-x:active { box-shadow: 0 1px 0 #000000; }
+    .btn-portal { background: #ffffff; color: var(--ink-main); box-shadow: 0 4px 0 #dfd0c0; font-size: clamp(0.75rem, 4.0cqi, 0.85rem); padding: 8px 10px; }
+    .btn-portal:hover { background: var(--accent-cream); }
+    .btn-portal:active { box-shadow: 0 1px 0 #dfd0c0; }
+
+    .site-footer { width: 100%; max-width: 520px; padding: 10px 16px 12px; text-align: center; font-size: 0.78rem; color: var(--ink-muted); }
+    .footer-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 18px; margin-bottom: 6px; }
+    .footer-links a { color: var(--ink-muted); text-decoration: none; font-weight: 700; }
+    .footer-links a:hover { color: var(--accent-primary); text-decoration: underline; }
+
+    .ad-banner-wrapper {
+      width: 100%;
+      margin-top: 18px;
+      padding: 12px 10px 16px;
+      background: #f5ece0;
+      border-top: 2px solid #e6d5c3;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .ad-label { font-size: 0.65rem; letter-spacing: 0.1em; color: #8c7361; font-weight: 700; text-transform: uppercase; }
+    .ad-slot-box { width: 100%; max-width: 728px; min-height: 60px; display: flex; align-items: center; justify-content: center; }
+  </style>
+</head>
+<body>
+  <header class="top-bar">
+    <a class="portal-back-link" data-portal-link data-portal-location="header" href="../index.html">← ゲーム一覧へ</a>
+    <div class="top-right-group">
+      <span class="game-badge">お箸力加減</span>
+      <button type="button" class="mute-btn" id="muteBtn" aria-label="サウンド切り替え" title="サウンド切り替え">
+        <svg id="muteIconOn" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+          <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+          <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+        </svg>
+        <svg id="muteIconOff" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="display:none;" aria-hidden="true">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+          <line x1="23" y1="9" x2="17" y2="15"/>
+          <line x1="17" y1="9" x2="23" y2="15"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="stage-container">
+    <div class="game-frame" id="gameFrame">
+      <canvas id="gameCanvas" width="800" height="1000" aria-label="ツルツル黒豆・クセ強お箸つまみ"></canvas>
+
+      <section class="overlay" id="titleOverlay" aria-label="タイトル画面">
+        <div class="overlay-card">
+          <span class="title-eyebrow">SLIPPERY CHOPSTICKS</span>
+          <h1 id="gameTitle">ツルツル黒豆・クセ強お箸つまみ</h1>
+          <p class="howto-text" id="gameHowTo">下のパッドで横へ移動、縦でつまむ力加減を調整！弱いとツルンッ、力みすぎると黒豆が湯のみへピーン!! 3粒運ぼう。</p>
+          <div class="btn-stack">
+            <button type="button" class="btn btn-primary" id="startBtn">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 4.5v15l13-7.5-13-7.5z"/></svg>
+              <span>お箸を構える</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <section class="overlay hidden" id="resultOverlay" aria-label="リザルト画面">
+        <div class="overlay-card">
+          <div class="result-label">RESULT</div>
+          <div class="result-rank-badge hidden" id="resultRank"></div>
+          <p class="result-score" id="resultScore">0</p>
+          <p class="result-comment" id="resultComment">おつかれさま！</p>
+          <div class="btn-stack">
+            <a class="btn btn-x" id="shareXBtn" href="#" target="_blank" rel="noopener noreferrer">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+              <span>結果をポストする</span>
+            </a>
+            <button type="button" class="btn btn-primary" id="retryBtn">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+              <span>もう一回あそぶ</span>
+            </button>
+            <a class="btn btn-portal" id="portalResultBtn" data-portal-link data-portal-location="result" href="../index.html">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+              <span>他のミニゲームも遊ぶ</span>
+            </a>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <nav class="footer-links" aria-label="フッターリンク">
+      <a data-portal-link data-portal-location="footer" href="../index.html">ゲーム一覧</a>
+      <a href="https://x.com/ponpokoponchiz" target="_blank" rel="noopener noreferrer">制作者Xアカウント</a>
+      <a data-privacy-link href="../privacy.html">プライバシーポリシー</a>
+    </nav>
+    <div>© 10秒ミニゲーム工房</div>
+  </footer>
+
+  <aside class="ad-banner-wrapper" aria-label="広告">
+    <span class="ad-label">SPONSORED</span>
+    <div class="ad-slot-box">
+      <ins class="adsbygoogle"
+           style="display:block; width:100%; max-width:728px; height:60px;"
+           data-ad-client="ca-pub-XXXXXXXXXXXXXXXX"
+           data-ad-slot="0000000000"
+           data-ad-format="horizontal"
+           data-full-width-responsive="true"></ins>
+      <script>
+        try { (adsbygoogle = window.adsbygoogle || []).push({}); } catch (e) {}
+      </script>
+    </div>
+  </aside>
+
+  <script>
+    window.GAME_CONFIG = {
+      id: 'game_008',
+      title: 'ツルツル黒豆・クセ強お箸つまみ',
+      howTo: '下のパッドで横へ移動、縦でつまむ力加減を調整！弱いとツルンッ、力みすぎると黒豆が湯のみへピーン!! 3粒運ぼう。',
+      hashtags: 'クソゲー',
+      publicBaseUrl: 'https://Ara4M.github.io/X_games/'
+    };
+    function trackEvent(eventName, params = {}) {
+      const payload = Object.assign({ game_id: window.GAME_CONFIG?.id || 'unknown', game_title: window.GAME_CONFIG?.title || document.title }, params);
+      if (typeof window.gtag === 'function') window.gtag('event', eventName, payload);
+      else console.debug('[trackEvent]', eventName, payload);
+    }
+    window.trackEvent = trackEvent;
+    function getShareUrl() {
+      const base = (window.GAME_CONFIG?.publicBaseUrl || '').replace(/\/+$/, '');
+      const isLocal = location.protocol === 'file:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+      if (!isLocal && location.href.startsWith('http')) return location.href.split('?')[0].split('#')[0];
+      const inGamesDir = /\/games\/[^/]+$/i.test(location.pathname.replace(/\\/g, '/'));
+      const fileName = location.pathname.replace(/\\/g, '/').split('/').pop() || `${window.GAME_CONFIG?.id || 'index'}.html`;
+      if (base && !base.includes('あなたのユーザー名')) return inGamesDir ? `${base}/games/${fileName}` : `${base}/${fileName}`;
+      return `${base || 'https://Ara4M.github.io/X_games'}/games/${window.GAME_CONFIG?.id || 'game_008'}.html`;
+    }
+    function showResult(scoreText, commentText, customShareMessage, rankTitle) {
+      const titleOverlay = document.getElementById('titleOverlay');
+      const resultOverlay = document.getElementById('resultOverlay');
+      const rankEl = document.getElementById('resultRank');
+      const scoreEl = document.getElementById('resultScore');
+      const commentEl = document.getElementById('resultComment');
+      const shareBtn = document.getElementById('shareXBtn');
+      if (rankEl) {
+        if (rankTitle) { rankEl.textContent = String(rankTitle); rankEl.classList.remove('hidden'); }
+        else { rankEl.textContent = ''; rankEl.classList.add('hidden'); }
+      }
+      scoreEl.textContent = String(scoreText);
+      commentEl.textContent = commentText || '';
+      const gameTitle = window.GAME_CONFIG?.title || document.title;
+      const rankPrefix = rankTitle ? `称号【${rankTitle}】獲得！\n` : '';
+      const defaultMsg = `${rankPrefix}【${gameTitle}】結果：${scoreText}！\n${commentText || ''}`;
+      const shareText = customShareMessage || defaultMsg;
+      const shareUrl = getShareUrl();
+      const hashtags = window.GAME_CONFIG?.hashtags ?? '';
+      const intentUrl = new URL('https://x.com/intent/tweet');
+      intentUrl.searchParams.set('text', shareText);
+      intentUrl.searchParams.set('url', shareUrl);
+      if (hashtags) intentUrl.searchParams.set('hashtags', hashtags);
+      shareBtn.href = intentUrl.toString();
+      titleOverlay.classList.add('hidden');
+      resultOverlay.classList.remove('hidden');
+      trackEvent('game_over', { score: String(scoreText), rank: rankTitle ? String(rankTitle) : 'none' });
+    }
+    window.showResult = showResult;
+    function getCanvasPos(canvas, event) {
+      const rect = canvas.getBoundingClientRect();
+      const clientX = event.touches ? event.touches[0].clientX : event.clientX;
+      const clientY = event.touches ? event.touches[0].clientY : event.clientY;
+      return { x: ((clientX - rect.left) / rect.width) * canvas.width, y: ((clientY - rect.top) / rect.height) * canvas.height };
+    }
+    window.getCanvasPos = getCanvasPos;
+    function initTemplateFramework() {
+      const normalizedPath = location.pathname.replace(/\\/g, '/');
+      const prefix = /\/games\/[^/]*$/i.test(normalizedPath) ? '../' : '';
+      document.querySelectorAll('[data-portal-link]').forEach((el) => {
+        el.setAttribute('href', `${prefix}index.html`);
+        el.addEventListener('click', () => trackEvent('click_portal', { location: el.dataset.portalLocation || 'unknown' }));
+      });
+      document.querySelectorAll('[data-privacy-link]').forEach((el) => el.setAttribute('href', `${prefix}privacy.html`));
+      document.title = `${window.GAME_CONFIG.title} | 10秒ミニゲーム`;
+      document.getElementById('gameTitle').textContent = window.GAME_CONFIG.title;
+      document.getElementById('gameHowTo').textContent = window.GAME_CONFIG.howTo;
+      document.getElementById('shareXBtn').addEventListener('click', () => trackEvent('share_x', { score: document.getElementById('resultScore').textContent }));
+      document.getElementById('startBtn').addEventListener('click', () => {
+        document.getElementById('titleOverlay').classList.add('hidden');
+        document.getElementById('resultOverlay').classList.add('hidden');
+        trackEvent('game_start', { trigger: 'start_button' });
+        if (typeof window.onGameStart === 'function') window.onGameStart();
+      });
+      document.getElementById('retryBtn').addEventListener('click', () => {
+        document.getElementById('resultOverlay').classList.add('hidden');
+        trackEvent('game_start', { trigger: 'retry_button' });
+        if (typeof window.onGameStart === 'function') window.onGameStart();
+      });
+    }
+    window.addEventListener('DOMContentLoaded', initTemplateFramework);
+  </script>
+
+  <!-- Step 3: コア操作・物理挙動・演出・和風Web Audio 完全実装 (v1.0) -->
+  <script>
+    (function () {
+      const canvas = document.getElementById('gameCanvas');
+      const ctx = canvas.getContext('2d');
+      const W = 400;
+      const H = 500;
+      const SCALE = canvas.width / W;
+      const INK = '#2b1e16';
+
+      const DISH_X = 98;
+      const DISH_Y = 308;
+      const BOWL_X = 296;
+      const BOWL_Y = 302;
+      const CUP_X = 322;
+      const CUP_Y = 166;
+      const PAD_RECT = { x: 18, y: 380, w: 364, h: 108 };
+      const TIME_LIMIT = 25.0;
+
+      // ---------- Web Audio API 適応型お正月箏BGM＋6種SE ----------
+      let audioCtx = null;
+      let isMuted = false;
+      let bgmTimer = 0;
+      let bgmStep = 0;
+      let creakCooldown = 0;
+
+      function ensureAudio() {
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) audioCtx = new AC();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+      }
+
+      const muteBtn = document.getElementById('muteBtn');
+      const muteIconOn = document.getElementById('muteIconOn');
+      const muteIconOff = document.getElementById('muteIconOff');
+      muteBtn.addEventListener('click', () => {
+        ensureAudio();
+        isMuted = !isMuted;
+        muteIconOn.style.display = isMuted ? 'none' : 'block';
+        muteIconOff.style.display = isMuted ? 'block' : 'none';
+      });
+
+      function playTone(freq, dur, type, vol, freqEnd) {
+        if (isMuted || !audioCtx) return;
+        try {
+          const now = audioCtx.currentTime;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = type || 'triangle';
+          osc.frequency.setValueAtTime(freq, now);
+          if (freqEnd) osc.frequency.exponentialRampToValueAtTime(Math.max(40, freqEnd), now + dur);
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.linearRampToValueAtTime(vol, now + 0.01);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + dur + 0.02);
+        } catch (e) {}
+      }
+
+      function playNoise(dur, freq, vol) {
+        if (isMuted || !audioCtx) return;
+        try {
+          const len = Math.floor(audioCtx.sampleRate * dur);
+          const buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+          const d = buf.getChannelData(0);
+          for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len);
+          const src = audioCtx.createBufferSource();
+          src.buffer = buf;
+          const f = audioCtx.createBiquadFilter();
+          f.type = 'bandpass';
+          f.frequency.value = freq;
+          const g = audioCtx.createGain();
+          g.gain.setValueAtTime(vol, audioCtx.currentTime);
+          g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur);
+          src.connect(f); f.connect(g); g.connect(audioCtx.destination);
+          src.start();
+        } catch (e) {}
+      }
+
+      function playPinchOkSE() {
+        playTone(660, 0.09, 'triangle', 0.13, 880);
+      }
+      function playDeliverSE() {
+        playTone(587.33, 0.12, 'triangle', 0.14);
+        setTimeout(() => playTone(880, 0.18, 'sine', 0.14), 70);
+      }
+      function playSlipDropSE() {
+        playTone(720, 0.16, 'sine', 0.13, 290);
+      }
+      function playStrainCreakSE() {
+        playTone(230, 0.05, 'sawtooth', 0.07, 190);
+      }
+      function playBeanFlickSE() {
+        playTone(1720, 0.18, 'triangle', 0.18, 480);
+        playTone(980, 0.12, 'square', 0.08, 320);
+      }
+      function playTeaSplashSE() {
+        playTone(340, 0.22, 'sine', 0.16, 980);
+        playNoise(0.24, 1500, 0.18);
+      }
+      function playGagakuFanfareSE() {
+        // 和太鼓ドン＋雅楽・箏の祝賀五音階ファンファーレ
+        playTone(110, 0.28, 'sine', 0.22, 58);
+        const notes = [587.33, 659.25, 739.99, 880.0, 1174.66];
+        notes.forEach((f, i) => {
+          setTimeout(() => playTone(f, 0.34, 'triangle', 0.14), 90 + i * 95);
+        });
+      }
+
+      const KOTO_SCALE = [587.33, 659.25, 739.99, 880.0, 987.77, 880.0, 739.99, 659.25];
+      function updateBGM(dt) {
+        if (state !== 'playing' || isMuted || !audioCtx) return;
+        const stressed = crossStress > 25 || timeLeft < 7;
+        const interval = stressed ? 0.21 : 0.33;
+        bgmTimer += dt;
+        if (bgmTimer >= interval) {
+          bgmTimer -= interval;
+          const f = KOTO_SCALE[bgmStep % KOTO_SCALE.length];
+          playTone(f, stressed ? 0.11 : 0.22, 'triangle', stressed ? 0.036 : 0.042);
+          if (bgmStep % 4 === 0) playTone(293.66, 0.25, 'sine', 0.04);
+          bgmStep += 1;
+        }
+      }
+
+      // ---------- Matter.js 物理ワールド（飛翔黒豆・緑茶飛沫・和風紙吹雪） ----------
+      const { Engine, World, Bodies, Body } = Matter;
+      let engine = null;
+      let physicsBeans = [];
+      let splashDrops = [];
+      let confettiBodies = [];
+
+      function initPhysics() {
+        engine = Engine.create();
+        engine.gravity.y = 1.15;
+        const tableFloor = Bodies.rectangle(W / 2, 374, W + 40, 20, { isStatic: true, restitution: 0.45, friction: 0.2 });
+        World.add(engine.world, [tableFloor]);
+        physicsBeans = [];
+        splashDrops = [];
+        confettiBodies = [];
+      }
+
+      function spawnTeaSplash() {
+        if (!engine) return;
+        for (let i = 0; i < 24; i++) {
+          const drop = Bodies.circle(CUP_X + (Math.random() - 0.5) * 18, CUP_Y - 12, 3.5 + Math.random() * 2.5, {
+            restitution: 0.3,
+            frictionAir: 0.02
+          });
+          Body.setVelocity(drop, {
+            x: (Math.random() - 0.5) * 6.5,
+            y: -4.2 - Math.random() * 4.5
+          });
+          World.add(engine.world, drop);
+          splashDrops.push({ body: drop, r: 3.5 + Math.random() * 2.5, color: i % 2 === 0 ? '#84cc16' : '#bef264' });
+        }
+      }
+
+      function spawnFestiveConfetti() {
+        if (!engine) return;
+        const colors = ['#dc2626', '#fbbf24', '#ffffff', '#f97316', '#22c55e', '#fde047'];
+        for (let i = 0; i < 46; i++) {
+          const b = Bodies.rectangle(50 + Math.random() * 300, 62 + Math.random() * 50, 10, 7, {
+            restitution: 0.4,
+            frictionAir: 0.055,
+            angle: Math.random() * Math.PI
+          });
+          Body.setVelocity(b, { x: (Math.random() - 0.5) * 4.2, y: -2.0 - Math.random() * 3.5 });
+          Body.setAngularVelocity(b, (Math.random() - 0.5) * 0.24);
+          World.add(engine.world, b);
+          confettiBodies.push({ body: b, color: colors[i % colors.length], w: 10, h: 7 });
+        }
+      }
+
+      // ---------- ゲーム状態 ----------
+      let state = 'title'; // 'title' | 'playing' | 'drama_win' | 'drama_fail' | 'ended'
+      let failType = ''; // '' | 'teacup' | 'drop' | 'timeout'
+      let resultShown = false;
+
+      let beans = [];
+      let heldBeanIdx = -1;
+      let deliveredCount = 0;
+      let slipMistakes = 0;
+      let elapsedTime = 0;
+      let timeLeft = TIME_LIMIT;
+
+      // お箸・1本指複合操作状態
+      let isDragging = false;
+      let activePointerId = null;
+      let padThumbX = 104;
+      let padThumbY = 402;
+      let targetX = 98;
+      let gripTarget = 14;
+
+      let chopX = 98;
+      let chopY = 294;
+      let chopVx = 0;
+      let grip = 14;
+      let crossStress = 0;
+      let slipMeter = 0;
+
+      // 弾き飛び演出用
+      let flickBean = null; // { x, y, sx, sy, t, splashed }
+      let teacupRock = 0;
+
+      // カメラ・演出
+      let simTime = 0;
+      let dramaTimer = 0;
+      let hitstopTimer = 0;
+      let shakeMag = 0;
+      let camZoom = 1.0;
+      let camFocusX = 200;
+      let camFocusY = 240;
+      let speechText = '中段の緑でそっとつまむんじゃよ';
+      let speechTimer = 3.2;
+      let popups = [];
+      let sparkles = [];
+
+      function createBeans() {
+        return [
+          { id: 0, x: DISH_X - 18, y: DISH_Y - 2, rot: -0.15, status: 'dish', bounce: 0 },
+          { id: 1, x: DISH_X + 2, y: DISH_Y + 5, rot: 0.22, status: 'dish', bounce: 0 },
+          { id: 2, x: DISH_X + 19, y: DISH_Y - 3, rot: -0.08, status: 'dish', bounce: 0 }
+        ];
+      }
+
+      function addPopup(x, y, text, color) {
+        popups.push({ x, y, text, color: color || '#c2410c', life: 1.0, vy: -34 });
+      }
+
+      function addSparkles(x, y, color, count) {
+        for (let i = 0; i < count; i++) {
+          const ang = (Math.PI * 2 * i) / count + Math.random() * 0.4;
+          const spd = 28 + Math.random() * 52;
+          sparkles.push({
+            x, y,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd,
+            size: 3 + Math.random() * 3,
+            color,
+            life: 0.75 + Math.random() * 0.3
+          });
+        }
+      }
+
+      function resetGame(nextState) {
+        initPhysics();
+        beans = createBeans();
+        state = nextState || 'playing';
+        failType = '';
+        resultShown = false;
+        heldBeanIdx = -1;
+        deliveredCount = 0;
+        slipMistakes = 0;
+        elapsedTime = 0;
+        timeLeft = TIME_LIMIT;
+
+        isDragging = false;
+        activePointerId = null;
+        padThumbX = 78;
+        padThumbY = 402;
+        targetX = 98;
+        gripTarget = 16;
+        chopX = 98;
+        chopY = 294;
+        chopVx = 0;
+        grip = 16;
+        crossStress = 0;
+        slipMeter = 0;
+        flickBean = null;
+        teacupRock = 0;
+
+        dramaTimer = 0;
+        hitstopTimer = 0;
+        shakeMag = 0;
+        camZoom = 1.0;
+        camFocusX = 200;
+        camFocusY = 240;
+        speechText = '緑の帯でそっとつまむんじゃよ';
+        speechTimer = 3.2;
+        popups = [];
+        sparkles = [];
+        bgmTimer = 0;
+        bgmStep = 0;
+      }
+
+      function triggerTeacupFlick(beanIdx) {
+        const b = beans[beanIdx];
+        b.status = 'flying';
+        heldBeanIdx = -1;
+        playBeanFlickSE();
+        hitstopTimer = 0.05;
+        shakeMag = 10;
+        addPopup(chopX, chopY - 18, 'ピーン!!', '#dc2626');
+        flickBean = {
+          sx: chopX,
+          sy: chopY,
+          x: chopX,
+          y: chopY,
+          t: 0,
+          splashed: false
+        };
+        failType = 'teacup';
+        state = 'drama_fail';
+        dramaTimer = 0;
+        camFocusX = 278;
+        camFocusY = 185;
+        speechText = 'ああっ！熱い緑茶にダイブ!!';
+        speechTimer = 5.0;
+      }
+
+      function triggerTableDropFail(beanIdx, vx) {
+        const b = beans[beanIdx];
+        b.status = 'fallen';
+        heldBeanIdx = -1;
+        playSlipDropSE();
+        const body = Bodies.circle(chopX, chopY, 10, { restitution: 0.55, friction: 0.12 });
+        Body.setVelocity(body, { x: Math.max(-5, Math.min(5, vx * 0.02)), y: 1.8 });
+        World.add(engine.world, body);
+        physicsBeans.push(body);
+        addPopup(chopX, chopY - 16, 'ツルンッ！落下！', '#ea580c');
+        failType = 'drop';
+        state = 'drama_fail';
+        dramaTimer = 0;
+        shakeMag = 7;
+        camFocusX = chopX;
+        camFocusY = 290;
+        speechText = 'あちゃー！急ぎすぎて転がった！';
+        speechTimer = 5.0;
+      }
+
+      function triggerWin() {
+        failType = '';
+        state = 'drama_win';
+        dramaTimer = 0;
+        camFocusX = 200;
+        camFocusY = 245;
+        shakeMag = 5;
+        speechText = '見事じゃ！箸道の人間国宝じゃ!!';
+        speechTimer = 5.0;
+        playGagakuFanfareSE();
+        spawnFestiveConfetti();
+        addSparkles(BOWL_X, BOWL_Y - 10, '#fbbf24', 20);
+      }
+
+      function getRankInfo() {
+        const secStr = elapsedTime.toFixed(1);
+        if (failType === 'teacup') {
+          return {
+            rank: '湯のみスナイパー・力みすぎ箸',
+            score: `緑茶へピーン!!（${deliveredCount}/3粒）`,
+            comment: '力みすぎて箸先がクロスし、黒豆が音速で熱い緑茶へダイブ！おばあちゃんの眼鏡がズレました。',
+            share: `おせちの黒豆をつまもうとして力みすぎ、箸先クロスで熱い緑茶へピーン!! 称号【湯のみスナイパー・力みすぎ箸】を獲得してしまった…`
+          };
+        }
+        if (failType === 'drop') {
+          return {
+            rank: '焦りすぎツルン転がし',
+            score: `テーブル転落（${deliveredCount}/3粒）`,
+            comment: '焦って高速移動したら蜜のヌメリに完全敗北！黒豆がテーブルの彼方へ転がり落ちました。',
+            share: `黒豆を運ぶ途中で急ぎすぎてツルンッとテーブルへ転落！称号【焦りすぎツルン転がし】を獲得…蜜が滑りすぎる！`
+          };
+        }
+        if (failType === 'timeout') {
+          return {
+            rank: 'おせち黒豆・未達成見習い',
+            score: `時間切れ（${deliveredCount}/3粒）`,
+            comment: '箸先からツルツル逃げられ続けてタイムアップ！次はそっと中段の絶妙握力を狙いましょう。',
+            share: `ツルツル黒豆3粒に翻弄されてタイムアップ（${deliveredCount}/3粒）！称号【おせち黒豆・未達成見習い】…これ地味にムズい！`
+          };
+        }
+        if (elapsedTime < 9.5 && slipMistakes === 0) {
+          return {
+            rank: '豆つまみ人間国宝・箸道十段',
+            score: `3粒制覇！${secStr}秒`,
+            comment: '一切の迷いも力みもない神業の3連運び！お正月の食卓に金屏風と雅楽が鳴り響いています。',
+            share: `ツルツル黒豆3粒を${secStr}秒ノーミスで小鉢へ移送！称号【豆つまみ人間国宝・箸道十段】を獲得した！`
+          };
+        }
+        if (elapsedTime < 14.5) {
+          return {
+            rank: '蜜ヌメリ制覇・お箸の達人',
+            score: `3粒成功！${secStr}秒`,
+            comment: '絶妙な力加減でツルツル黒豆を完全掌握！おせちの食卓で一目置かれる美しい箸さばきです。',
+            share: `ツルツル黒豆3粒を${secStr}秒で完遂！称号【蜜ヌメリ制覇・お箸の達人】を獲得！力みすぎると湯のみに飛ぶのリアルすぎる。`
+          };
+        }
+        return {
+          rank: '慎重派のお正月お箸びと',
+          score: `3粒運搬！${secStr}秒`,
+          comment: '焦らずゆっくり3粒すべて小鉢へ移送完了！おばあちゃんもニコニコで頷いています。',
+          share: `ツルツル黒豆3粒を慎重に${secStr}秒かけて移送成功！称号【慎重派のお正月お箸びと】を獲得！`
+        };
+      }
+
+      function finishGame() {
+        if (resultShown) return;
+        resultShown = true;
+        const info = getRankInfo();
+        state = 'ended';
+        showResult(info.score, info.comment, info.share, info.rank);
+      }
+
+      // ---------- 1本指複合入力処理 ----------
+      function updateControlFromPointer(px, py) {
+        const minX = PAD_RECT.x + 14;
+        const maxX = PAD_RECT.x + PAD_RECT.w - 14;
+        const minY = PAD_RECT.y + 10;
+        const maxY = PAD_RECT.y + PAD_RECT.h - 10;
+
+        if (py >= PAD_RECT.y - 10) {
+          padThumbX = Math.max(minX, Math.min(maxX, px));
+          padThumbY = Math.max(minY, Math.min(maxY, py));
+          const u = (padThumbX - minX) / (maxX - minX);
+          const v = (padThumbY - minY) / (maxY - minY);
+          targetX = 72 + u * 256;
+          gripTarget = v * 100;
+        } else {
+          // テーブル直接ドラッグも対応
+          targetX = Math.max(72, Math.min(328, px));
+          const u = (targetX - 72) / 256;
+          padThumbX = minX + u * (maxX - minX);
+          // テーブル上は少し押し下げると掴むように中段へ寄せる
+          const v = Math.max(0, Math.min(1, (py - 230) / 130));
+          gripTarget = v * 100;
+          padThumbY = minY + v * (maxY - minY);
+        }
+      }
+
+      canvas.addEventListener('pointerdown', (e) => {
+        if (state !== 'playing') return;
+        e.preventDefault();
+        ensureAudio();
+        isDragging = true;
+        activePointerId = e.pointerId;
+        try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+        const raw = getCanvasPos(canvas, e);
+        updateControlFromPointer(raw.x / SCALE, raw.y / SCALE);
+      });
+
+      canvas.addEventListener('pointermove', (e) => {
+        if (state !== 'playing' || !isDragging) return;
+        if (activePointerId !== null && e.pointerId !== activePointerId) return;
+        e.preventDefault();
+        const raw = getCanvasPos(canvas, e);
+        updateControlFromPointer(raw.x / SCALE, raw.y / SCALE);
+      });
+
+      function endDrag(e) {
+        if (activePointerId !== null && e.pointerId !== activePointerId) return;
+        isDragging = false;
+        activePointerId = null;
+      }
+      canvas.addEventListener('pointerup', endDrag);
+      canvas.addEventListener('pointercancel', endDrag);
+
+      // ---------- 描画ヘルパー ----------
+      function roundRectPath(c, x, y, w, h, r) {
+        const rr = Math.min(r, w / 2, h / 2);
+        c.beginPath();
+        c.moveTo(x + rr, y);
+        c.lineTo(x + w - rr, y);
+        c.quadraticCurveTo(x + w, y, x + w, y + rr);
+        c.lineTo(x + w, y + h - rr);
+        c.quadraticCurveTo(x + w, y + h, x + w - rr, y + h);
+        c.lineTo(x + rr, y + h);
+        c.quadraticCurveTo(x, y + h, x, y + h - rr);
+        c.lineTo(x, y + rr);
+        c.quadraticCurveTo(x, y, x + rr, y);
+        c.closePath();
+      }
+
+      function drawTatamiAndTable() {
+        // 和室の障子背景
+        const wallG = ctx.createLinearGradient(0, 0, 0, 210);
+        if (state === 'drama_win') {
+          wallG.addColorStop(0, '#fef9c3');
+          wallG.addColorStop(1, '#fde68a');
+        } else {
+          wallG.addColorStop(0, '#fffdf5');
+          wallG.addColorStop(1, '#f7edd9');
+        }
+        ctx.fillStyle = wallG;
+        ctx.fillRect(0, 0, W, 212);
+
+        if (state === 'drama_win') {
+          // 金屏風の祝福サンバースト
+          ctx.save();
+          ctx.translate(200, 210);
+          ctx.rotate(simTime * 0.45);
+          for (let i = 0; i < 12; i++) {
+            ctx.rotate((Math.PI * 2) / 12);
+            ctx.fillStyle = 'rgba(245, 158, 11, 0.22)';
+            ctx.beginPath();
+            ctx.moveTo(0, 0); ctx.lineTo(-22, -260); ctx.lineTo(22, -260); ctx.closePath();
+            ctx.fill();
+          }
+          ctx.restore();
+        } else {
+          ctx.strokeStyle = 'rgba(180, 140, 95, 0.28)';
+          ctx.lineWidth = 2;
+          for (let x = 40; x < W; x += 64) {
+            ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, 210); ctx.stroke();
+          }
+          for (let y = 52; y < 210; y += 50) {
+            ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+          }
+        }
+
+        // 木目テーブル
+        const woodG = ctx.createLinearGradient(0, 210, 0, H);
+        woodG.addColorStop(0, '#f3d3a6');
+        woodG.addColorStop(0.5, '#e6b87c');
+        woodG.addColorStop(1, '#d39c5e');
+        ctx.fillStyle = woodG;
+        ctx.fillRect(0, 210, W, H - 210);
+
+        ctx.strokeStyle = 'rgba(139, 86, 40, 0.14)';
+        ctx.lineWidth = 2;
+        for (let wy = 228; wy < H; wy += 24) {
+          ctx.beginPath();
+          ctx.moveTo(0, wy);
+          ctx.bezierCurveTo(130, wy - 5, 260, wy + 6, W, wy - 2);
+          ctx.stroke();
+        }
+        ctx.strokeStyle = INK; ctx.lineWidth = 2.8;
+        ctx.beginPath(); ctx.moveTo(0, 210); ctx.lineTo(W, 210); ctx.stroke();
+
+        // お祝いランチョンマット
+        ctx.fillStyle = 'rgba(43, 30, 22, 0.12)';
+        roundRectPath(ctx, 26, 232, 352, 134, 14); ctx.fill();
+        ctx.fillStyle = '#fffaf0';
+        roundRectPath(ctx, 24, 228, 352, 134, 14); ctx.fill();
+        ctx.strokeStyle = INK; ctx.lineWidth = 2.4; ctx.stroke();
+        ctx.strokeStyle = '#dc2626'; ctx.lineWidth = 2.5;
+        roundRectPath(ctx, 31, 235, 338, 120, 10); ctx.stroke();
+        ctx.strokeStyle = '#d97706'; ctx.lineWidth = 1.2;
+        roundRectPath(ctx, 35, 239, 330, 112, 8); ctx.stroke();
+
+        // 視覚アフォーダンス：運搬ガイド矢印
+        if (state === 'playing' && deliveredCount < 3) {
+          ctx.save();
+          ctx.strokeStyle = heldBeanIdx >= 0 ? 'rgba(21, 128, 61, 0.45)' : 'rgba(180, 83, 9, 0.25)';
+          ctx.lineWidth = 2.2;
+          ctx.setLineDash([5, 4]);
+          ctx.beginPath();
+          ctx.moveTo(148, 286);
+          ctx.quadraticCurveTo(198, 256, 246, 286);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          // 矢印先端
+          ctx.fillStyle = heldBeanIdx >= 0 ? 'rgba(21, 128, 61, 0.55)' : 'rgba(180, 83, 9, 0.35)';
+          ctx.beginPath();
+          ctx.moveTo(250, 288); ctx.lineTo(240, 280); ctx.lineTo(242, 291); ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+
+      function drawGrandma() {
+        const gx = 92;
+        const gy = 148;
+        const stressed = crossStress > 22 || slipMeter > 35;
+        ctx.save();
+        ctx.translate(gx, gy);
+
+        // 抹茶色羽織
+        const haoriG = ctx.createLinearGradient(-44, 28, 44, 65);
+        haoriG.addColorStop(0, '#4d7c59');
+        haoriG.addColorStop(1, '#365b41');
+        ctx.fillStyle = haoriG;
+        ctx.beginPath();
+        ctx.moveTo(-48, 62);
+        ctx.quadraticCurveTo(-44, 26, -18, 24);
+        ctx.lineTo(18, 24);
+        ctx.quadraticCurveTo(44, 26, 48, 62);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = INK; ctx.lineWidth = 2.4; ctx.stroke();
+
+        // 着物襟
+        ctx.fillStyle = '#fef3c7';
+        ctx.beginPath(); ctx.moveTo(-14, 24); ctx.lineTo(0, 44); ctx.lineTo(14, 24); ctx.closePath();
+        ctx.fill(); ctx.stroke();
+
+        // 成功時は右手に金の祝い扇子！
+        if (state === 'drama_win') {
+          ctx.save();
+          ctx.translate(38, 24);
+          ctx.rotate(0.25 + Math.sin(simTime * 10) * 0.14);
+          const fanG = ctx.createLinearGradient(-22, -26, 22, 0);
+          fanG.addColorStop(0, '#fde047');
+          fanG.addColorStop(1, '#f59e0b');
+          ctx.fillStyle = fanG;
+          ctx.beginPath();
+          ctx.moveTo(0, 4);
+          ctx.arc(0, 4, 26, -Math.PI * 0.85, -Math.PI * 0.15);
+          ctx.closePath();
+          ctx.fill();
+          ctx.strokeStyle = INK; ctx.lineWidth = 2; ctx.stroke();
+          // 扇子赤い日の丸
+          ctx.fillStyle = '#dc2626';
+          ctx.beginPath(); ctx.arc(0, -11, 5, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+        }
+
+        // 銀髪お団子＆ベース
+        const hairG = ctx.createRadialGradient(-4, -36, 4, 0, -32, 22);
+        hairG.addColorStop(0, '#f1f5f9');
+        hairG.addColorStop(1, '#94a3b8');
+        ctx.fillStyle = hairG;
+        ctx.beginPath(); ctx.arc(0, -36, 15, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = INK; ctx.lineWidth = 2.2; ctx.stroke();
+        ctx.beginPath(); ctx.ellipse(0, -6, 33, 28, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = INK; ctx.lineWidth = 2.4; ctx.stroke();
+
+        // 顔
+        const faceG = ctx.createRadialGradient(-6, -8, 4, 0, 0, 30);
+        faceG.addColorStop(0, '#ffeed9');
+        faceG.addColorStop(1, '#f3c39b');
+        ctx.fillStyle = faceG;
+        ctx.beginPath(); ctx.ellipse(0, 2, 27, 25, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = INK; ctx.lineWidth = 2.4; ctx.stroke();
+
+        // 前髪分け目
+        ctx.fillStyle = hairG;
+        ctx.beginPath();
+        ctx.moveTo(-27, -2); ctx.quadraticCurveTo(-12, -26, 0, -14);
+        ctx.quadraticCurveTo(12, -26, 27, -2);
+        ctx.quadraticCurveTo(18, -32, 0, -32);
+        ctx.quadraticCurveTo(-18, -32, -27, -2);
+        ctx.closePath();
+        ctx.fill(); ctx.stroke();
+
+        // ほっぺ
+        ctx.fillStyle = state === 'drama_win' ? 'rgba(248, 113, 113, 0.48)' : 'rgba(248, 113, 113, 0.26)';
+        ctx.beginPath(); ctx.ellipse(-16, 11, 6, 3.5, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(16, 11, 6, 3.5, 0, 0, Math.PI * 2); ctx.fill();
+
+        // 動的丸眼鏡＆視線（失敗時は眼鏡が傾いてズレる！）
+        ctx.save();
+        if (state === 'drama_fail') {
+          ctx.translate(0, 3);
+          ctx.rotate(0.16);
+        }
+        const lookDx = Math.max(-2.5, Math.min(2.5, (chopX - gx) * 0.015));
+        const lookDy = Math.max(-2.0, Math.min(2.2, (chopY - gy) * 0.015));
+        [-10, 10].forEach((ex) => {
+          ctx.fillStyle = 'rgba(255,255,255,0.7)';
+          ctx.beginPath(); ctx.arc(ex, 2, 7.5, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = '#92400e'; ctx.lineWidth = 1.8; ctx.stroke();
+          if (state === 'drama_win') {
+            ctx.strokeStyle = INK; ctx.lineWidth = 2.2;
+            ctx.beginPath(); ctx.arc(ex, 4, 4.2, Math.PI * 1.1, Math.PI * 1.9); ctx.stroke();
+          } else if (state === 'drama_fail') {
+            ctx.fillStyle = INK;
+            ctx.beginPath(); ctx.arc(ex, 2, 1.8, 0, Math.PI * 2); ctx.fill();
+          } else {
+            ctx.fillStyle = INK;
+            ctx.beginPath(); ctx.arc(ex + lookDx, 2 + lookDy, 2.5, 0, Math.PI * 2); ctx.fill();
+          }
+        });
+        ctx.strokeStyle = '#92400e'; ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.moveTo(-2.5, 2); ctx.lineTo(2.5, 2); ctx.stroke();
+        ctx.restore();
+
+        // 動的口元
+        ctx.strokeStyle = INK; ctx.lineWidth = 2; ctx.lineCap = 'round';
+        if (state === 'drama_fail') {
+          ctx.fillStyle = '#ef4444';
+          ctx.beginPath(); ctx.ellipse(0, 16, 6, 7.5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        } else if (state === 'drama_win') {
+          ctx.fillStyle = '#fb7185';
+          ctx.beginPath(); ctx.arc(0, 12, 7.5, 0, Math.PI); ctx.closePath(); ctx.fill(); ctx.stroke();
+        } else if (stressed) {
+          ctx.beginPath(); ctx.ellipse(0, 15, 3.8, 4.2, 0, 0, Math.PI * 2); ctx.stroke();
+        } else {
+          ctx.beginPath(); ctx.arc(0, 13, 5.5, 0.15 * Math.PI, 0.85 * Math.PI); ctx.stroke();
+        }
+
+        // 冷や汗（緊張・失敗時）
+        if (stressed || state === 'drama_fail') {
+          ctx.save();
+          ctx.translate(28, -4 + ((simTime * 14) % 8));
+          ctx.fillStyle = '#7dd3fc';
+          ctx.beginPath();
+          ctx.moveTo(0, -6); ctx.bezierCurveTo(4.5, 0, 4.5, 5, 0, 5); ctx.bezierCurveTo(-4.5, 5, -4.5, 0, 0, -6);
+          ctx.closePath(); ctx.fill();
+          ctx.strokeStyle = '#0284c7'; ctx.lineWidth = 1.4; ctx.stroke();
+          ctx.restore();
+        }
+
+        ctx.restore();
+      }
+
+      function drawTeacup() {
+        const rock = Math.sin(simTime * 28) * teacupRock * 0.14;
+        ctx.save();
+        ctx.translate(CUP_X, CUP_Y);
+        ctx.rotate(rock);
+
+        ctx.fillStyle = 'rgba(43, 30, 22, 0.16)';
+        ctx.beginPath(); ctx.ellipse(0, 32, 27, 6.5, 0, 0, Math.PI * 2); ctx.fill();
+
+        const cupG = ctx.createLinearGradient(-23, 0, 23, 0);
+        cupG.addColorStop(0, '#f5f0e1');
+        cupG.addColorStop(0.55, '#d6ceb8');
+        cupG.addColorStop(1, '#a89f87');
+        ctx.fillStyle = cupG;
+        ctx.beginPath();
+        ctx.moveTo(-23, -12);
+        ctx.lineTo(23, -12);
+        ctx.quadraticCurveTo(22, 22, 15, 29);
+        ctx.quadraticCurveTo(0, 33, -15, 29);
+        ctx.quadraticCurveTo(-22, 22, -23, -12);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = INK; ctx.lineWidth = 2.4; ctx.stroke();
+
+        ctx.strokeStyle = '#5c7a56'; ctx.lineWidth = 3.5;
+        ctx.beginPath(); ctx.moveTo(-21, 6); ctx.quadraticCurveTo(0, 12, 21, 6); ctx.stroke();
+
+        ctx.fillStyle = '#4d7c0f';
+        ctx.beginPath(); ctx.ellipse(0, -12, 22, 6.5, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#84cc16';
+        ctx.beginPath(); ctx.ellipse(-2, -12, 17, 4.5, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = INK; ctx.lineWidth = 2.2;
+        ctx.beginPath(); ctx.ellipse(0, -12, 23, 7, 0, 0, Math.PI * 2); ctx.stroke();
+
+        ctx.fillStyle = 'rgba(255,255,255,0.55)';
+        roundRectPath(ctx, -16, -4, 4.5, 21, 2); ctx.fill();
+
+        // 湯気
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.8)';
+        ctx.lineWidth = 2;
+        ctx.lineCap = 'round';
+        [-8, 2, 10].forEach((sx, i) => {
+          const wave = Math.sin(simTime * 2.5 + i * 1.4) * 3;
+          ctx.beginPath();
+          ctx.moveTo(sx, -22);
+          ctx.quadraticCurveTo(sx + wave, -32, sx - wave * 0.6, -42);
+          ctx.stroke();
+        });
+        ctx.restore();
+
+        // 湯のみラベル（プレイ中のみスッキリ表示。クライマックス演出中は非表示にして視認性確保）
+        if (state === 'playing' || state === 'title') {
+          ctx.fillStyle = '#fff7ed';
+          roundRectPath(ctx, CUP_X - 36, 103, 72, 17, 8); ctx.fill();
+          ctx.strokeStyle = '#c2410c'; ctx.lineWidth = 1.4; ctx.stroke();
+          ctx.fillStyle = '#9a3412';
+          ctx.font = '900 8.8px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('熱い緑茶(危険)', CUP_X, 114.5);
+        }
+      }
+
+      function drawBean(x, y, rot, scaleMul) {
+        const sc = scaleMul || 1.0;
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(rot || 0);
+        ctx.scale(sc, sc);
+        ctx.fillStyle = 'rgba(43, 30, 22, 0.22)';
+        ctx.beginPath(); ctx.ellipse(1, 5, 11.5, 6.2, 0, 0, Math.PI * 2); ctx.fill();
+        const bg = ctx.createRadialGradient(-3.5, -3.5, 1.5, 0, 0, 12);
+        bg.addColorStop(0, '#5a4263');
+        bg.addColorStop(0.45, '#271b2d');
+        bg.addColorStop(1, '#120b16');
+        ctx.fillStyle = bg;
+        ctx.beginPath(); ctx.ellipse(0, 0, 11.5, 8.8, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#09060b'; ctx.lineWidth = 2; ctx.stroke();
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.88)';
+        ctx.beginPath(); ctx.ellipse(-3.8, -3.2, 4.2, 2.0, -0.42, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.55)';
+        ctx.beginPath(); ctx.arc(3.5, 2.8, 1.4, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      }
+
+      function drawChopsticks() {
+        // 力みすぎると箸先がしなってクロス＆振動！
+        const stressNorm = Math.min(1, crossStress / 100);
+        const jitterX = stressNorm > 0.05 ? (Math.random() - 0.5) * stressNorm * 5 : 0;
+        const jitterY = stressNorm > 0.05 ? (Math.random() - 0.5) * stressNorm * 5 : 0;
+        const spread = grip > 75 ? -(grip - 75) * 0.24 : Math.max(5.5, 22 - (grip / 75) * 16.5);
+
+        ctx.save();
+        ctx.translate(chopX + jitterX, chopY + jitterY);
+
+        [-1, 1].forEach((dir) => {
+          const offsetY = dir * spread * 0.45;
+          ctx.save();
+          ctx.translate(0, offsetY);
+          const crossTwist = stressNorm * dir * -0.09;
+          ctx.rotate(-0.46 + dir * (0.045 * (1 - Math.min(1, grip / 80))) + crossTwist);
+
+          ctx.fillStyle = 'rgba(43, 30, 22, 0.14)';
+          ctx.beginPath();
+          ctx.moveTo(4, 7); ctx.lineTo(156, 3); ctx.lineTo(156, 13); ctx.lineTo(4, 11);
+          ctx.closePath(); ctx.fill();
+
+          const stG = ctx.createLinearGradient(0, 0, 155, 0);
+          stG.addColorStop(0, '#f6d7a7');
+          stG.addColorStop(0.45, '#e5b573');
+          stG.addColorStop(0.47, '#fbbf24');
+          stG.addColorStop(0.52, '#dc2626');
+          stG.addColorStop(1, '#991b1b');
+          ctx.fillStyle = stG;
+          ctx.beginPath();
+          ctx.moveTo(0, -2.2);
+          ctx.lineTo(158, -5.5);
+          ctx.lineTo(158, 5.5);
+          ctx.lineTo(0, 2.2);
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.strokeStyle = INK; ctx.lineWidth = 2; ctx.stroke();
+          ctx.strokeStyle = 'rgba(255,255,255,0.55)'; ctx.lineWidth = 1.4;
+          ctx.beginPath(); ctx.moveTo(76, -2.5); ctx.lineTo(148, -3.5); ctx.stroke();
+          ctx.restore();
+        });
+
+        // 力みすぎクロス危険リング表示
+        if (state === 'playing' && crossStress > 8) {
+          ctx.strokeStyle = '#dc2626';
+          ctx.lineWidth = 2.4;
+          ctx.beginPath();
+          ctx.arc(0, 0, 15 + stressNorm * 6, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * stressNorm);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      function drawDishesAndBeans() {
+        // === 左：白い小皿 ===
+        ctx.save();
+        ctx.translate(DISH_X, DISH_Y);
+        ctx.fillStyle = 'rgba(43, 30, 22, 0.16)';
+        ctx.beginPath(); ctx.ellipse(2, 10, 50, 20, 0, 0, Math.PI * 2); ctx.fill();
+        const dishG = ctx.createRadialGradient(-10, -6, 6, 0, 0, 50);
+        dishG.addColorStop(0, '#ffffff');
+        dishG.addColorStop(0.75, '#f1f5f9');
+        dishG.addColorStop(1, '#cbd5e1');
+        ctx.fillStyle = dishG;
+        ctx.beginPath(); ctx.ellipse(0, 0, 50, 22, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = INK; ctx.lineWidth = 2.4; ctx.stroke();
+        ctx.strokeStyle = '#3b82f6'; ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.ellipse(0, 0, 40, 16, 0, 0, Math.PI * 2); ctx.stroke();
+        ctx.fillStyle = 'rgba(180, 83, 9, 0.16)';
+        ctx.beginPath(); ctx.ellipse(0, 2, 31, 11.5, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#6b5649'; ctx.font = '900 10px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('おせち黒豆', 0, 38);
+        ctx.restore();
+
+        // === 右：朱塗り小鉢 ===
+        ctx.save();
+        ctx.translate(BOWL_X, BOWL_Y);
+        ctx.fillStyle = 'rgba(43, 30, 22, 0.18)';
+        ctx.beginPath(); ctx.ellipse(2, 22, 46, 14, 0, 0, Math.PI * 2); ctx.fill();
+
+        const bowlG = ctx.createLinearGradient(-46, 0, 46, 20);
+        bowlG.addColorStop(0, '#ef4444');
+        bowlG.addColorStop(0.5, '#dc2626');
+        bowlG.addColorStop(1, '#991b1b');
+        ctx.fillStyle = bowlG;
+        ctx.beginPath();
+        ctx.moveTo(-46, -4);
+        ctx.quadraticCurveTo(-40, 24, 0, 26);
+        ctx.quadraticCurveTo(40, 24, 46, -4);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = INK; ctx.lineWidth = 2.4; ctx.stroke();
+
+        ctx.fillStyle = '#291c18';
+        ctx.beginPath(); ctx.ellipse(0, -4, 45, 16, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 3.2;
+        ctx.beginPath(); ctx.ellipse(0, -4, 45, 16, 0, 0, Math.PI * 2); ctx.stroke();
+        ctx.strokeStyle = INK; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.ellipse(0, -4, 47, 17.5, 0, 0, Math.PI * 2); ctx.stroke();
+
+        // 小鉢ハイライト＆ラベル
+        ctx.fillStyle = 'rgba(255,255,255,0.28)';
+        roundRectPath(ctx, -34, 6, 12, 8, 4); ctx.fill();
+        ctx.fillStyle = '#991b1b'; ctx.font = '900 10.5px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(`ゴール小鉢（${deliveredCount}/3粒）`, 0, 44);
+        ctx.restore();
+
+        // 小皿・小鉢にある黒豆を描画（つまみ圏内の豆には黄金ロックオン輪を表示！）
+        let hoverBeanId = -1;
+        if (state === 'playing' && heldBeanIdx === -1) {
+          let bestD = 36;
+          for (const b of beans) {
+            if (b.status !== 'dish') continue;
+            const d = Math.abs(chopX - b.x);
+            if (d < bestD) { bestD = d; hoverBeanId = b.id; }
+          }
+        }
+        for (const b of beans) {
+          if (b.status === 'dish' || b.status === 'bowl') {
+            if (b.id === hoverBeanId) {
+              ctx.save();
+              ctx.strokeStyle = 'rgba(21, 128, 61, 0.72)';
+              ctx.lineWidth = 2.2;
+              ctx.setLineDash([3, 2]);
+              ctx.beginPath(); ctx.ellipse(b.x, b.y, 15.5, 12.5, 0, 0, Math.PI * 2); ctx.stroke();
+              ctx.restore();
+            }
+            const sc = 1 + Math.sin(b.bounce * Math.PI) * 0.25;
+            drawBean(b.x, b.y, b.rot, sc);
+          }
+        }
+
+        // 成功時：朱塗り小鉢の3粒の上に豪華なお正月「金箔」を散りばめる！
+        if (state === 'drama_win') {
+          const flakes = [
+            { x: BOWL_X - 15, y: BOWL_Y - 7, w: 6, h: 4, r: 0.3 },
+            { x: BOWL_X + 2, y: BOWL_Y - 1, w: 7, h: 4.5, r: -0.25 },
+            { x: BOWL_X + 14, y: BOWL_Y - 6, w: 5.5, h: 3.5, r: 0.5 },
+            { x: BOWL_X - 4, y: BOWL_Y - 10, w: 4.5, h: 3, r: -0.4 }
+          ];
+          for (const fl of flakes) {
+            ctx.save();
+            ctx.translate(fl.x, fl.y);
+            ctx.rotate(fl.r);
+            ctx.fillStyle = '#fde047';
+            ctx.fillRect(-fl.w * 0.5, -fl.h * 0.5, fl.w, fl.h);
+            ctx.strokeStyle = '#b45309'; ctx.lineWidth = 0.8;
+            ctx.strokeRect(-fl.w * 0.5, -fl.h * 0.5, fl.w, fl.h);
+            ctx.restore();
+          }
+        }
+
+        // 運搬中の黒豆（箸先の真下・楕円圧縮＋蜜しずく＋速度スリップ警告リング）
+        if (heldBeanIdx >= 0) {
+          const squeeze = 1 + Math.max(0, (grip - 68) * 0.006);
+          ctx.save();
+          ctx.translate(chopX, chopY);
+          // 蜜のツヤしずく（ヌメリ感の視覚化）
+          const dripY = 10 + Math.sin(simTime * 8) * 1.6;
+          ctx.fillStyle = 'rgba(217, 119, 6, 0.72)';
+          ctx.beginPath();
+          ctx.moveTo(0, 7); ctx.bezierCurveTo(3.5, dripY + 2, 3.5, dripY + 6, 0, dripY + 6);
+          ctx.bezierCurveTo(-3.5, dripY + 6, -3.5, dripY + 2, 0, 7); ctx.closePath(); ctx.fill();
+          ctx.scale(squeeze, 1 / squeeze);
+          drawBean(0, 0, chopVx * 0.0018, 1.0);
+          ctx.restore();
+
+          // 急ぎすぎスリップ警告バッジ
+          if (slipMeter > 18) {
+            ctx.save();
+            ctx.fillStyle = '#ffedd5';
+            roundRectPath(ctx, chopX - 28, chopY - 30, 56, 16, 8); ctx.fill();
+            ctx.strokeStyle = '#ea580c'; ctx.lineWidth = 1.4; ctx.stroke();
+            ctx.fillStyle = '#c2410c'; ctx.font = '900 8.8px sans-serif'; ctx.textAlign = 'center';
+            ctx.fillText('ゆっくり!', chopX, chopY - 19);
+            ctx.restore();
+          }
+        }
+
+        // 落下中の物理黒豆
+        for (const pb of physicsBeans) {
+          drawBean(pb.position.x, pb.position.y, pb.angle, 1.0);
+        }
+
+        // 湯のみへ弾き飛ぶ黒豆（高速残像付き！）
+        if (flickBean && !flickBean.splashed) {
+          ctx.save();
+          ctx.strokeStyle = 'rgba(239, 68, 68, 0.45)';
+          ctx.lineWidth = 5;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(flickBean.sx, flickBean.sy);
+          ctx.lineTo(flickBean.x, flickBean.y);
+          ctx.stroke();
+          ctx.restore();
+          drawBean(flickBean.x, flickBean.y, simTime * 24, 1.05);
+        }
+
+        // 4層塗り箸（成功時はスッと外れて3粒の黒豆を見せる）
+        if (state !== 'drama_win') {
+          drawChopsticks();
+        }
+      }
+
+      function drawFXAndBanner() {
+        // 緑茶しぶきパーティクル
+        for (const d of splashDrops) {
+          ctx.save();
+          ctx.fillStyle = d.color;
+          ctx.beginPath(); ctx.arc(d.body.position.x, d.body.position.y, d.r, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = '#365314'; ctx.lineWidth = 1.2; ctx.stroke();
+          ctx.restore();
+        }
+
+        // 和風祝い紙吹雪
+        for (const cf of confettiBodies) {
+          ctx.save();
+          ctx.translate(cf.body.position.x, cf.body.position.y);
+          ctx.rotate(cf.body.angle);
+          ctx.fillStyle = cf.color;
+          ctx.fillRect(-cf.w * 0.5, -cf.h * 0.5, cf.w, cf.h);
+          ctx.strokeStyle = INK; ctx.lineWidth = 1;
+          ctx.strokeRect(-cf.w * 0.5, -cf.h * 0.5, cf.w, cf.h);
+          ctx.restore();
+        }
+
+        // キラキラ星
+        for (const sp of sparkles) {
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, sp.life);
+          ctx.translate(sp.x, sp.y);
+          ctx.fillStyle = sp.color;
+          ctx.beginPath();
+          for (let i = 0; i < 4; i++) {
+            const a = (i * Math.PI) / 2;
+            ctx.lineTo(Math.cos(a) * sp.size * 1.5, Math.sin(a) * sp.size * 1.5);
+            ctx.lineTo(Math.cos(a + Math.PI / 4) * sp.size * 0.45, Math.sin(a + Math.PI / 4) * sp.size * 0.45);
+          }
+          ctx.closePath(); ctx.fill();
+          ctx.restore();
+        }
+
+        // ポップアップ文字
+        for (const p of popups) {
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, Math.min(1, p.life * 1.3));
+          ctx.font = '900 13.5px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3.5;
+          ctx.strokeText(p.text, p.x, p.y);
+          ctx.fillStyle = p.color;
+          ctx.fillText(p.text, p.x, p.y);
+          ctx.restore();
+        }
+
+        // おばあちゃん吹き出し（紙吹雪より前面に描画して常にクッキリ視認！）
+        if (speechTimer > 0 && speechText) {
+          ctx.save();
+          ctx.font = '900 10.5px sans-serif';
+          const tw = Math.min(242, ctx.measureText(speechText).width + 20);
+          const bx = 205 - tw / 2;
+          const by = 66;
+          ctx.fillStyle = state === 'drama_fail' ? '#fee2e2' : (state === 'drama_win' ? '#fef3c7' : '#ffffff');
+          roundRectPath(ctx, bx, by, tw, 24, 12);
+          ctx.fill();
+          ctx.strokeStyle = INK; ctx.lineWidth = 2; ctx.stroke();
+          ctx.fillStyle = state === 'drama_fail' ? '#b91c1c' : INK;
+          ctx.textAlign = 'center';
+          ctx.fillText(speechText, 205, by + 16);
+          ctx.restore();
+        }
+
+        // クライマックス祝福／失敗バナー
+        if (state === 'drama_win' || state === 'drama_fail') {
+          const isWin = state === 'drama_win';
+          const bannerY = 236;
+          ctx.save();
+          ctx.fillStyle = isWin ? '#fef3c7' : '#fee2e2';
+          roundRectPath(ctx, 22, bannerY, 356, 54, 16);
+          ctx.fill();
+          ctx.strokeStyle = INK; ctx.lineWidth = 3; ctx.stroke();
+
+          ctx.fillStyle = isWin ? '#b45309' : '#dc2626';
+          ctx.font = '900 18px sans-serif';
+          ctx.textAlign = 'center';
+          const titleTxt = isWin
+            ? '祝・黒豆三粒完全制覇!!'
+            : (failType === 'teacup' ? 'ピーン!! 熱い緑茶に直撃!!' : (failType === 'drop' ? 'ツルンッ!! テーブル転落!!' : '時間切れ!!'));
+          ctx.fillText(titleTxt, 200, bannerY + 25);
+
+          ctx.fillStyle = INK;
+          ctx.font = '900 11px sans-serif';
+          const subTxt = isWin
+            ? `記録 ${elapsedTime.toFixed(1)}秒！お正月の食卓に雅楽が響き渡る！`
+            : (failType === 'teacup' ? '力みすぎて箸先がクロス！黒豆が音速ダイブ！' : '蜜のヌメリには勝てなかった…');
+          ctx.fillText(subTxt, 200, bannerY + 44);
+          ctx.restore();
+        }
+      }
+
+      function drawHudAndPad() {
+        // 上部HUD
+        ctx.fillStyle = '#ffffff';
+        roundRectPath(ctx, 14, 10, 372, 48, 13); ctx.fill();
+        ctx.strokeStyle = INK; ctx.lineWidth = 2.4; ctx.stroke();
+
+        ctx.fillStyle = INK; ctx.font = '900 12px sans-serif'; ctx.textAlign = 'left';
+        ctx.fillText(`運んだ黒豆：${deliveredCount} / 3粒`, 25, 29);
+
+        ctx.fillStyle = timeLeft < 7 ? '#dc2626' : '#c2410c';
+        ctx.textAlign = 'center';
+        ctx.fillText(`残り ${Math.max(0, timeLeft).toFixed(1)}s`, 204, 29);
+
+        // 3粒進捗アイコン
+        for (let i = 0; i < 3; i++) {
+          ctx.fillStyle = i < deliveredCount ? '#271b2d' : '#e2e8f0';
+          ctx.beginPath(); ctx.ellipse(306 + i * 24, 24, 8, 6, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = INK; ctx.lineWidth = 1.6; ctx.stroke();
+          if (i < deliveredCount) {
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath(); ctx.arc(303 + i * 24, 22, 1.8, 0, Math.PI * 2); ctx.fill();
+          }
+        }
+
+        // 状態ガイドサブ行（勝敗決定時は即座に専用メッセージへ切替）
+        let subCol = '#15803d';
+        let subTxt = '緑の絶妙帯でつまんで→ゆっくり右の朱塗り小鉢へ！';
+        if (state === 'drama_win' || state === 'ended' && failType === '') {
+          subCol = '#b45309';
+          subTxt = '祝・3粒すべて朱塗り小鉢へ金箔付きで完全移送!!';
+        } else if (state === 'drama_fail' || (state === 'ended' && failType !== '')) {
+          subCol = '#dc2626';
+          subTxt = failType === 'teacup' ? '力みすぎて箸先クロス！黒豆が熱い緑茶へダイブ！' : 'あちゃー！蜜のヌメリに完全敗北…';
+        } else if (crossStress > 15) {
+          subCol = '#dc2626';
+          subTxt = '危険！力みすぎ！少し指を上げて力を抜いて！';
+        } else if (heldBeanIdx >= 0 && Math.abs(chopX - BOWL_X) < 42) {
+          subCol = '#0369a1';
+          subTxt = '小鉢の上だ！指を上（青い帯）へ上げてそっと置こう！';
+        } else if (heldBeanIdx >= 0) {
+          subCol = '#15803d';
+          subTxt = '掴んだ！緑の帯を保ったままゆっくり右へ運ぼう！';
+        }
+        ctx.fillStyle = subCol; ctx.font = '900 10.2px sans-serif'; ctx.textAlign = 'left';
+        ctx.fillText(subTxt, 25, 48);
+
+        // 下部1本指複合操作パッド
+        ctx.fillStyle = '#fffdf8';
+        roundRectPath(ctx, PAD_RECT.x, PAD_RECT.y, PAD_RECT.w, PAD_RECT.h, 15); ctx.fill();
+        ctx.strokeStyle = INK; ctx.lineWidth = 2.4; ctx.stroke();
+
+        // 3色の縦力加減バンド
+        ctx.fillStyle = 'rgba(186, 230, 253, 0.36)';
+        roundRectPath(ctx, 26, 388, 348, 28, 8); ctx.fill();
+        ctx.fillStyle = 'rgba(134, 239, 172, 0.45)';
+        ctx.fillRect(26, 416, 348, 36);
+        ctx.fillStyle = 'rgba(254, 202, 202, 0.56)';
+        roundRectPath(ctx, 26, 452, 348, 28, 8); ctx.fill();
+
+        ctx.font = '900 9.4px sans-serif'; ctx.textAlign = 'left';
+        ctx.fillStyle = '#0369a1'; ctx.fillText('上：開く / そっと置く（小鉢の上でココ！）', 34, 405);
+        ctx.fillStyle = '#15803d'; ctx.fillText('中：絶妙つまみ（左右にゆっくり運ぶ）', 34, 437);
+        ctx.fillStyle = '#b91c1c'; ctx.fillText('下：力みすぎNG！（箸先クロス→湯のみへピーン!!）', 34, 470);
+
+        // 親指現在位置パック（4層立体）
+        ctx.fillStyle = 'rgba(43, 30, 22, 0.18)';
+        ctx.beginPath(); ctx.arc(padThumbX + 2, padThumbY + 3, 13, 0, Math.PI * 2); ctx.fill();
+        const thG = ctx.createRadialGradient(padThumbX - 3, padThumbY - 3, 2, padThumbX, padThumbY, 13);
+        thG.addColorStop(0, grip > 75 ? '#fecaca' : (grip >= 36 ? '#bbf7d0' : '#e0f2fe'));
+        thG.addColorStop(1, grip > 75 ? '#ef4444' : (grip >= 36 ? '#22c55e' : '#38bdf8'));
+        ctx.fillStyle = thG;
+        ctx.beginPath(); ctx.arc(padThumbX, padThumbY, 13, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = INK; ctx.lineWidth = 2.2; ctx.stroke();
+        ctx.fillStyle = INK; ctx.font = '900 9px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('箸', padThumbX, padThumbY + 3);
+      }
+
+      // ---------- 更新ループ ----------
+      let lastTime = performance.now();
+
+      function update(rawDt) {
+        if (hitstopTimer > 0) {
+          hitstopTimer -= rawDt;
+          return;
+        }
+        const timeScale = (state === 'drama_win' || state === 'drama_fail') ? 0.30 : 1.0;
+        const dt = rawDt * timeScale;
+        simTime += dt;
+        teacupRock = Math.max(0, teacupRock - rawDt * 2.2);
+        shakeMag = Math.max(0, shakeMag - rawDt * 22);
+        if (speechTimer > 0) speechTimer -= rawDt;
+        creakCooldown = Math.max(0, creakCooldown - rawDt);
+
+        if (engine) Engine.update(engine, dt * 1000);
+
+        for (const b of beans) {
+          if (b.bounce > 0) b.bounce = Math.max(0, b.bounce - rawDt * 3.0);
+        }
+        for (let i = popups.length - 1; i >= 0; i--) {
+          popups[i].y += popups[i].vy * rawDt;
+          popups[i].life -= rawDt * 1.1;
+          if (popups[i].life <= 0) popups.splice(i, 1);
+        }
+        for (let i = sparkles.length - 1; i >= 0; i--) {
+          sparkles[i].x += sparkles[i].vx * dt;
+          sparkles[i].y += sparkles[i].vy * dt;
+          sparkles[i].life -= rawDt * 1.1;
+          if (sparkles[i].life <= 0) sparkles.splice(i, 1);
+        }
+
+        // 弾き飛んだ黒豆の湯のみ直撃放物線
+        if (flickBean && !flickBean.splashed) {
+          flickBean.t += rawDt * 3.8;
+          const p = Math.min(1, flickBean.t);
+          flickBean.x = flickBean.sx + (CUP_X - flickBean.sx) * p;
+          flickBean.y = flickBean.sy + (CUP_Y - 10 - flickBean.sy) * p - Math.sin(p * Math.PI) * 78;
+          if (p >= 1) {
+            flickBean.splashed = true;
+            teacupRock = 1.0;
+            shakeMag = 12;
+            playTeaSplashSE();
+            spawnTeaSplash();
+            addPopup(CUP_X, CUP_Y - 34, 'ポチャンッ!!', '#65a30d');
+          }
+        }
+
+        if (state === 'playing') {
+          elapsedTime += rawDt;
+          timeLeft -= rawDt;
+          if (timeLeft <= 0) {
+            timeLeft = 0;
+            failType = 'timeout';
+            state = 'drama_fail';
+            dramaTimer = 0;
+            playSlipDropSE();
+            speechText = 'おっと時間切れじゃ…';
+            speechTimer = 4.0;
+            return;
+          }
+
+          // お箸の慣性バネ追従
+          const ax = (targetX - chopX) * 18;
+          chopVx = (chopVx + ax * rawDt) * Math.exp(-6.8 * rawDt);
+          chopX = Math.max(66, Math.min(334, chopX + chopVx * rawDt));
+
+          // 握力追従（運搬中は蜜のヌメリでわずかに揺れる）
+          const syrupNudge = heldBeanIdx >= 0 ? Math.sin(simTime * 5.2) * 1.8 : 0;
+          grip += (gripTarget + syrupNudge - grip) * Math.min(1, rawDt * 11);
+
+          // 持ち上げ高さ（絶妙握力でスッと浮く）
+          const liftRatio = Math.max(0, Math.min(1, (grip - 26) / 24));
+          const targetChopY = heldBeanIdx >= 0 ? 250 : (304 - liftRatio * 18);
+          chopY += (targetChopY - chopY) * Math.min(1, rawDt * 11);
+
+          if (heldBeanIdx === -1) {
+            // 小皿の黒豆をつまみに行く判定
+            crossStress = Math.max(0, crossStress - rawDt * 80);
+            slipMeter = 0;
+            if (grip >= 36) {
+              let best = -1;
+              let bestD = 36;
+              for (let i = 0; i < beans.length; i++) {
+                if (beans[i].status !== 'dish') continue;
+                const d = Math.abs(chopX - beans[i].x);
+                if (d < bestD) { bestD = d; best = i; }
+              }
+              if (best >= 0) {
+                if (grip >= 82) {
+                  // 小皿の上でいきなり力みすぎても湯のみへピーン！
+                  triggerTeacupFlick(best);
+                  return;
+                }
+                heldBeanIdx = best;
+                beans[best].status = 'held';
+                playPinchOkSE();
+                addPopup(chopX, chopY - 22, 'キュッ！絶妙！', '#15803d');
+                addSparkles(chopX, chopY, '#4ade80', 6);
+                speechText = 'おっ、そのままゆっくり運ぶんじゃ！';
+                speechTimer = 2.2;
+              }
+            }
+          } else {
+            // 運搬中のシビア物理（力みすぎクロス vs 弱すぎリリース vs 高速慣性スリップ）
+            if (grip > 75) {
+              crossStress += (grip - 72) * 5.2 * rawDt;
+              if (creakCooldown <= 0) {
+                playStrainCreakSE();
+                creakCooldown = 0.16;
+              }
+              if (crossStress >= 100 || grip >= 90) {
+                triggerTeacupFlick(heldBeanIdx);
+                return;
+              }
+            } else {
+              crossStress = Math.max(0, crossStress - rawDt * 68);
+            }
+
+            // 高速移動による水平慣性スリップ
+            const speedExcess = Math.max(0, Math.abs(chopVx) - 160);
+            if (speedExcess > 0) {
+              slipMeter += speedExcess * 0.85 * rawDt;
+            } else {
+              slipMeter = Math.max(0, slipMeter - rawDt * 55);
+            }
+
+            // リリース or スリップ落下判定
+            if (grip < 32 || slipMeter >= 100) {
+              const b = beans[heldBeanIdx];
+              const overBowl = Math.abs(chopX - BOWL_X) <= 44;
+              const overDish = Math.abs(chopX - DISH_X) <= 46;
+
+              if (overBowl) {
+                // 小鉢へ優しく着地成功！
+                const slots = [
+                  { x: BOWL_X - 14, y: BOWL_Y - 5 },
+                  { x: BOWL_X + 14, y: BOWL_Y - 4 },
+                  { x: BOWL_X, y: BOWL_Y + 3 }
+                ];
+                const slot = slots[deliveredCount % 3];
+                b.status = 'bowl';
+                b.x = slot.x;
+                b.y = slot.y;
+                b.bounce = 1.0;
+                heldBeanIdx = -1;
+                deliveredCount += 1;
+                crossStress = 0;
+                slipMeter = 0;
+                playDeliverSE();
+                addPopup(BOWL_X, BOWL_Y - 26, `コトン! (${deliveredCount}/3)`, '#d97706');
+                addSparkles(BOWL_X, BOWL_Y - 8, '#fbbf24', 10);
+                speechText = deliveredCount === 3 ? '見事じゃ！' : `いいぞ！あと${3 - deliveredCount}粒じゃ！`;
+                speechTimer = 2.0;
+
+                if (deliveredCount >= 3) {
+                  triggerWin();
+                  return;
+                }
+              } else if (overDish && slipMeter < 100) {
+                // 小皿へ戻しただけ（やり直しOK）
+                b.status = 'dish';
+                b.x = Math.max(DISH_X - 24, Math.min(DISH_X + 24, chopX));
+                b.y = DISH_Y + (Math.random() - 0.5) * 6;
+                b.bounce = 0.8;
+                heldBeanIdx = -1;
+                slipMistakes += 1;
+                playSlipDropSE();
+                addPopup(chopX, chopY - 16, 'ツルンッ（やり直し）', '#64748b');
+              } else {
+                // テーブルへ転がり落ちた！
+                triggerTableDropFail(heldBeanIdx, chopVx);
+                return;
+              }
+            }
+          }
+
+          updateBGM(rawDt);
+        } else if (state === 'drama_win' || state === 'drama_fail') {
+          dramaTimer += rawDt;
+          const targetZoom = state === 'drama_fail' ? 1.08 : 1.05;
+          camZoom += (targetZoom - camZoom) * Math.min(1, rawDt * 4.5);
+          if (dramaTimer >= 1.9) {
+            finishGame();
+          }
+        }
+      }
+
+      function render() {
+        ctx.save();
+        ctx.scale(SCALE, SCALE);
+
+        const sx = (Math.random() - 0.5) * shakeMag;
+        const sy = (Math.random() - 0.5) * shakeMag;
+        ctx.save();
+        ctx.translate(camFocusX + sx, camFocusY + sy);
+        ctx.scale(camZoom, camZoom);
+        ctx.translate(-camFocusX, -camFocusY);
+
+        drawTatamiAndTable();
+        drawGrandma();
+        drawTeacup();
+        drawDishesAndBeans();
+        ctx.restore();
+
+        drawHudAndPad();
+        drawFXAndBanner();
+        ctx.restore();
+      }
+
+      function loop(now) {
+        const rawDt = Math.min(0.05, (now - lastTime) / 1000);
+        lastTime = now;
+        update(rawDt);
+        render();
+        requestAnimationFrame(loop);
+      }
+
+      window.onGameStart = function () {
+        ensureAudio();
+        resetGame('playing');
+      };
+
+      resetGame('title');
+      requestAnimationFrame(loop);
+    })();
+  </script>
+</body>
+</html>
