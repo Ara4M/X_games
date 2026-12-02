@@ -903,6 +903,60 @@
         });
       }
 
+      // SE8: 窓ガラス粉砕音（高音シャリーン＋破片ノイズ）
+      function playGlassShatterSfx() {
+        const ac = unlockAudio();
+        if (!ac || isMuted) return;
+        const now = ac.currentTime;
+        if (noiseBuf) {
+          const src = ac.createBufferSource();
+          src.buffer = noiseBuf;
+          const hp = ac.createBiquadFilter();
+          hp.type = 'highpass';
+          hp.frequency.value = 3400;
+          const g = ac.createGain();
+          g.gain.setValueAtTime(0.26, now);
+          g.gain.exponentialRampToValueAtTime(0.001, now + 0.42);
+          src.connect(hp);
+          hp.connect(g);
+          g.connect(masterGain);
+          src.start(now);
+          src.stop(now + 0.45);
+        }
+        [2400, 3150, 4200, 5100, 3700].forEach((f, i) => {
+          const osc = ac.createOscillator();
+          const g = ac.createGain();
+          osc.type = 'triangle';
+          const t = now + i * 0.022;
+          osc.frequency.setValueAtTime(f, t);
+          osc.frequency.exponentialRampToValueAtTime(f * 0.72, t + 0.16);
+          g.gain.setValueAtTime(0.08, t);
+          g.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
+          osc.connect(g);
+          g.connect(masterGain);
+          osc.start(t);
+          osc.stop(t + 0.19);
+        });
+      }
+
+      // SE9: 地面バウンド＆コンクリ滑走音
+      function playGroundBounceSfx(strength = 1.0) {
+        const ac = unlockAudio();
+        if (!ac || isMuted) return;
+        const now = ac.currentTime;
+        const osc = ac.createOscillator();
+        const g = ac.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(115, now);
+        osc.frequency.exponentialRampToValueAtTime(32, now + 0.14);
+        g.gain.setValueAtTime(Math.min(0.28, 0.14 + strength * 0.12), now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+        osc.connect(g);
+        g.connect(masterGain);
+        osc.start(now);
+        osc.stop(now + 0.17);
+      }
+
       // =========================================================
       // Three.js 3D満員電車シーン構築（Phase B：3D風圧線＋乗客連動傾き＋火花！）
       // =========================================================
@@ -922,6 +976,12 @@
       let outsideStripes = [];
       let windStreaks = [];
       let flyingPapers = [];
+      let ejectGroup = null;
+      let ejectTrainMesh = null;
+      let ejectLamps = [];
+      let ejectBuildings = [];
+      let ejectMarkers = [];
+      let glassShards = [];
       let alarmLightL = null;
       let alarmLightR = null;
       let faceMat = null;
@@ -1223,6 +1283,114 @@
             flyingPapers.push({ mesh: p, vx: 0, vy: 0, vz: 0, rx: 0, ry: 0 });
           }
 
+          // =========================================================
+          // 車外射出・リアル弾道フライト用3Dワールド（線路・電車外観・街灯・夜景ビル・ガラス破片）
+          // =========================================================
+          ejectGroup = new THREE.Group();
+          ejectGroup.visible = false;
+          scene.add(ejectGroup);
+
+          // 夜景のアスファルト地面＆線路バラスト
+          const outdoorGround = new THREE.Mesh(
+            new THREE.PlaneGeometry(240, 120),
+            new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.9 })
+          );
+          outdoorGround.rotation.x = -Math.PI / 2;
+          outdoorGround.position.set(0, 0, 0);
+          ejectGroup.add(outdoorGround);
+
+          // 線路の2本レール（奥側 z = -5）
+          const railSteelMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.85, roughness: 0.25 });
+          [-4.2, -5.8].forEach((rz) => {
+            const rMesh = new THREE.Mesh(new THREE.BoxGeometry(220, 0.14, 0.16), railSteelMat);
+            rMesh.position.set(0, 0.08, rz);
+            ejectGroup.add(rMesh);
+          });
+
+          // 距離感を作る地面の白線マーカー（スクロール再利用）
+          ejectMarkers = [];
+          const stripeMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.55 });
+          for (let i = 0; i < 28; i++) {
+            const mk = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.03, 4.4), stripeMat);
+            mk.position.set(-20 + i * 4.5, 0.02, 0.2);
+            ejectGroup.add(mk);
+            ejectMarkers.push(mk);
+          }
+
+          // 外観3D電車（突き破った窓付き・線路沿いを走り去る！）
+          ejectTrainMesh = new THREE.Group();
+          const trainBody = new THREE.Mesh(
+            new THREE.BoxGeometry(26, 3.4, 2.8),
+            new THREE.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.45, roughness: 0.35 })
+          );
+          trainBody.position.y = 2.0;
+          ejectTrainMesh.add(trainBody);
+          // 路線カラー帯（緑＆青の通勤電車ライン）
+          const trainBand = new THREE.Mesh(
+            new THREE.BoxGeometry(26.05, 0.45, 2.86),
+            new THREE.MeshBasicMaterial({ color: 0x22c55e })
+          );
+          trainBand.position.y = 1.35;
+          ejectTrainMesh.add(trainBand);
+          // 光る車窓列（中央1枚だけ真っ黒に割れた表現）
+          for (let wx = -10; wx <= 10; wx += 2.5) {
+            const isBroken = Math.abs(wx) < 0.5;
+            const win = new THREE.Mesh(
+              new THREE.BoxGeometry(1.75, 1.1, 2.9),
+              new THREE.MeshBasicMaterial({ color: isBroken ? 0x090d16 : 0xfef08a })
+            );
+            win.position.set(wx, 2.45, 0);
+            ejectTrainMesh.add(win);
+          }
+          ejectTrainMesh.position.set(0, 0, -5.0);
+          ejectGroup.add(ejectTrainMesh);
+
+          // 街灯ポール群（リアルなスピード感！）
+          ejectLamps = [];
+          const poleMat = new THREE.MeshStandardMaterial({ color: 0x475569, metalness: 0.6 });
+          const bulbMat = new THREE.MeshBasicMaterial({ color: 0xfde047 });
+          for (let i = 0; i < 14; i++) {
+            const lg = new THREE.Group();
+            const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.1, 5.2, 8), poleMat);
+            pole.position.y = 2.6;
+            lg.add(pole);
+            const bulb = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.16, 0.3), bulbMat);
+            bulb.position.set(0, 5.2, 0.35);
+            lg.add(bulb);
+            lg.position.set(-15 + i * 9, 0, -2.5);
+            ejectGroup.add(lg);
+            ejectLamps.push(lg);
+          }
+
+          // 遠景の夜景ビル群（パララックスで流れる！）
+          ejectBuildings = [];
+          for (let i = 0; i < 18; i++) {
+            const bh = 8 + (i % 5) * 4.5;
+            const bw = 3.8 + (i % 3) * 1.8;
+            const bm = new THREE.Mesh(
+              new THREE.BoxGeometry(bw, bh, 4),
+              new THREE.MeshStandardMaterial({ color: 0x0f172a, emissive: 0x1e293b, emissiveIntensity: 0.35 })
+            );
+            bm.position.set(-30 + i * 8, bh / 2, -16 - (i % 3) * 5);
+            // 屋上の航空障害灯
+            const redTop = new THREE.Mesh(new THREE.SphereGeometry(0.22, 8, 8), new THREE.MeshBasicMaterial({ color: 0xef4444 }));
+            redTop.position.set(0, bh / 2 + 0.2, 0);
+            bm.add(redTop);
+            ejectGroup.add(bm);
+            ejectBuildings.push(bm);
+          }
+
+          // 32枚のキラキラ飛散する3D窓ガラス破片！
+          glassShards = [];
+          const shardGeo = new THREE.ConeGeometry(0.18, 0.32, 3);
+          const shardMat = new THREE.MeshBasicMaterial({ color: 0xbae6fd, transparent: true, opacity: 0.85 });
+          for (let i = 0; i < 32; i++) {
+            const sh = new THREE.Mesh(shardGeo, shardMat);
+            sh.visible = false;
+            scene.add(sh);
+            glassShards.push({ mesh: sh, vx: 0, vy: 0, vz: 0, rx: 0, ry: 0 });
+          }
+
           webglReady = true;
         } catch (err) {
           console.error('Three.js init error:', err);
@@ -1289,6 +1457,131 @@
       let hudParticles = [];
       let hudPopups = [];
       let shockwaves = [];
+
+      // リアル弾道射出データ（耐えられなかったGから初速・放物線飛距離・バウンドを計算）
+      let ejectData = null;
+      let ejectPlaybackTime = 0;
+      let ejectTotalPlayback = 2.6;
+      let ejectBounceIndex = 0;
+      let ejectCurrentDistM = 0;
+      let ejectCurrentKmh = 0;
+      let ejectCurrentAltM = 2.0;
+      let ejectStopped = false;
+
+      function formatDistanceMeters(m) {
+        if (m >= 1000) return `${(m / 1000).toFixed(2)} km`;
+        return `${m.toFixed(1)} m`;
+      }
+
+      function getLandingSpotText(distM) {
+        if (distM < 8) return 'ホームの黄色い点字ブロックへ転がり落ちた';
+        if (distM < 25) return 'ホームのベンチを飛び越えて売店前に着弾';
+        if (distM < 80) return '改札機を飛び越えて駅前ロータリーへ滑走';
+        if (distM < 250) return '駅前のコンビニ駐車場まで窓から直行着弾';
+        if (distM < 700) return '高架下を飛び越えて2ブロック先の公園へ着弾';
+        if (distM < 1500) return 'なんと隣の駅ホームまで空中直接出社';
+        return '音速突破で川を飛び越え2駅先へ緊急着陸';
+      }
+
+      /**
+       * 耐えられなかった瞬間のGから、空気抵抗＋地面バウンド＋コンクリ滑走を含む
+       * リアル寄りの2D弾道軌跡を事前物理計算する。
+       */
+      function simulateBallisticEjection(failG) {
+        const gAcc = 9.80665;
+        // 踏ん張り崩壊時の横加速度 a = failG * g を約0.58秒受けて窓を突き破る初速（リアル寄り！）
+        // 1G -> 20.5 km/h (~4m), 3G -> 61 km/h (~27m), 9G -> 184 km/h (~160m), 25G -> 512 km/h (~650m)
+        const v0 = Math.max(4.5, failG * gAcc * 0.58);
+        const launchKmh = v0 * 3.6;
+        const launchAngle = 24 * (Math.PI / 180);
+
+        let x = 0;
+        let y = 2.0; // 電車の窓の高さ約2.0mから射出
+        let vx = v0 * Math.cos(launchAngle);
+        let vy = v0 * Math.sin(launchAngle);
+
+        const kd = 0.0042; // 人体クラスの空気抵抗係数 (F_drag / m = kd * v^2)
+        const mu = 0.78;   // アスファルト上のスーツ滑走摩擦係数
+        const step = 0.01;
+        const samples = [{ t: 0, x, y, vx, vy, speed: v0 }];
+        const bounces = [];
+        let maxAlt = y;
+        let t = 0;
+
+        for (let i = 0; i < 4000; i++) {
+          t += step;
+          if (y > 0.001 || vy > 0) {
+            const spd = Math.hypot(vx, vy);
+            const drag = kd * spd;
+            const ax = -drag * vx;
+            const ay = -gAcc - drag * vy;
+            vx += ax * step;
+            vy += ay * step;
+            x += vx * step;
+            y += vy * step;
+            if (y > maxAlt) maxAlt = y;
+
+            if (y <= 0) {
+              y = 0;
+              if (Math.abs(vy) > 2.2) {
+                bounces.push({ t, x, strength: Math.min(1.2, Math.abs(vy) / 14) });
+                vy = -vy * 0.42;
+                vx = vx * 0.74;
+              } else {
+                bounces.push({ t, x, strength: 0.4 });
+                vy = 0;
+              }
+            }
+          } else {
+            // 地面コンクリ滑走減速
+            const decel = mu * gAcc;
+            vx = Math.max(0, vx - decel * step);
+            x += vx * step;
+            if (vx <= 0.15) {
+              vx = 0;
+              samples.push({ t, x, y: 0, vx: 0, vy: 0, speed: 0 });
+              break;
+            }
+          }
+          if (i % 2 === 0) {
+            samples.push({ t, x, y, vx, vy, speed: Math.hypot(vx, vy) });
+          }
+        }
+
+        const totalPhysTime = Math.max(0.4, t);
+        return {
+          failG,
+          launchMs: v0,
+          launchKmh,
+          totalDistM: x,
+          maxAltM: maxAlt,
+          totalPhysTime,
+          samples,
+          bounces,
+          landingSpot: getLandingSpotText(x)
+        };
+      }
+
+      function sampleEjectionAt(data, physT) {
+        const arr = data.samples;
+        if (physT <= 0) return arr[0];
+        if (physT >= data.totalPhysTime) return arr[arr.length - 1];
+        // 線形補間
+        const approxIdx = Math.min(arr.length - 2, Math.floor((physT / data.totalPhysTime) * (arr.length - 1)));
+        let idx = approxIdx;
+        while (idx < arr.length - 2 && arr[idx + 1].t < physT) idx++;
+        while (idx > 0 && arr[idx].t > physT) idx--;
+        const a = arr[idx];
+        const b = arr[idx + 1];
+        const u = Math.max(0, Math.min(1, (physT - a.t) / Math.max(0.0001, b.t - a.t)));
+        return {
+          x: a.x + (b.x - a.x) * u,
+          y: a.y + (b.y - a.y) * u,
+          vx: a.vx + (b.vx - a.vx) * u,
+          vy: a.vy + (b.vy - a.vy) * u,
+          speed: a.speed + (b.speed - a.speed) * u
+        };
+      }
 
       function getComboMult() {
         return 1.0 + comboLevel * 1.0;
@@ -1374,29 +1667,64 @@
         phase = 'wipeout';
         dramaTimer = 0;
         bgmPlaying = false;
+        playGlassShatterSfx();
         playWipeoutSfx();
         setFaceMood('panic');
 
-        timeScale = 0.22;
-        slowMoTimer = 1.4;
-        targetZoom = 1.24;
+        // 耐えられなかったGからリアル弾道（初速・飛距離・バウンド・滑走）を計算！
+        const failG = Math.max(0.8, Math.abs(currentG), maxSurvivedG * 0.85);
+        ejectData = simulateBallisticEjection(failG);
+        ejectPlaybackTime = 0;
+        ejectTotalPlayback = Math.min(2.7, Math.max(1.85, 1.65 + Math.log10(1 + ejectData.totalDistM) * 0.42));
+        ejectBounceIndex = 0;
+        ejectCurrentDistM = 0;
+        ejectCurrentKmh = ejectData.launchKmh;
+        ejectCurrentAltM = 2.0;
+        ejectStopped = false;
+
+        timeScale = 0.35;
+        slowMoTimer = 0.45;
+        targetZoom = 1.12;
         screenShake = 26;
-        flashAlpha = 0.72;
-        flashColor = '#ef4444';
+        flashAlpha = 0.78;
+        flashColor = '#e0f2fe';
 
-        spawnShockwave(W / 2, H * 0.56, 215, '#ef4444');
-        spawnHudParticles(W / 2, H * 0.56, 46, ['#ef4444', '#fde047', '#ffffff', '#38bdf8'], 90, 410);
+        spawnShockwave(W / 2, H * 0.5, 220, '#38bdf8');
+        spawnShockwave(W / 2, H * 0.5, 150, '#fde047');
+        spawnHudParticles(W / 2, H * 0.5, 48, ['#bae6fd', '#ffffff', '#fde047', '#ef4444'], 100, 420);
 
-        const dir = tiltAngle >= 0 ? 1 : -1;
-        flyingPapers.forEach((fp) => {
-          fp.mesh.visible = true;
-          fp.mesh.position.set(salaryman.position.x, 1.5, 0.3);
-          fp.vx = dir * (2.5 + Math.random() * 4.5) + (Math.random() - 0.5) * 2;
-          fp.vy = 2.0 + Math.random() * 3.8;
-          fp.vz = (Math.random() - 0.5) * 4.0;
-          fp.rx = (Math.random() - 0.5) * 14;
-          fp.ry = (Math.random() - 0.5) * 14;
-        });
+        // 3Dシーンを「車内」から「窓突き破り・車外射出ワールド」へシームレス切替！
+        if (webglReady && carGroup && ejectGroup && salaryman) {
+          carGroup.visible = false;
+          outsideStripes.forEach((m) => { m.visible = false; });
+          ejectGroup.visible = true;
+          ejectGroup.add(salaryman);
+          salaryman.position.set(0, 2.2, -2.8);
+          salaryman.rotation.set(0, 0, 0);
+          ejectTrainMesh.position.set(0, 0, -5.0);
+
+          // 割れた窓ガラス破片32枚を爆散！
+          glassShards.forEach((sh) => {
+            sh.mesh.visible = true;
+            sh.mesh.position.set((Math.random() - 0.5) * 1.4, 2.2 + (Math.random() - 0.5) * 0.9, -3.5);
+            sh.vx = 4.0 + Math.random() * 10.0;
+            sh.vy = 1.5 + Math.random() * 5.5;
+            sh.vz = 2.0 + Math.random() * 6.0;
+            sh.rx = (Math.random() - 0.5) * 18;
+            sh.ry = (Math.random() - 0.5) * 18;
+          });
+
+          // 3D書類20枚も車外へ吹っ飛ぶ！
+          flyingPapers.forEach((fp) => {
+            fp.mesh.visible = true;
+            fp.mesh.position.set((Math.random() - 0.5) * 1.2, 2.1, -2.8);
+            fp.vx = 2.0 + Math.random() * 6.5;
+            fp.vy = 1.5 + Math.random() * 4.5;
+            fp.vz = 1.0 + Math.random() * 4.0;
+            fp.rx = (Math.random() - 0.5) * 14;
+            fp.ry = (Math.random() - 0.5) * 14;
+          });
+        }
       }
 
       function triggerClear() {
@@ -1464,12 +1792,21 @@
         }
 
         const evalRes = evaluateRank(maxSurvivedG, elapsed);
-        const scoreText = `最大 ${maxSurvivedG.toFixed(1)}G（${elapsed.toFixed(1)}s）`;
-        const shareMsg =
-          maxSurvivedG < 1.8
-            ? `称号【${evalRes.rank}】獲得！つり革なし満員電車で発車${elapsed.toFixed(1)}秒（${maxSurvivedG.toFixed(1)}G）で他人の膝へ吹っ飛びました🚃💀`
-            : `称号【${evalRes.rank}】獲得！つり革なし満員電車で ${maxSurvivedG.toFixed(1)}G（${elapsed.toFixed(1)}秒 / 最大x${maxComboMult.toFixed(0)}）に耐え抜きました🚃🔥 これ超えられる人いる？`;
+        if (ejectData) {
+          const distStr = formatDistanceMeters(ejectData.totalDistM);
+          const kmhStr = `${Math.round(ejectData.launchKmh)} km/h`;
+          const scoreText = `飛距離 ${distStr}（${ejectData.failG.toFixed(1)}G）`;
+          const commentText = `初速 ${kmhStr} で窓を突き破り、${ejectData.landingSpot}！（耐えた時間：${elapsed.toFixed(1)}秒）`;
+          const shareMsg =
+            ejectData.failG < 1.8
+              ? `称号【${evalRes.rank}】獲得！つり革なし満員電車で発車${elapsed.toFixed(1)}秒（${ejectData.failG.toFixed(1)}G）で耐えきれず、初速${kmhStr}で車外へ${distStr}吹っ飛びました🚃💥`
+              : `称号【${evalRes.rank}】獲得！${ejectData.failG.toFixed(1)}Gに耐えきれず初速${kmhStr}で電車の窓から射出→${distStr}飛んで${ejectData.landingSpot}🚃🚀 これ超えられる人いる？`;
+          showResult(scoreText, commentText, shareMsg, evalRes.rank);
+          return;
+        }
 
+        const scoreText = `完走 ${maxSurvivedG.toFixed(1)}G（${elapsed.toFixed(1)}s）`;
+        const shareMsg = `称号【${evalRes.rank}】獲得！つり革なし満員電車で ${maxSurvivedG.toFixed(1)}G（${elapsed.toFixed(1)}秒 / 最大x${maxComboMult.toFixed(0)}）を終点まで仁王立ち完走しました🚃👑`;
         showResult(scoreText, evalRes.comment, shareMsg, evalRes.rank);
       }
 
@@ -1655,28 +1992,120 @@
           }
         } else if (phase === 'wipeout') {
           dramaTimer += dt;
-          const dir = tiltAngle >= 0 ? 1 : -1;
-          tiltAngle += dir * 2.1 * simDt;
-          if (salaryman) {
-            salaryman.position.x += dir * 3.8 * simDt;
-            salaryman.position.y = Math.max(0, salaryman.position.y + (1.15 - dramaTimer * 2.2) * simDt);
+          ejectPlaybackTime += dt;
+
+          // 最初の0.35秒は窓ガラス粉砕スローモ、その後リアル弾道タイムラインを滑らかに再生！
+          const slowHead = 0.35;
+          let physT = 0;
+          if (ejectData) {
+            if (ejectPlaybackTime <= slowHead) {
+              physT = (ejectPlaybackTime / slowHead) * Math.min(0.14, ejectData.totalPhysTime * 0.1);
+            } else {
+              const frac = Math.min(1, (ejectPlaybackTime - slowHead) / Math.max(0.5, ejectTotalPlayback - slowHead));
+              const startT = Math.min(0.14, ejectData.totalPhysTime * 0.1);
+              physT = startT + (ejectData.totalPhysTime - startT) * frac;
+            }
+
+            const prevDist = ejectCurrentDistM;
+            const st = sampleEjectionAt(ejectData, physT);
+            ejectCurrentDistM = st.x;
+            ejectCurrentAltM = st.y;
+            ejectCurrentKmh = st.speed * 3.6;
+            const deltaDist = Math.max(0, ejectCurrentDistM - prevDist);
+
+            // バウンド発生チェック（地面激突SE＋火花＋シェイク！）
+            while (ejectBounceIndex < ejectData.bounces.length && physT >= ejectData.bounces[ejectBounceIndex].t) {
+              const b = ejectData.bounces[ejectBounceIndex];
+              ejectBounceIndex += 1;
+              playGroundBounceSfx(b.strength);
+              screenShake = Math.max(screenShake, 10 + b.strength * 10);
+              spawnShockwave(W / 2, H * 0.68, 95 + b.strength * 55, '#fde047');
+              spawnHudParticles(W / 2, H * 0.68, 16, ['#fde047', '#fb923c', '#94a3b8', '#ffffff'], 60, 240);
+            }
+
+            // 3Dサラリーマンの位置（X=0付近でカメラが追跡し、周囲の線路・街灯・ビルが猛スピードで後ろへ流れる！）
+            if (salaryman) {
+              const visualAlt = Math.min(9.5, 0.35 + Math.log1p(st.y) * 2.1);
+              const outZ = Math.min(0.4, -2.8 + Math.min(1, ejectPlaybackTime / 0.55) * 3.2);
+              salaryman.position.set(0, visualAlt, outZ);
+              const spinRate = Math.min(14, 2.2 + st.speed * 0.12);
+              if (st.y > 0.05) {
+                salaryman.rotation.z -= spinRate * dt;
+                salaryman.rotation.x += spinRate * 0.45 * dt;
+              } else if (st.speed > 0.3) {
+                // 地面滑走中：うつ伏せスライディング＋コンクリ火花！
+                salaryman.rotation.z = -Math.PI / 2;
+                salaryman.rotation.x = 0.2;
+                if (Math.random() < 0.75) {
+                  spawnHudParticles(W / 2 - 20, H * 0.71, 2, ['#fde047', '#fb923c', '#cbd5e1'], 40, 150);
+                }
+              } else {
+                salaryman.rotation.z = -Math.PI / 2;
+              }
+            }
+
+            // 周囲の3D線路マーカー・街灯・ビル・遠ざかる電車を実移動距離に連動スクロール！
+            const visualShift = Math.min(8.0, deltaDist * 0.95);
+            if (ejectTrainMesh) {
+              ejectTrainMesh.position.x -= visualShift * 1.1 + dt * 5.5;
+            }
+            ejectMarkers.forEach((mk) => {
+              mk.position.x -= visualShift;
+              if (mk.position.x < -30) mk.position.x += 28 * 4.5;
+            });
+            ejectLamps.forEach((lg) => {
+              lg.position.x -= visualShift;
+              if (lg.position.x < -28) lg.position.x += 14 * 9;
+            });
+            ejectBuildings.forEach((bm) => {
+              bm.position.x -= visualShift * 0.35;
+              if (bm.position.x < -44) bm.position.x += 18 * 8;
+            });
+
+            // 窓ガラス破片＆書類の物理更新
+            glassShards.forEach((sh) => {
+              sh.mesh.position.x += (sh.vx - visualShift * 18) * simDt;
+              sh.mesh.position.y = Math.max(0.05, sh.mesh.position.y + sh.vy * simDt);
+              sh.mesh.position.z += sh.vz * simDt;
+              sh.vy -= 9.5 * simDt;
+              sh.mesh.rotation.x += sh.rx * simDt;
+              sh.mesh.rotation.y += sh.ry * simDt;
+            });
+            flyingPapers.forEach((fp) => {
+              fp.mesh.position.x += (fp.vx - visualShift * 15) * simDt;
+              fp.mesh.position.y = Math.max(0.08, fp.mesh.position.y + fp.vy * simDt);
+              fp.mesh.position.z += fp.vz * simDt;
+              fp.vy -= 4.2 * simDt;
+              fp.mesh.rotation.x += fp.rx * simDt;
+              fp.mesh.rotation.y += fp.ry * simDt;
+            });
+
+            if (ejectPlaybackTime >= ejectTotalPlayback && !ejectStopped) {
+              ejectStopped = true;
+              ejectCurrentDistM = ejectData.totalDistM;
+              ejectCurrentKmh = 0;
+              ejectCurrentAltM = 0;
+              spawnPopup(W / 2, H * 0.44, `📍 ${formatDistanceMeters(ejectData.totalDistM)} 滑走停止!!`, '#fde047', 22);
+            }
           }
-          flyingPapers.forEach((fp) => {
-            fp.mesh.position.x += fp.vx * simDt;
-            fp.mesh.position.y += fp.vy * simDt;
-            fp.mesh.position.z += fp.vz * simDt;
-            fp.vy -= 5.5 * simDt;
-            fp.mesh.rotation.x += fp.rx * simDt;
-            fp.mesh.rotation.y += fp.ry * simDt;
-          });
-          if (dramaTimer >= 1.4) finalizeResult();
+
+          if (ejectPlaybackTime >= ejectTotalPlayback + 0.65) finalizeResult();
         } else if (phase === 'clear') {
           dramaTimer += dt;
           if (dramaTimer >= 1.35) finalizeResult();
         }
 
         // 3Dオブジェクト更新
-        if (webglReady) {
+        if (webglReady && phase === 'wipeout') {
+          // 車外追跡カメラ（窓突き破り〜夜景の放物線フライト＆地面バウンドを横からダイナミック追従！）
+          const sy = salaryman ? salaryman.position.y : 1.5;
+          const shx = screenShake > 0.2 ? (Math.random() - 0.5) * screenShake * 0.018 : 0;
+          const shy = screenShake > 0.2 ? (Math.random() - 0.5) * screenShake * 0.018 : 0;
+          camera.fov += (60 - camera.fov) * Math.min(1, dt * 7);
+          camera.updateProjectionMatrix();
+          camera.position.set(-3.4 + shx, 2.4 + sy * 0.52 + shy, 7.8 + sy * 0.42);
+          camera.lookAt(1.2, Math.max(0.8, sy * 0.72), -0.8);
+        } else if (webglReady) {
           const absG = Math.abs(currentG);
           const nowSec = performance.now() / 1000;
 
@@ -1790,7 +2219,57 @@
           ctx.fillRect(0, 0, W, H);
         }
 
-        // 上部25%：視認専用・緊張感HUD
+        // 上部25%：プレイ中は緊張感HUD、車外射出中はリアル弾道テレメトリHUDへ切替！
+        if (phase === 'wipeout' && ejectData) {
+          ctx.save();
+          ctx.fillStyle = 'rgba(18, 7, 14, 0.88)';
+          roundRect(12, 10, W - 24, 96, 14);
+          ctx.fill();
+          ctx.strokeStyle = '#ef4444';
+          ctx.lineWidth = 2.4;
+          ctx.stroke();
+
+          ctx.textAlign = 'left';
+          ctx.fillStyle = '#fda4af';
+          ctx.font = '900 11px sans-serif';
+          ctx.fillText(`💥 窓ガラス突破・車外射出（${ejectData.failG.toFixed(1)}G）`, 24, 29);
+
+          ctx.fillStyle = '#fde047';
+          ctx.font = '900 26px sans-serif';
+          ctx.fillText(`飛距離 ${formatDistanceMeters(ejectCurrentDistM)}`, 24, 60);
+
+          ctx.textAlign = 'right';
+          ctx.fillStyle = '#94a3b8';
+          ctx.font = 'bold 10.5px sans-serif';
+          ctx.fillText(`初速 ${Math.round(ejectData.launchKmh)} km/h`, W - 24, 29);
+          ctx.fillStyle = ejectCurrentKmh > 100 ? '#f43f5e' : '#38bdf8';
+          ctx.font = '900 20px sans-serif';
+          ctx.fillText(`${Math.round(ejectCurrentKmh)} km/h`, W - 24, 58);
+
+          // 弾道進捗バー（発射〜着弾停止まで）
+          const distProg = Math.min(1, ejectCurrentDistM / Math.max(0.1, ejectData.totalDistM));
+          ctx.textAlign = 'left';
+          ctx.fillStyle = '#e2e8f0';
+          ctx.font = 'bold 10.5px sans-serif';
+          ctx.fillText(
+            ejectStopped ? `📍 ${ejectData.landingSpot}！` : `高度 ${ejectCurrentAltM.toFixed(1)}m / 空気抵抗＋路面滑走計算中…`,
+            24,
+            78
+          );
+          ctx.fillStyle = 'rgba(255,255,255,0.12)';
+          roundRect(24, 85, W - 48, 10, 5);
+          ctx.fill();
+          const eGrad = ctx.createLinearGradient(24, 0, W - 24, 0);
+          eGrad.addColorStop(0, '#38bdf8');
+          eGrad.addColorStop(0.5, '#fbbf24');
+          eGrad.addColorStop(1, '#ef4444');
+          ctx.fillStyle = eGrad;
+          if (distProg > 0.01) {
+            roundRect(24, 85, (W - 48) * distProg, 10, 5);
+            ctx.fill();
+          }
+          ctx.restore();
+        } else {
         ctx.fillStyle = 'rgba(7, 12, 24, 0.86)';
         roundRect(12, 10, W - 24, 94, 14);
         ctx.fill();
@@ -1865,6 +2344,7 @@
         if (prog > 0.01) {
           roundRect(24, 80, (W - 48) * prog, 11, 6);
           ctx.fill();
+        }
         }
 
         // Phase B：視認性抜群の電光掲示板風・急カーブ予告＆リアルタイム横G方向バー！
@@ -1988,24 +2468,47 @@
           ctx.restore();
         });
 
-        if (phase === 'wipeout') {
-          ctx.save();
-          ctx.shadowColor = '#ef4444';
-          ctx.shadowBlur = 24;
-          ctx.fillStyle = 'rgba(127, 29, 29, 0.9)';
-          roundRect(30, 152, W - 60, 82, 16);
-          ctx.fill();
-          ctx.strokeStyle = '#fde047';
-          ctx.lineWidth = 3.2;
-          ctx.stroke();
-          ctx.textAlign = 'center';
-          ctx.fillStyle = '#fde047';
-          ctx.font = '900 28px sans-serif';
-          ctx.fillText('💥 つり革なしの末路!!', W / 2, 198);
-          ctx.fillStyle = '#fecaca';
-          ctx.font = 'bold 12px sans-serif';
-          ctx.fillText(`SLOW MOTION WIPEOUT (${maxSurvivedG.toFixed(1)}G)`, W / 2, 222);
-          ctx.restore();
+        if (phase === 'wipeout' && ejectData) {
+          // 射出直後の0.8秒間だけ大きく「車外射出!!」インパクトバナーを表示（その後は飛翔する3Dサラリーマンが見やすいよう下部へ）
+          if (ejectPlaybackTime < 0.85) {
+            ctx.save();
+            ctx.shadowColor = '#ef4444';
+            ctx.shadowBlur = 22;
+            ctx.fillStyle = 'rgba(127, 29, 29, 0.88)';
+            roundRect(30, 122, W - 60, 68, 14);
+            ctx.fill();
+            ctx.strokeStyle = '#fde047';
+            ctx.lineWidth = 3;
+            ctx.stroke();
+            ctx.textAlign = 'center';
+            ctx.fillStyle = '#fde047';
+            ctx.font = '900 25px sans-serif';
+            ctx.fillText('💥 窓突き破り射出!!', W / 2, 160);
+            ctx.fillStyle = '#bae6fd';
+            ctx.font = '900 12px sans-serif';
+            ctx.fillText(`初速 ${Math.round(ejectData.launchKmh)} km/h / ${ejectData.failG.toFixed(1)}G`, W / 2, 180);
+            ctx.restore();
+          } else {
+            // 飛行中・着弾時の下部リアルタイム距離プレート
+            ctx.save();
+            ctx.fillStyle = 'rgba(7, 12, 24, 0.84)';
+            roundRect(36, 434, W - 72, 46, 12);
+            ctx.fill();
+            ctx.strokeStyle = ejectStopped ? '#4ade80' : '#fbbf24';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+            ctx.textAlign = 'center';
+            ctx.fillStyle = ejectStopped ? '#4ade80' : '#fde047';
+            ctx.font = '900 15px sans-serif';
+            ctx.fillText(
+              ejectStopped
+                ? `🏁 最終飛距離 ${formatDistanceMeters(ejectData.totalDistM)}！`
+                : `💨 空中フライト中… ${Math.round(ejectCurrentKmh)} km/h`,
+              W / 2,
+              462
+            );
+            ctx.restore();
+          }
         } else if (phase === 'clear') {
           ctx.save();
           ctx.shadowColor = '#4ade80';
@@ -2090,11 +2593,24 @@
         hudPopups = [];
         shockwaves = [];
 
-        if (salaryman) {
+        ejectData = null;
+        ejectPlaybackTime = 0;
+        ejectBounceIndex = 0;
+        ejectCurrentDistM = 0;
+        ejectCurrentKmh = 0;
+        ejectCurrentAltM = 2.0;
+        ejectStopped = false;
+
+        if (carGroup && ejectGroup && salaryman) {
+          carGroup.visible = true;
+          ejectGroup.visible = false;
+          outsideStripes.forEach((m) => { m.visible = true; });
+          carGroup.add(salaryman);
           salaryman.position.set(0, 0, 0.25);
           salaryman.rotation.set(0, 0, 0);
         }
         flyingPapers.forEach((fp) => { fp.mesh.visible = false; });
+        glassShards.forEach((sh) => { sh.mesh.visible = false; });
 
         bgmPlaying = true;
         bgmStep = 0;
