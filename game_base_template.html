@@ -207,6 +207,24 @@
       margin-bottom: 6px;
     }
 
+    .result-rank-badge {
+      display: inline-block;
+      margin: 0 0 8px;
+      padding: 5px 14px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, rgba(251, 191, 36, 0.22), rgba(244, 63, 94, 0.22));
+      border: 1px solid rgba(251, 191, 36, 0.55);
+      color: #fef08a;
+      font-size: 0.86rem;
+      font-weight: 900;
+      letter-spacing: 0.03em;
+      box-shadow: 0 0 14px rgba(251, 191, 36, 0.25);
+    }
+
+    .result-rank-badge.hidden {
+      display: none;
+    }
+
     .result-score {
       font-size: clamp(2rem, 8vw, 2.7rem);
       font-weight: 900;
@@ -387,6 +405,7 @@
       <section class="overlay hidden" id="resultOverlay" aria-label="リザルト画面">
         <div class="overlay-card">
           <div class="result-label">RESULT</div>
+          <div class="result-rank-badge hidden" id="resultRank"></div>
           <p class="result-score" id="resultScore">0</p>
           <p class="result-comment" id="resultComment">おつかれさま！</p>
           <div class="btn-stack">
@@ -485,26 +504,39 @@
 
     /**
      * 共通リザルト呼び出し関数
-     * 各ゲームのJSロジックからこの関数を呼ぶだけでリザルト表示とXシェアが完結します。
-     * @param {string|number} scoreText - 大きく表示するスコア（例: "1,280m" / "42連打"）
-     * @param {string} commentText - 結果に応じた一言コメント
+     * 各ゲームのJSロジックからこの関数を呼ぶだけでリザルト表示（ランク称号＋スコア＋一言評価）とXシェアが完結します。
+     * @param {string|number} scoreText - 大きく表示するスコア（例: "1,280m" / "¥57,160"）
+     * @param {string} commentText - ネタになる一言評価（皮肉・ツッコミ・死因実況など）
      * @param {string} [customShareMessage] - 任意のカスタムシェア文言（省略時は自動生成）
+     * @param {string} [rankTitle] - クスッと笑えるランク称号（例: "👑 物理法則の破壊神" / "🐣 見習いバイト級"）
      */
-    function showResult(scoreText, commentText, customShareMessage) {
+    function showResult(scoreText, commentText, customShareMessage, rankTitle) {
       const titleOverlay = document.getElementById('titleOverlay');
       const resultOverlay = document.getElementById('resultOverlay');
+      const rankEl = document.getElementById('resultRank');
       const scoreEl = document.getElementById('resultScore');
       const commentEl = document.getElementById('resultComment');
       const shareBtn = document.getElementById('shareXBtn');
+
+      if (rankEl) {
+        if (rankTitle) {
+          rankEl.textContent = String(rankTitle);
+          rankEl.classList.remove('hidden');
+        } else {
+          rankEl.textContent = '';
+          rankEl.classList.add('hidden');
+        }
+      }
 
       scoreEl.textContent = String(scoreText);
       commentEl.textContent = commentText || '';
 
       const gameTitle = window.GAME_CONFIG?.title || document.title;
-      const defaultMsg = `【${gameTitle}】結果：${scoreText}！\n${commentText || ''}`;
+      const rankPrefix = rankTitle ? `称号【${rankTitle}】獲得！\n` : '';
+      const defaultMsg = `${rankPrefix}【${gameTitle}】結果：${scoreText}！\n${commentText || ''}`;
       const shareText = customShareMessage || defaultMsg;
       const shareUrl = getShareUrl();
-      const hashtags = window.GAME_CONFIG?.hashtags || '10秒ミニゲーム';
+      const hashtags = window.GAME_CONFIG?.hashtags ?? '';
 
       const intentUrl = new URL('https://x.com/intent/tweet');
       intentUrl.searchParams.set('text', shareText);
@@ -518,7 +550,8 @@
       resultOverlay.classList.remove('hidden');
 
       trackEvent('game_over', {
-        score: String(scoreText)
+        score: String(scoreText),
+        rank: rankTitle ? String(rankTitle) : 'none'
       });
     }
     window.showResult = showResult;
