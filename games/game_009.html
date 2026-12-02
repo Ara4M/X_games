@@ -1,0 +1,1864 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>セロテープの端っこ・爪先さがし！ | 10秒ミニゲーム</title>
+  <meta name="description" content="透明で見えない端っこを爪先でゆっくり探してキャッチ！斜めや急ぎすぎで3ミリ細裂けする日常もどかしさ10秒ミニゲーム。" />
+
+  <!-- OGP -->
+  <meta property="og:title" content="セロテープの端っこ・爪先さがし！" />
+  <meta property="og:description" content="何周なぞっても見つからない端っこ＆ピィーーッと3ミリ細裂けする絶望を完全再現！8.0cm無傷で剥がせるか？" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+
+  <!-- Google Analytics 4 (GA4) — 削除禁止 -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag() { dataLayer.push(arguments); }
+    gtag('js', new Date());
+    gtag('config', 'G-XXXXXXXXXX');
+  </script>
+
+  <!-- Google AdSense ベースコード — 削除禁止 -->
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-XXXXXXXXXXXXXXXX"
+    crossorigin="anonymous"></script>
+
+  <!-- Matter.js CDN（細裂けテープ片・文房具クラフト紙吹雪の物理演算） -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.20.0/matter.min.js"></script>
+
+  <style>
+    :root {
+      --bg-page: #f8faf5;
+      --bg-dot: #d7ebd9;
+      --bg-card: #ffffff;
+      --ink-main: #2b1e16;
+      --ink-muted: #5c574f;
+      --border-ink: #2b1e16;
+      --accent-primary: #059669;
+      --accent-primary-shadow: #065f46;
+      --accent-secondary: #0ea5e9;
+      --accent-gold: #d97706;
+      --accent-cream: #ecfdf5;
+      --x-black: #18181b;
+      --radius-lg: 20px;
+      --radius-md: 12px;
+      --card-shadow: 0 7px 0 #cde2d3;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100dvh;
+      background-color: var(--bg-page);
+      background-image: radial-gradient(var(--bg-dot) 1.4px, transparent 1.4px);
+      background-size: 20px 20px;
+      color: var(--ink-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Maru Gothic ProN", "Hiragino Kaku Gothic ProN", "Yu Gothic", Meiryo, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      overflow-x: hidden;
+    }
+
+    .top-bar {
+      width: 100%;
+      max-width: 520px;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .portal-back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 13px;
+      border-radius: 999px;
+      background: #ffffff;
+      border: 2px solid var(--border-ink);
+      box-shadow: 0 3px 0 #cbdcd0;
+      color: var(--ink-main);
+      text-decoration: none;
+      font-size: 0.82rem;
+      font-weight: 800;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+
+    .portal-back-link:hover { background: var(--accent-cream); transform: translateY(-1px); }
+    .portal-back-link:active { transform: translateY(2px); box-shadow: 0 1px 0 #cbdcd0; }
+
+    .top-right-group { display: inline-flex; align-items: center; gap: 7px; }
+
+    .game-badge {
+      font-size: 0.75rem;
+      font-weight: 800;
+      color: #065f46;
+      background: #d1fae5;
+      border: 2px solid var(--border-ink);
+      padding: 4px 11px;
+      border-radius: 999px;
+    }
+
+    .mute-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      background: #ffffff;
+      border: 2px solid var(--border-ink);
+      box-shadow: 0 3px 0 #cbdcd0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: var(--ink-main);
+      padding: 0;
+    }
+
+    .mute-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #cbdcd0; }
+
+    .stage-container {
+      width: 100%;
+      flex: 1 0 auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 4px 12px 16px;
+    }
+
+    .game-frame {
+      position: relative;
+      width: min(94vw, 430px, calc((100dvh - 165px) * 0.8));
+      min-width: 260px;
+      aspect-ratio: 4 / 5;
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      background: #f6e7cf;
+      border: 3px solid var(--border-ink);
+      box-shadow: var(--card-shadow);
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    #gameCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      cursor: grab;
+    }
+
+    .overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 12px 11px;
+      background: rgba(248, 250, 245, 0.86);
+      text-align: center;
+      z-index: 10;
+      overflow: hidden;
+      transition: opacity 0.18s ease, visibility 0.18s ease;
+    }
+
+    .overlay.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+
+    .overlay-card {
+      width: 100%;
+      max-width: 344px;
+      max-height: 100%;
+      overflow-y: auto;
+      overflow-x: hidden;
+      container-type: inline-size;
+      background: var(--bg-card);
+      border: 3px solid var(--border-ink);
+      border-radius: var(--radius-lg);
+      padding: 13px 12px;
+      box-shadow: 0 6px 0 #cbdcd0;
+    }
+
+    .title-eyebrow {
+      display: inline-block;
+      font-size: clamp(0.62rem, 3.4cqi, 0.72rem);
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      color: #065f46;
+      background: #d1fae5;
+      border: 1.5px solid #6ee7b7;
+      padding: 2px 10px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+
+    .overlay h1 {
+      margin: 0 0 7px;
+      font-size: clamp(1.02rem, 6.4cqi, 1.44rem);
+      line-height: 1.26;
+      font-weight: 900;
+      color: var(--ink-main);
+      overflow-wrap: anywhere;
+    }
+
+    .howto-text {
+      margin: 0 0 12px;
+      font-size: clamp(0.73rem, 3.9cqi, 0.85rem);
+      line-height: 1.5;
+      color: var(--ink-muted);
+      overflow-wrap: anywhere;
+    }
+
+    .result-label {
+      font-size: clamp(0.62rem, 3.4cqi, 0.72rem);
+      font-weight: 900;
+      letter-spacing: 0.12em;
+      color: var(--ink-muted);
+      text-transform: uppercase;
+      margin-bottom: 5px;
+    }
+
+    .result-rank-badge {
+      display: inline-block;
+      max-width: 100%;
+      margin: 0 0 6px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: #fef3c7;
+      border: 2px solid var(--border-ink);
+      box-shadow: 0 3px 0 #e5c678;
+      color: #92400e;
+      font-size: clamp(0.72rem, 4.1cqi, 0.84rem);
+      line-height: 1.3;
+      font-weight: 900;
+      overflow-wrap: anywhere;
+    }
+
+    .result-rank-badge.hidden { display: none; }
+
+    .result-score {
+      max-width: 100%;
+      font-size: clamp(1.02rem, 6.6cqi, 1.48rem);
+      font-weight: 900;
+      line-height: 1.22;
+      color: var(--accent-primary);
+      margin: 0 0 8px;
+      white-space: normal;
+      overflow-wrap: anywhere;
+      word-break: keep-all;
+    }
+
+    .result-comment {
+      max-width: 100%;
+      margin: 0 0 10px;
+      font-size: clamp(0.72rem, 3.9cqi, 0.84rem);
+      line-height: 1.46;
+      color: var(--ink-main);
+      background: #f0fdf4;
+      border: 2px solid #bbf7d0;
+      border-radius: var(--radius-md);
+      padding: 7px 10px;
+      overflow-wrap: anywhere;
+    }
+
+    .btn-stack { display: flex; flex-direction: column; gap: 7px; width: 100%; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: var(--radius-md);
+      border: 2.5px solid var(--border-ink);
+      font-family: inherit;
+      font-size: clamp(0.8rem, 4.4cqi, 0.92rem);
+      font-weight: 900;
+      cursor: pointer;
+      text-decoration: none;
+      transition: transform 0.1s ease, box-shadow 0.1s ease, filter 0.12s ease;
+    }
+
+    .btn:active { transform: translateY(3px); }
+    .btn-primary { background: var(--accent-primary); color: #ffffff; box-shadow: 0 4px 0 var(--accent-primary-shadow); }
+    .btn-primary:hover { filter: brightness(1.06); }
+    .btn-primary:active { box-shadow: 0 1px 0 var(--accent-primary-shadow); }
+    .btn-x { background: var(--x-black); color: #ffffff; box-shadow: 0 4px 0 #000000; }
+    .btn-x:hover { background: #27272a; }
+    .btn-x:active { box-shadow: 0 1px 0 #000000; }
+    .btn-portal { background: #ffffff; color: var(--ink-main); box-shadow: 0 4px 0 #cbdcd0; font-size: clamp(0.75rem, 4.0cqi, 0.85rem); padding: 8px 10px; }
+    .btn-portal:hover { background: var(--accent-cream); }
+    .btn-portal:active { box-shadow: 0 1px 0 #cbdcd0; }
+
+    .site-footer { width: 100%; max-width: 520px; padding: 10px 16px 12px; text-align: center; font-size: 0.78rem; color: var(--ink-muted); }
+    .footer-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 18px; margin-bottom: 6px; }
+    .footer-links a { color: var(--ink-muted); text-decoration: none; font-weight: 700; }
+    .footer-links a:hover { color: var(--accent-primary); text-decoration: underline; }
+
+    .ad-banner-wrapper {
+      width: 100%;
+      margin-top: 18px;
+      padding: 12px 10px 16px;
+      background: #eaf3ec;
+      border-top: 2px solid #cde2d3;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .ad-label { font-size: 0.65rem; letter-spacing: 0.1em; color: #64748b; font-weight: 700; text-transform: uppercase; }
+    .ad-slot-box { width: 100%; max-width: 728px; min-height: 60px; display: flex; align-items: center; justify-content: center; }
+  </style>
+</head>
+<body>
+  <header class="top-bar">
+    <a class="portal-back-link" data-portal-link data-portal-location="header" href="../index.html">← ゲーム一覧へ</a>
+    <div class="top-right-group">
+      <span class="game-badge">爪先テープ探し</span>
+      <button type="button" class="mute-btn" id="muteBtn" aria-label="サウンド切り替え" title="サウンド切り替え">
+        <svg id="muteIconOn" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+          <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+          <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+        </svg>
+        <svg id="muteIconOff" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="display:none;" aria-hidden="true">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+          <line x1="23" y1="9" x2="17" y2="15"/>
+          <line x1="17" y1="9" x2="23" y2="15"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="stage-container">
+    <div class="game-frame" id="gameFrame">
+      <canvas id="gameCanvas" width="800" height="1000" aria-label="セロテープの端っこ・爪先さがし！"></canvas>
+
+      <section class="overlay" id="titleOverlay" aria-label="タイトル画面">
+        <div class="overlay-card">
+          <span class="title-eyebrow">INVISIBLE TAPE EDGE</span>
+          <h1 id="gameTitle">セロテープの端っこ・爪先さがし！</h1>
+          <p class="howto-text" id="gameHowTo">1) ロール外周をゆっくりなぞって見えない端っこを爪先で発見！ 2) 斜めや急ぎすぎによる3ミリ細裂けを避けて8.0cm真っ直ぐ剥がそう！</p>
+          <div class="btn-stack">
+            <button type="button" class="btn btn-primary" id="startBtn">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 4.5v15l13-7.5-13-7.5z"/></svg>
+              <span>端っこを探す</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <section class="overlay hidden" id="resultOverlay" aria-label="リザルト画面">
+        <div class="overlay-card">
+          <div class="result-label">RESULT</div>
+          <div class="result-rank-badge hidden" id="resultRank"></div>
+          <p class="result-score" id="resultScore">0</p>
+          <p class="result-comment" id="resultComment">おつかれさま！</p>
+          <div class="btn-stack">
+            <a class="btn btn-x" id="shareXBtn" href="#" target="_blank" rel="noopener noreferrer">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+              <span>結果をポストする</span>
+            </a>
+            <button type="button" class="btn btn-primary" id="retryBtn">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+              <span>もう一回あそぶ</span>
+            </button>
+            <a class="btn btn-portal" id="portalResultBtn" data-portal-link data-portal-location="result" href="../index.html">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+              <span>他のミニゲームも遊ぶ</span>
+            </a>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <nav class="footer-links" aria-label="フッターリンク">
+      <a data-portal-link data-portal-location="footer" href="../index.html">ゲーム一覧</a>
+      <a href="https://x.com/ponpokoponchiz" target="_blank" rel="noopener noreferrer">制作者Xアカウント</a>
+      <a data-privacy-link href="../privacy.html">プライバシーポリシー</a>
+    </nav>
+    <div>© 10秒ミニゲーム工房</div>
+  </footer>
+
+  <aside class="ad-banner-wrapper" aria-label="広告">
+    <span class="ad-label">SPONSORED</span>
+    <div class="ad-slot-box">
+      <ins class="adsbygoogle"
+           style="display:block; width:100%; max-width:728px; height:60px;"
+           data-ad-client="ca-pub-XXXXXXXXXXXXXXXX"
+           data-ad-slot="0000000000"
+           data-ad-format="horizontal"
+           data-full-width-responsive="true"></ins>
+      <script>
+        try { (adsbygoogle = window.adsbygoogle || []).push({}); } catch (e) {}
+      </script>
+    </div>
+  </aside>
+
+  <script>
+    window.GAME_CONFIG = {
+      id: 'game_009',
+      title: 'セロテープの端っこ・爪先さがし！',
+      howTo: '1) ロール外周をゆっくりなぞって見えない端っこを爪先で発見！ 2) 斜めや急ぎすぎによる3ミリ細裂けを避けて8.0cm真っ直ぐ剥がそう！',
+      hashtags: 'クソゲー',
+      publicBaseUrl: 'https://Ara4M.github.io/X_games/'
+    };
+    function trackEvent(eventName, params = {}) {
+      const payload = Object.assign({ game_id: window.GAME_CONFIG?.id || 'unknown', game_title: window.GAME_CONFIG?.title || document.title }, params);
+      if (typeof window.gtag === 'function') window.gtag('event', eventName, payload);
+      else console.debug('[trackEvent]', eventName, payload);
+    }
+    window.trackEvent = trackEvent;
+    function getShareUrl() {
+      const base = (window.GAME_CONFIG?.publicBaseUrl || '').replace(/\/+$/, '');
+      const isLocal = location.protocol === 'file:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+      if (!isLocal && location.href.startsWith('http')) return location.href.split('?')[0].split('#')[0];
+      const inGamesDir = /\/games\/[^/]+$/i.test(location.pathname.replace(/\\/g, '/'));
+      const fileName = location.pathname.replace(/\\/g, '/').split('/').pop() || `${window.GAME_CONFIG?.id || 'index'}.html`;
+      if (base && !base.includes('あなたのユーザー名')) return inGamesDir ? `${base}/games/${fileName}` : `${base}/${fileName}`;
+      return `${base || 'https://Ara4M.github.io/X_games'}/games/${window.GAME_CONFIG?.id || 'game_009'}.html`;
+    }
+    function showResult(scoreText, commentText, customShareMessage, rankTitle) {
+      const titleOverlay = document.getElementById('titleOverlay');
+      const resultOverlay = document.getElementById('resultOverlay');
+      const rankEl = document.getElementById('resultRank');
+      const scoreEl = document.getElementById('resultScore');
+      const commentEl = document.getElementById('resultComment');
+      const shareBtn = document.getElementById('shareXBtn');
+      if (rankEl) {
+        if (rankTitle) { rankEl.textContent = String(rankTitle); rankEl.classList.remove('hidden'); }
+        else { rankEl.textContent = ''; rankEl.classList.add('hidden'); }
+      }
+      scoreEl.textContent = String(scoreText);
+      commentEl.textContent = commentText || '';
+      const gameTitle = window.GAME_CONFIG?.title || document.title;
+      const rankPrefix = rankTitle ? `称号【${rankTitle}】獲得！\n` : '';
+      const defaultMsg = `${rankPrefix}【${gameTitle}】結果：${scoreText}！\n${commentText || ''}`;
+      const shareText = customShareMessage || defaultMsg;
+      const shareUrl = getShareUrl();
+      const hashtags = window.GAME_CONFIG?.hashtags ?? '';
+      const intentUrl = new URL('https://x.com/intent/tweet');
+      intentUrl.searchParams.set('text', shareText);
+      intentUrl.searchParams.set('url', shareUrl);
+      if (hashtags) intentUrl.searchParams.set('hashtags', hashtags);
+      shareBtn.href = intentUrl.toString();
+      titleOverlay.classList.add('hidden');
+      resultOverlay.classList.remove('hidden');
+      trackEvent('game_over', { score: String(scoreText), rank: rankTitle ? String(rankTitle) : 'none' });
+    }
+    window.showResult = showResult;
+    function getCanvasPos(canvas, event) {
+      const rect = canvas.getBoundingClientRect();
+      const clientX = event.touches ? event.touches[0].clientX : event.clientX;
+      const clientY = event.touches ? event.touches[0].clientY : event.clientY;
+      return { x: ((clientX - rect.left) / rect.width) * canvas.width, y: ((clientY - rect.top) / rect.height) * canvas.height };
+    }
+    window.getCanvasPos = getCanvasPos;
+    function initTemplateFramework() {
+      const normalizedPath = location.pathname.replace(/\\/g, '/');
+      const prefix = /\/games\/[^/]*$/i.test(normalizedPath) ? '../' : '';
+      document.querySelectorAll('[data-portal-link]').forEach((el) => {
+        el.setAttribute('href', `${prefix}index.html`);
+        el.addEventListener('click', () => trackEvent('click_portal', { location: el.dataset.portalLocation || 'unknown' }));
+      });
+      document.querySelectorAll('[data-privacy-link]').forEach((el) => el.setAttribute('href', `${prefix}privacy.html`));
+      document.title = `${window.GAME_CONFIG.title} | 10秒ミニゲーム`;
+      document.getElementById('gameTitle').textContent = window.GAME_CONFIG.title;
+      document.getElementById('gameHowTo').textContent = window.GAME_CONFIG.howTo;
+      document.getElementById('shareXBtn').addEventListener('click', () => trackEvent('share_x', { score: document.getElementById('resultScore').textContent }));
+      document.getElementById('startBtn').addEventListener('click', () => {
+        document.getElementById('titleOverlay').classList.add('hidden');
+        document.getElementById('resultOverlay').classList.add('hidden');
+        trackEvent('game_start', { trigger: 'start_button' });
+        if (typeof window.onGameStart === 'function') window.onGameStart();
+      });
+      document.getElementById('retryBtn').addEventListener('click', () => {
+        document.getElementById('resultOverlay').classList.add('hidden');
+        trackEvent('game_start', { trigger: 'retry_button' });
+        if (typeof window.onGameStart === 'function') window.onGameStart();
+      });
+    }
+    window.addEventListener('DOMContentLoaded', initTemplateFramework);
+  </script>
+
+  <!-- Step 3: 2段階セロテープ端っこ探索＆3ミリ細裂け物理・音響 完全実装 (v1.0) -->
+  <script>
+    (function () {
+      const canvas = document.getElementById('gameCanvas');
+      const ctx = canvas.getContext('2d');
+      const W = 400;
+      const H = 500;
+      const SCALE = canvas.width / W;
+      const INK = '#2b1e16';
+
+      const TIME_LIMIT = 25.0;
+      const TARGET_CM = 8.0;
+      const RULER_START_X = 114;
+      const PX_PER_CM = 28; // 8.0 cm = 224 px (114 .. 338)
+      const PEEL_LANE_Y = 232;
+      const PAD_RECT = { x: 18, y: 382, w: 364, h: 104 };
+      const SEAM_ANGLES = [-0.65, 2.25, 0.85, -2.35, 1.55];
+
+      // ---------- Web Audio API 適応型クラフトルームBGM＋6種SE ----------
+      let audioCtx = null;
+      let isMuted = false;
+      let bgmTimer = 0;
+      let bgmStep = 0;
+      let seCooldown = 0;
+
+      function ensureAudio() {
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) audioCtx = new AC();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+      }
+
+      const muteBtn = document.getElementById('muteBtn');
+      const muteIconOn = document.getElementById('muteIconOn');
+      const muteIconOff = document.getElementById('muteIconOff');
+      muteBtn.addEventListener('click', () => {
+        ensureAudio();
+        isMuted = !isMuted;
+        muteIconOn.style.display = isMuted ? 'none' : 'block';
+        muteIconOff.style.display = isMuted ? 'block' : 'none';
+      });
+
+      function playTone(freq, dur, type, vol, freqEnd) {
+        if (isMuted || !audioCtx) return;
+        try {
+          const now = audioCtx.currentTime;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = type || 'sine';
+          osc.frequency.setValueAtTime(freq, now);
+          if (freqEnd) osc.frequency.exponentialRampToValueAtTime(Math.max(40, freqEnd), now + dur);
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.linearRampToValueAtTime(vol, now + 0.01);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+          osc.connect(gain); gain.connect(audioCtx.destination);
+          osc.start(now); osc.stop(now + dur + 0.02);
+        } catch (e) {}
+      }
+
+      function playNoise(dur, freq, vol) {
+        if (isMuted || !audioCtx) return;
+        try {
+          const len = Math.floor(audioCtx.sampleRate * dur);
+          const buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+          const d = buf.getChannelData(0);
+          for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len);
+          const src = audioCtx.createBufferSource();
+          src.buffer = buf;
+          const f = audioCtx.createBiquadFilter();
+          f.type = 'highpass'; f.frequency.value = freq;
+          const g = audioCtx.createGain();
+          g.gain.setValueAtTime(vol, audioCtx.currentTime);
+          g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur);
+          src.connect(f); f.connect(g); g.connect(audioCtx.destination);
+          src.start();
+        } catch (e) {}
+      }
+
+      function playSkimSqueakSE() { playTone(1120, 0.09, 'sine', 0.08, 1480); }
+      function playNailCatchSE() { playTone(2550, 0.045, 'triangle', 0.13, 1480); }
+      function playEdgeLiftSE() {
+        playTone(660, 0.12, 'triangle', 0.14);
+        setTimeout(() => playTone(990, 0.18, 'sine', 0.14), 75);
+      }
+      function playPeelHumSE() { playNoise(0.06, 2200, 0.055); }
+      function playThinSplitFailSE() {
+        playTone(1850, 0.32, 'sawtooth', 0.14, 3150);
+        playNoise(0.28, 3000, 0.16);
+        setTimeout(() => playTone(320, 0.3, 'triangle', 0.14, 130), 220);
+      }
+      function playStationeryFanfareSE() {
+        const notes = [523.25, 659.25, 783.99, 1046.5, 1318.51];
+        notes.forEach((f, i) => {
+          setTimeout(() => playTone(f, 0.32 + (i === 4 ? 0.3 : 0), 'triangle', 0.14), i * 85);
+        });
+      }
+
+      const CRAFT_BGM = [523.25, 659.25, 587.33, 783.99, 659.25, 880.0, 783.99, 659.25];
+      function updateBGM(dt) {
+        if (state !== 'playing' || isMuted || !audioCtx) return;
+        const tense = (stage === 'peel' && splitTension > 30) || timeLeft < 7;
+        const interval = tense ? 0.20 : 0.32;
+        bgmTimer += dt;
+        if (bgmTimer >= interval) {
+          bgmTimer -= interval;
+          const f = CRAFT_BGM[bgmStep % CRAFT_BGM.length];
+          playTone(f, tense ? 0.1 : 0.18, tense ? 'square' : 'sine', tense ? 0.028 : 0.038);
+          if (bgmStep % 2 === 0) playTone(f * 0.5, 0.16, 'triangle', 0.03);
+          bgmStep += 1;
+        }
+      }
+
+      // ---------- Matter.js 物理ワールド（細裂け3mmテープ片＆文房具紙吹雪） ----------
+      const { Engine, World, Bodies, Body } = Matter;
+      let engine = null;
+      let tornRibbons = [];
+      let confettiBodies = [];
+
+      function initPhysics() {
+        engine = Engine.create();
+        engine.gravity.y = 1.05;
+        const matFloor = Bodies.rectangle(W / 2, 372, W + 40, 20, { isStatic: true, restitution: 0.35 });
+        World.add(engine.world, [matFloor]);
+        tornRibbons = [];
+        confettiBodies = [];
+      }
+
+      function spawnTornThinStrip(x, y) {
+        if (!engine) return;
+        for (let i = 0; i < 6; i++) {
+          const b = Bodies.rectangle(x - i * 14, y + (Math.random() - 0.5) * 6, 18, 4, {
+            restitution: 0.4,
+            frictionAir: 0.04,
+            angle: (Math.random() - 0.5) * 0.8
+          });
+          Body.setVelocity(b, { x: 2.5 + Math.random() * 2.5, y: -1.8 - Math.random() * 2.2 });
+          Body.setAngularVelocity(b, (Math.random() - 0.5) * 0.35);
+          World.add(engine.world, b);
+          tornRibbons.push({ body: b, w: 18, h: 4 });
+        }
+      }
+
+      function spawnCraftConfetti() {
+        if (!engine) return;
+        const colors = ['#10b981', '#fbbf24', '#38bdf8', '#f472b6', '#fb923c', '#ffffff'];
+        for (let i = 0; i < 44; i++) {
+          const b = Bodies.rectangle(50 + Math.random() * 300, 62 + Math.random() * 55, 10, 6, {
+            restitution: 0.4,
+            frictionAir: 0.055,
+            angle: Math.random() * Math.PI
+          });
+          Body.setVelocity(b, { x: (Math.random() - 0.5) * 4.2, y: -2.0 - Math.random() * 3.4 });
+          Body.setAngularVelocity(b, (Math.random() - 0.5) * 0.25);
+          World.add(engine.world, b);
+          confettiBodies.push({ body: b, color: colors[i % colors.length], w: 10, h: 6 });
+        }
+      }
+
+      // ---------- ゲーム状態 ----------
+      let roundIndex = 0;
+      let state = 'title'; // 'title' | 'playing' | 'drama_win' | 'drama_fail' | 'ended'
+      let stage = 'search'; // 'search' | 'peel'
+      let failType = ''; // '' | 'split' | 'timeout_search' | 'timeout_peel'
+      let resultShown = false;
+
+      let timeLeft = TIME_LIMIT;
+      let elapsedTime = 0;
+
+      // ロール表示座標（ステージ1中央 → ステージ2左側へスムーズ移動）
+      let rollCx = 200;
+      let rollCy = 264;
+      let rollR = 72;
+      let rollSpin = 0;
+
+      // ステージ1：見えない端っこ爪先さがし
+      let seamAngle = SEAM_ANGLES[0];
+      let fingerAngle = 0.8;
+      let prevFingerAngle = 0.8;
+      let angVel = 0;
+      let skimWarning = 0;
+      let hookProgress = 0; // 0..1
+      let seamGlint = 0; // 0..1
+
+      // ステージ2：3ミリ細裂け回避ペリペリ剥がし
+      let peeledCm = 0; // 0..8.0
+      let pullFingerX = RULER_START_X;
+      let pullFingerY = PEEL_LANE_Y;
+      let lastPullX = RULER_START_X;
+      let lastPullY = PEEL_LANE_Y;
+      let pullSpeed = 0;
+      let pullAngleErr = 0;
+      let splitTension = 0; // 0..100
+      let maxSplitTension = 0;
+
+      let isDragging = false;
+      let activePointerId = null;
+
+      // 演出用
+      let simTime = 0;
+      let dramaTimer = 0;
+      let hitstopTimer = 0;
+      let shakeMag = 0;
+      let camZoom = 1.0;
+      let camFocusX = 200;
+      let camFocusY = 255;
+      let speechText = '端っこどこだ…ゆっくり探そう';
+      let speechTimer = 3.2;
+      let popups = [];
+      let sparkles = [];
+
+      function normalizeAngle(a) {
+        while (a > Math.PI) a -= Math.PI * 2;
+        while (a < -Math.PI) a += Math.PI * 2;
+        return a;
+      }
+
+      function shortestAngleDiff(a, b) {
+        return Math.abs(normalizeAngle(a - b));
+      }
+
+      function addPopup(x, y, text, color) {
+        popups.push({ x, y, text, color: color || '#059669', life: 1.0, vy: -34 });
+      }
+
+      function addSparkles(x, y, color, count) {
+        for (let i = 0; i < count; i++) {
+          const ang = (Math.PI * 2 * i) / count + Math.random() * 0.4;
+          const spd = 28 + Math.random() * 52;
+          sparkles.push({
+            x, y,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd,
+            size: 3 + Math.random() * 3,
+            color,
+            life: 0.75 + Math.random() * 0.3
+          });
+        }
+      }
+
+      function resetGame(nextState) {
+        initPhysics();
+        state = nextState || 'playing';
+        stage = 'search';
+        failType = '';
+        resultShown = false;
+
+        timeLeft = TIME_LIMIT;
+        elapsedTime = 0;
+        rollCx = 200;
+        rollCy = 264;
+        rollR = 72;
+        rollSpin = 0;
+
+        seamAngle = SEAM_ANGLES[roundIndex % SEAM_ANGLES.length];
+        fingerAngle = normalizeAngle(seamAngle + 2.1);
+        prevFingerAngle = fingerAngle;
+        angVel = 0;
+        skimWarning = 0;
+        hookProgress = 0;
+        seamGlint = 0;
+
+        peeledCm = 0;
+        pullFingerX = RULER_START_X;
+        pullFingerY = PEEL_LANE_Y;
+        lastPullX = RULER_START_X;
+        lastPullY = PEEL_LANE_Y;
+        pullSpeed = 0;
+        pullAngleErr = 0;
+        splitTension = 0;
+        maxSplitTension = 0;
+
+        isDragging = false;
+        activePointerId = null;
+        dramaTimer = 0;
+        hitstopTimer = 0;
+        shakeMag = 0;
+        camZoom = 1.0;
+        camFocusX = 200;
+        camFocusY = 255;
+        speechText = '端っこどこだ…ゆっくり探そう';
+        speechTimer = 3.2;
+        popups = [];
+        sparkles = [];
+        bgmTimer = 0;
+        bgmStep = 0;
+      }
+
+      function enterStage2Peel() {
+        stage = 'peel';
+        playEdgeLiftSE();
+        hitstopTimer = 0.04;
+        shakeMag = 4;
+        peeledCm = 0.3;
+        pullFingerX = RULER_START_X + peeledCm * PX_PER_CM;
+        pullFingerY = PEEL_LANE_Y;
+        lastPullX = pullFingerX;
+        lastPullY = pullFingerY;
+        splitTension = 0;
+        addPopup(200, 210, '端っこキャッチ!! ペリッ!', '#059669');
+        addSparkles(rollCx + Math.cos(seamAngle) * rollR, rollCy + Math.sin(seamAngle) * rollR, '#fbbf24', 12);
+        speechText = '見つけた！右へ真っ直ぐゆっくり剥がそう！';
+        speechTimer = 3.0;
+      }
+
+      function triggerThinSplitFail() {
+        failType = 'split';
+        state = 'drama_fail';
+        dramaTimer = 0;
+        hitstopTimer = 0.06;
+        shakeMag = 12;
+        playThinSplitFailSE();
+        spawnTornThinStrip(pullFingerX, pullFingerY);
+        addPopup(pullFingerX - 18, pullFingerY - 22, 'ピィーーッ!! 3ミリ細裂け!!', '#dc2626');
+        camFocusX = Math.min(265, Math.max(150, pullFingerX - 20));
+        camFocusY = PEEL_LANE_Y;
+        speechText = 'うわあ！3ミリ細裂けになっちゃった!!';
+        speechTimer = 5.0;
+      }
+
+      function triggerCleanPeelWin() {
+        peeledCm = TARGET_CM;
+        splitTension = 0;
+        pullFingerY = PEEL_LANE_Y;
+        failType = '';
+        state = 'drama_win';
+        dramaTimer = 0;
+        camFocusX = 200;
+        camFocusY = 248;
+        shakeMag = 4.5;
+        playStationeryFanfareSE();
+        spawnCraftConfetti();
+        addPopup(RULER_START_X + TARGET_CM * PX_PER_CM - 14, PEEL_LANE_Y - 26, 'パチン! 8.0cm!', '#d97706');
+        addSparkles(RULER_START_X + TARGET_CM * PX_PER_CM, PEEL_LANE_Y, '#fbbf24', 20);
+        speechText = '完璧！1ミリも裂けずに8.0cm剥がれた!!';
+        speechTimer = 5.0;
+      }
+
+      function getRankInfo() {
+        const secStr = elapsedTime.toFixed(1);
+        if (failType === 'split') {
+          return {
+            rank: '3ミリ細裂けの呪われし者',
+            score: `${peeledCm.toFixed(1)}cmで3ミリ細裂け!!`,
+            comment: '「ピィーーッ!!」と幅3ミリの極細リボンに縦裂け！ここから先の修正はさらに地獄です。',
+            share: `セロテープの端っこをやっと見つけたのに${peeledCm.toFixed(1)}cmで「ピィーーッ!!」と3ミリ細裂け…称号【3ミリ細裂けの呪われし者】を獲得した。`
+          };
+        }
+        if (failType === 'timeout_search') {
+          return {
+            rank: '透明段差の無限迷子',
+            score: '端っこ未発見（時間切れ）',
+            comment: 'ロールを何周なぞっても端っこが見つからない！光に透かしても完全ステルスでした。',
+            share: `セロテープのロールを何周なぞっても端っこが見つからず時間切れ！称号【透明段差の無限迷子】…リアルにイライラする！`
+          };
+        }
+        if (failType === 'timeout_peel') {
+          return {
+            rank: '慎重すぎる文房具見習い',
+            score: `時間切れ（${peeledCm.toFixed(1)} / 8.0cm）`,
+            comment: '細裂けを恐れるあまり時間切れ！もう少しだけ勇気を出してスーッと引いてみましょう。',
+            share: `セロテープの3ミリ細裂けに怯えすぎて${peeledCm.toFixed(1)}cmで時間切れ！称号【慎重すぎる文房具見習い】を獲得！`
+          };
+        }
+        if (elapsedTime < 9.5 && maxSplitTension < 25) {
+          return {
+            rank: 'セロテープ端っこ発見局・局長',
+            score: `無傷8.0cm！${secStr}秒`,
+            comment: '神業の爪先キャッチと1ミリの迷いもない完璧な8.0cm剥がし！全人類から拍手が鳴り止みません。',
+            share: `見えないセロテープの端っこを瞬殺発見＆1ミリも裂けず8.0cm完遂(${secStr}秒)！称号【セロテープ端っこ発見局・局長】に就任した！`
+          };
+        }
+        if (elapsedTime < 14.5) {
+          return {
+            rank: '爪先レーダー搭載・テープ職人',
+            score: `8.0cm剥がし！${secStr}秒`,
+            comment: '透明な段差を一瞬で見抜き、美しい水平ピール！デスクに1人は欲しい逸材です。',
+            share: `セロテープの端っこ発見＆8.0cm無傷剥がしを${secStr}秒で成功！称号【爪先レーダー搭載・テープ職人】を獲得！`
+          };
+        }
+        return {
+          rank: 'ていねい工作の優等生',
+          score: `8.0cm達成！${secStr}秒`,
+          comment: '細裂けの罠を冷静に回避して8.0cm無傷剥がし！工作の時間が平和に保たれました。',
+          share: `3ミリ細裂けの恐怖に打ち勝ってセロテープ8.0cmを${secStr}秒で綺麗に剥がした！称号【ていねい工作の優等生】獲得！`
+        };
+      }
+
+      function finishGame() {
+        if (resultShown) return;
+        resultShown = true;
+        const info = getRankInfo();
+        state = 'ended';
+        showResult(info.score, info.comment, info.share, info.rank);
+      }
+
+      // ---------- 1本指入力処理（ロール直接なぞり＆下部パッド両対応） ----------
+      function applySearchPointer(px, py) {
+        if (py >= PAD_RECT.y - 6) {
+          // 下部横スライダーで1周（-PI .. +PI）をなめらかに探索できる！
+          const u = Math.max(0, Math.min(1, (px - (PAD_RECT.x + 18)) / (PAD_RECT.w - 36)));
+          fingerAngle = -Math.PI + u * Math.PI * 2;
+        } else {
+          // ロール周辺を直接ぐるぐるなぞる操作！
+          fingerAngle = Math.atan2(py - rollCy, px - rollCx);
+        }
+      }
+
+      function applyPeelPointer(px, py) {
+        if (py >= PAD_RECT.y - 6) {
+          const u = Math.max(0, Math.min(1, (px - (PAD_RECT.x + 18)) / (PAD_RECT.w - 36)));
+          const v = (py - (PAD_RECT.y + PAD_RECT.h * 0.5)) / (PAD_RECT.h * 0.5);
+          pullFingerX = RULER_START_X + u * (TARGET_CM * PX_PER_CM);
+          pullFingerY = PEEL_LANE_Y + Math.max(-54, Math.min(54, v * 52));
+        } else {
+          pullFingerX = Math.max(RULER_START_X, Math.min(RULER_START_X + TARGET_CM * PX_PER_CM + 12, px));
+          pullFingerY = Math.max(182, Math.min(342, py));
+        }
+      }
+
+      canvas.addEventListener('pointerdown', (e) => {
+        if (state !== 'playing') return;
+        e.preventDefault();
+        ensureAudio();
+        isDragging = true;
+        activePointerId = e.pointerId;
+        try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+        const raw = getCanvasPos(canvas, e);
+        const px = raw.x / SCALE;
+        const py = raw.y / SCALE;
+        if (stage === 'search') {
+          applySearchPointer(px, py);
+          prevFingerAngle = fingerAngle;
+        } else {
+          applyPeelPointer(px, py);
+          lastPullX = pullFingerX;
+          lastPullY = pullFingerY;
+        }
+      });
+
+      canvas.addEventListener('pointermove', (e) => {
+        if (state !== 'playing' || !isDragging) return;
+        if (activePointerId !== null && e.pointerId !== activePointerId) return;
+        e.preventDefault();
+        const raw = getCanvasPos(canvas, e);
+        const px = raw.x / SCALE;
+        const py = raw.y / SCALE;
+        if (stage === 'search') {
+          applySearchPointer(px, py);
+        } else {
+          applyPeelPointer(px, py);
+        }
+      });
+
+      function endDrag(e) {
+        if (activePointerId !== null && e.pointerId !== activePointerId) return;
+        isDragging = false;
+        activePointerId = null;
+      }
+      canvas.addEventListener('pointerup', endDrag);
+      canvas.addEventListener('pointercancel', endDrag);
+
+      // ---------- 描画ヘルパー ----------
+      function roundRectPath(c, x, y, w, h, r) {
+        const rr = Math.min(r, w / 2, h / 2);
+        c.beginPath();
+        c.moveTo(x + rr, y);
+        c.lineTo(x + w - rr, y);
+        c.quadraticCurveTo(x + w, y, x + w, y + rr);
+        c.lineTo(x + w, y + h - rr);
+        c.quadraticCurveTo(x + w, y + h, x + w - rr, y + h);
+        c.lineTo(x + rr, y + h);
+        c.quadraticCurveTo(x, y + h, x, y + h - rr);
+        c.lineTo(x, y + rr);
+        c.quadraticCurveTo(x, y, x + rr, y);
+        c.closePath();
+      }
+
+      function drawCraftDesk() {
+        const wallG = ctx.createLinearGradient(0, 0, 0, 165);
+        if (state === 'drama_win') {
+          wallG.addColorStop(0, '#fefce8');
+          wallG.addColorStop(1, '#fef08a');
+        } else {
+          wallG.addColorStop(0, '#fffdf7');
+          wallG.addColorStop(1, '#f4efe2');
+        }
+        ctx.fillStyle = wallG;
+        ctx.fillRect(0, 0, W, 165);
+
+        if (state === 'drama_win') {
+          ctx.save();
+          ctx.translate(200, 180);
+          ctx.rotate(simTime * 0.5);
+          for (let i = 0; i < 12; i++) {
+            ctx.rotate((Math.PI * 2) / 12);
+            ctx.fillStyle = 'rgba(251, 191, 36, 0.24)';
+            ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-22, -260); ctx.lineTo(22, -260); ctx.closePath();
+            ctx.fill();
+          }
+          ctx.restore();
+        } else {
+          const sunG = ctx.createLinearGradient(0, 0, 260, 200);
+          sunG.addColorStop(0, 'rgba(255, 248, 214, 0.55)');
+          sunG.addColorStop(1, 'rgba(255, 248, 214, 0)');
+          ctx.fillStyle = sunG;
+          ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(250, 0); ctx.lineTo(400, 190); ctx.lineTo(0, 140); ctx.closePath();
+          ctx.fill();
+        }
+
+        // メープル木目机
+        const deskG = ctx.createLinearGradient(0, 162, 0, H);
+        deskG.addColorStop(0, '#f5e1c2');
+        deskG.addColorStop(0.55, '#e6c596');
+        deskG.addColorStop(1, '#d4ad7a');
+        ctx.fillStyle = deskG;
+        ctx.fillRect(0, 162, W, H - 162);
+
+        ctx.strokeStyle = 'rgba(139, 92, 46, 0.13)';
+        ctx.lineWidth = 2;
+        for (let wy = 180; wy < H; wy += 24) {
+          ctx.beginPath();
+          ctx.moveTo(0, wy);
+          ctx.bezierCurveTo(130, wy + 5, 270, wy - 6, W, wy + 2);
+          ctx.stroke();
+        }
+        ctx.strokeStyle = INK; ctx.lineWidth = 2.6;
+        ctx.beginPath(); ctx.moveTo(0, 162); ctx.lineTo(W, 162); ctx.stroke();
+
+        // ミントグリーン方眼カッティングマット
+        ctx.fillStyle = 'rgba(43, 30, 22, 0.14)';
+        roundRectPath(ctx, 22, 182, 360, 186, 14); ctx.fill();
+        const matG = ctx.createLinearGradient(20, 178, 380, 364);
+        matG.addColorStop(0, '#bbf7d0');
+        matG.addColorStop(1, '#86efac');
+        ctx.fillStyle = matG;
+        roundRectPath(ctx, 20, 178, 360, 186, 14); ctx.fill();
+        ctx.strokeStyle = INK; ctx.lineWidth = 2.6; ctx.stroke();
+
+        ctx.save();
+        roundRectPath(ctx, 24, 182, 352, 178, 10);
+        ctx.clip();
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.52)';
+        ctx.lineWidth = 1;
+        for (let gx = 40; gx < 380; gx += 20) {
+          ctx.beginPath(); ctx.moveTo(gx, 182); ctx.lineTo(gx, 360); ctx.stroke();
+        }
+        for (let gy = 198; gy < 360; gy += 20) {
+          ctx.beginPath(); ctx.moveTo(24, gy); ctx.lineTo(376, gy); ctx.stroke();
+        }
+
+        // ステージ2：水平安全ピールレーン（±24度ガイド帯）
+        if (stage === 'peel') {
+          ctx.fillStyle = 'rgba(254, 249, 195, 0.42)';
+          ctx.fillRect(RULER_START_X, PEEL_LANE_Y - 22, TARGET_CM * PX_PER_CM, 44);
+          ctx.strokeStyle = '#059669';
+          ctx.lineWidth = 1.8;
+          ctx.setLineDash([5, 4]);
+          ctx.beginPath();
+          ctx.moveTo(RULER_START_X, PEEL_LANE_Y);
+          ctx.lineTo(RULER_START_X + TARGET_CM * PX_PER_CM, PEEL_LANE_Y);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          // 8.0cm ゴールフラッグ線
+          ctx.strokeStyle = '#d97706';
+          ctx.lineWidth = 2.4;
+          ctx.beginPath();
+          ctx.moveTo(RULER_START_X + TARGET_CM * PX_PER_CM, PEEL_LANE_Y - 30);
+          ctx.lineTo(RULER_START_X + TARGET_CM * PX_PER_CM, PEEL_LANE_Y + 30);
+          ctx.stroke();
+          ctx.fillStyle = '#b45309'; ctx.font = '900 9.5px sans-serif'; ctx.textAlign = 'center';
+          ctx.fillText('8.0cm ゴール', RULER_START_X + TARGET_CM * PX_PER_CM, PEEL_LANE_Y - 34);
+        }
+
+        // センチ目盛り
+        ctx.strokeStyle = '#065f46'; ctx.lineWidth = 1.4;
+        ctx.fillStyle = '#065f46'; ctx.font = '900 8.5px sans-serif'; ctx.textAlign = 'center';
+        for (let cm = 0; cm <= 8; cm++) {
+          const rx = RULER_START_X + cm * PX_PER_CM;
+          ctx.beginPath(); ctx.moveTo(rx, 348); ctx.lineTo(rx, 358); ctx.stroke();
+          ctx.fillText(`${cm}`, rx, 344);
+        }
+        ctx.fillText('cm', 358, 344);
+        ctx.restore();
+      }
+
+      function drawCraftCharAndProps() {
+        const stressed = (stage === 'peel' && splitTension > 28) || skimWarning > 0.2;
+        ctx.save();
+        ctx.translate(86, 122);
+
+        // アプリコットセーター＆白丸襟
+        const swG = ctx.createLinearGradient(-38, 16, 38, 42);
+        swG.addColorStop(0, '#fb923c'); swG.addColorStop(1, '#ea580c');
+        ctx.fillStyle = swG;
+        ctx.beginPath();
+        ctx.moveTo(-40, 40); ctx.quadraticCurveTo(-36, 14, -14, 14);
+        ctx.lineTo(14, 14); ctx.quadraticCurveTo(36, 14, 40, 40); ctx.closePath();
+        ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 2.3; ctx.stroke();
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath(); ctx.ellipse(-7, 16, 8, 4.5, 0.25, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.ellipse(7, 16, 8, 4.5, -0.25, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+        // 後ろ髪ボブ
+        ctx.fillStyle = '#5c3a21';
+        ctx.beginPath(); ctx.ellipse(0, -8, 30, 26, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = INK; ctx.lineWidth = 2.3; ctx.stroke();
+
+        // 顔
+        const fG = ctx.createRadialGradient(-4, -8, 3, 0, -4, 24);
+        fG.addColorStop(0, '#ffeed9'); fG.addColorStop(1, '#f4c49a');
+        ctx.fillStyle = fG;
+        ctx.beginPath(); ctx.ellipse(0, -3, 24, 22, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = INK; ctx.lineWidth = 2.3; ctx.stroke();
+
+        // 柔らかい横分け前髪（目がスッキリ見える！）
+        ctx.fillStyle = '#5c3a21';
+        ctx.beginPath();
+        ctx.moveTo(-25, -10);
+        ctx.quadraticCurveTo(-8, -28, 12, -20);
+        ctx.quadraticCurveTo(22, -16, 25, -9);
+        ctx.quadraticCurveTo(18, -34, 0, -34);
+        ctx.quadraticCurveTo(-18, -34, -25, -10);
+        ctx.closePath();
+        ctx.fill(); ctx.stroke();
+
+        // ほっぺ
+        ctx.fillStyle = state === 'drama_win' ? 'rgba(248,113,113,0.45)' : 'rgba(248,113,113,0.26)';
+        ctx.beginPath(); ctx.ellipse(-14, 5, 5.5, 3, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(14, 5, 5.5, 3, 0, 0, Math.PI * 2); ctx.fill();
+
+        // 動的目＆眉
+        const lookX = stage === 'peel' ? Math.max(-2.5, Math.min(3.5, (pullFingerX - 86) * 0.015)) : 2.0;
+        [-9, 9].forEach((ex) => {
+          if (state === 'drama_win') {
+            ctx.strokeStyle = INK; ctx.lineWidth = 2.4; ctx.lineCap = 'round';
+            ctx.beginPath(); ctx.arc(ex, 0, 4.5, Math.PI * 1.12, Math.PI * 1.88); ctx.stroke();
+          } else {
+            ctx.fillStyle = '#ffffff';
+            const ry = state === 'drama_fail' ? 6 : (stressed ? 3.8 : 5);
+            ctx.beginPath(); ctx.ellipse(ex, -2, 5.6, ry, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = INK; ctx.lineWidth = 1.8; ctx.stroke();
+            ctx.fillStyle = INK;
+            ctx.beginPath(); ctx.arc(ex + (state === 'drama_fail' ? 0 : lookX), -1.5, state === 'drama_fail' ? 1.8 : 2.6, 0, Math.PI * 2); ctx.fill();
+          }
+        });
+
+        // 動的口
+        ctx.strokeStyle = INK; ctx.lineWidth = 2; ctx.lineCap = 'round';
+        if (state === 'drama_fail') {
+          ctx.fillStyle = '#ef4444';
+          ctx.beginPath(); ctx.ellipse(0, 10, 6.5, 5.5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        } else if (state === 'drama_win') {
+          ctx.fillStyle = '#fb7185';
+          ctx.beginPath(); ctx.arc(0, 7, 6.5, 0, Math.PI); ctx.closePath(); ctx.fill(); ctx.stroke();
+        } else if (stressed) {
+          ctx.beginPath(); ctx.moveTo(-6, 9); ctx.quadraticCurveTo(0, 6.5, 6, 9); ctx.stroke();
+        } else {
+          ctx.beginPath(); ctx.moveTo(-5, 9); ctx.quadraticCurveTo(0, 8, 5, 9); ctx.stroke();
+        }
+
+        // 冷や汗（プレイ中のピンチ時・失敗時のみ。勝利時は絶対に汗をかかない！）
+        if ((stressed && state === 'playing') || state === 'drama_fail') {
+          ctx.save();
+          ctx.translate(25, -8 + ((simTime * 15) % 8));
+          ctx.fillStyle = '#7dd3fc';
+          ctx.beginPath();
+          ctx.moveTo(0, -6); ctx.bezierCurveTo(4, 0, 4, 5, 0, 5); ctx.bezierCurveTo(-4, 5, -4, 0, 0, -6);
+          ctx.closePath(); ctx.fill();
+          ctx.strokeStyle = '#0284c7'; ctx.lineWidth = 1.3; ctx.stroke();
+          ctx.restore();
+        }
+        // 勝利時のキラキラ4芒星アクセント
+        if (state === 'drama_win') {
+          [[-32, -18, 6], [30, -14, 7]].forEach(([sx, sy, sz]) => {
+            ctx.save();
+            ctx.translate(sx, sy);
+            ctx.fillStyle = '#fbbf24';
+            ctx.beginPath();
+            for (let i = 0; i < 4; i++) {
+              const a = (i * Math.PI) / 2;
+              ctx.lineTo(Math.cos(a) * sz, Math.sin(a) * sz);
+              ctx.lineTo(Math.cos(a + Math.PI / 4) * sz * 0.3, Math.sin(a + Math.PI / 4) * sz * 0.3);
+            }
+            ctx.closePath(); ctx.fill();
+            ctx.restore();
+          });
+        }
+        ctx.restore();
+
+        // 右奥：パステルイエローのペン立て
+        ctx.save();
+        ctx.translate(342, 134);
+        ctx.fillStyle = 'rgba(43,30,22,0.14)';
+        ctx.beginPath(); ctx.ellipse(0, 27, 20, 5, 0, 0, Math.PI * 2); ctx.fill();
+        [[-7, -0.18, '#ef4444'], [7, 0.16, '#3b82f6']].forEach(([px, rot, col]) => {
+          ctx.save(); ctx.translate(px, -4); ctx.rotate(rot);
+          ctx.fillStyle = col;
+          roundRectPath(ctx, -3, -24, 6, 30, 2); ctx.fill();
+          ctx.strokeStyle = INK; ctx.lineWidth = 1.7; ctx.stroke();
+          ctx.fillStyle = '#fde68a';
+          ctx.beginPath(); ctx.moveTo(-3, -24); ctx.lineTo(0, -32); ctx.lineTo(3, -24); ctx.closePath();
+          ctx.fill(); ctx.stroke();
+          ctx.restore();
+        });
+        const cupG = ctx.createLinearGradient(-16, 0, 16, 0);
+        cupG.addColorStop(0, '#fef08a'); cupG.addColorStop(1, '#facc15');
+        ctx.fillStyle = cupG;
+        roundRectPath(ctx, -16, -2, 32, 29, 6); ctx.fill();
+        ctx.strokeStyle = INK; ctx.lineWidth = 2.2; ctx.stroke();
+        ctx.fillStyle = 'rgba(255,255,255,0.6)';
+        roundRectPath(ctx, -11, 3, 4, 18, 2); ctx.fill();
+        ctx.restore();
+      }
+
+      function drawFingertip(x, y, angle) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(angle);
+        ctx.fillStyle = 'rgba(43, 30, 22, 0.18)';
+        roundRectPath(ctx, -36, -6, 44, 21, 10); ctx.fill();
+        const skinG = ctx.createLinearGradient(-38, -10, 6, 10);
+        skinG.addColorStop(0, '#f3be92');
+        skinG.addColorStop(0.6, '#fdd7b4');
+        skinG.addColorStop(1, '#ffeed9');
+        ctx.fillStyle = skinG;
+        roundRectPath(ctx, -38, -10.5, 44, 21, 10.5); ctx.fill();
+        ctx.strokeStyle = INK; ctx.lineWidth = 2.1; ctx.stroke();
+        ctx.fillStyle = '#fbcfe8';
+        roundRectPath(ctx, -6.5, -6, 10.5, 12, 4.8); ctx.fill();
+        ctx.strokeStyle = INK; ctx.lineWidth = 1.5; ctx.stroke();
+        ctx.fillStyle = 'rgba(255,255,255,0.85)';
+        roundRectPath(ctx, -4, -3.8, 3.2, 5.5, 1.4); ctx.fill();
+        ctx.restore();
+      }
+
+      function drawTapeRollAndPeel() {
+        const innerR = rollR * 0.47;
+
+        // 接地影
+        ctx.fillStyle = 'rgba(20, 83, 45, 0.22)';
+        ctx.beginPath(); ctx.ellipse(rollCx + 5, rollCy + 7, rollR, rollR * 0.96, 0, 0, Math.PI * 2); ctx.fill();
+
+        // 半透明セロテープ外層
+        const tapeG = ctx.createRadialGradient(rollCx - 20, rollCy - 20, innerR, rollCx, rollCy, rollR);
+        tapeG.addColorStop(0, 'rgba(255, 252, 232, 0.92)');
+        tapeG.addColorStop(0.55, 'rgba(232, 249, 255, 0.85)');
+        tapeG.addColorStop(0.88, 'rgba(203, 238, 248, 0.88)');
+        tapeG.addColorStop(1, 'rgba(186, 224, 238, 0.96)');
+        ctx.fillStyle = tapeG;
+        ctx.beginPath(); ctx.arc(rollCx, rollCy, rollR, 0, Math.PI * 2); ctx.fill();
+
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)';
+        ctx.lineWidth = 1.2;
+        for (let r = innerR + 7; r < rollR - 4; r += 7) {
+          ctx.beginPath(); ctx.arc(rollCx, rollCy, r, 0, Math.PI * 2); ctx.stroke();
+        }
+
+        // 光沢ハイライト弧
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
+        ctx.lineWidth = 6.5; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.arc(rollCx, rollCy, rollR - 13, -2.35, -1.35); ctx.stroke();
+
+        ctx.strokeStyle = INK; ctx.lineWidth = 2.8;
+        ctx.beginPath(); ctx.arc(rollCx, rollCy, rollR, 0, Math.PI * 2); ctx.stroke();
+
+        // 茶色紙芯（回転アニメ付き）
+        ctx.save();
+        ctx.translate(rollCx, rollCy);
+        ctx.rotate(rollSpin);
+        const coreG = ctx.createRadialGradient(-5, -5, 4, 0, 0, innerR);
+        coreG.addColorStop(0, '#e6c296'); coreG.addColorStop(0.7, '#cfa06e'); coreG.addColorStop(1, '#a97949');
+        ctx.fillStyle = coreG;
+        ctx.beginPath(); ctx.arc(0, 0, innerR, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = INK; ctx.lineWidth = 2.3; ctx.stroke();
+        ctx.fillStyle = '#a7f3d0';
+        ctx.beginPath(); ctx.arc(0, 0, innerR - 8.5, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = INK; ctx.lineWidth = 2; ctx.stroke();
+        ctx.fillStyle = '#6b4226'; ctx.font = '900 7px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('CLEAR', 0, -1.5);
+        ctx.fillText('TAPE', 0, 7.5);
+        ctx.restore();
+
+        if (stage === 'search') {
+          // 見えない端っこ（爪先が低速で近づいた時だけキラリ反射！）
+          const sx = rollCx + Math.cos(seamAngle) * rollR;
+          const sy = rollCy + Math.sin(seamAngle) * rollR;
+          if (seamGlint > 0.05) {
+            ctx.save();
+            ctx.globalAlpha = Math.min(1, seamGlint * 1.15);
+            ctx.translate(sx, sy);
+            ctx.rotate(seamAngle);
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 3.0;
+            ctx.beginPath(); ctx.moveTo(-7, 0); ctx.lineTo(6, 0); ctx.stroke();
+            const starS = 5 + seamGlint * 6;
+            ctx.fillStyle = '#fef08a';
+            ctx.beginPath();
+            for (let i = 0; i < 4; i++) {
+              const a = (i * Math.PI) / 2;
+              ctx.lineTo(Math.cos(a) * starS, Math.sin(a) * starS);
+              ctx.lineTo(Math.cos(a + Math.PI / 4) * starS * 0.28, Math.sin(a + Math.PI / 4) * starS * 0.28);
+            }
+            ctx.closePath(); ctx.fill();
+            ctx.restore();
+          }
+
+          // 爪先キャッチ進捗リング
+          if (hookProgress > 0.02) {
+            ctx.save();
+            ctx.strokeStyle = '#059669';
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.arc(sx, sy, 18, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * hookProgress);
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          // 4層爪先付き人差し指（ロール外周をなぞる！）
+          const fx = rollCx + Math.cos(fingerAngle) * (rollR + 5);
+          const fy = rollCy + Math.sin(fingerAngle) * (rollR + 5);
+          drawFingertip(fx, fy, fingerAngle + Math.PI);
+
+          // 速すぎ素通り警告
+          if (skimWarning > 0.15) {
+            ctx.save();
+            ctx.fillStyle = '#fee2e2';
+            roundRectPath(ctx, 134, 182, 132, 20, 10); ctx.fill();
+            ctx.strokeStyle = '#dc2626'; ctx.lineWidth = 1.6; ctx.stroke();
+            ctx.fillStyle = '#b91c1c'; ctx.font = '900 9.5px sans-serif'; ctx.textAlign = 'center';
+            ctx.fillText('速すぎ！段差を素通り中', 200, 195.5);
+            ctx.restore();
+          }
+        } else {
+          // === ステージ2：剥がれて伸びる半透明セロテープ帯 ===
+          const startX = rollCx + 6;
+          const startY = PEEL_LANE_Y;
+          const endX = RULER_START_X + peeledCm * PX_PER_CM;
+          const endY = state === 'drama_win' ? PEEL_LANE_Y : pullFingerY;
+
+          const tearRatio = failType === 'split' ? 1.0 : Math.min(0.85, splitTension / 115);
+          const halfHStart = 17;
+          const halfHEnd = Math.max(2.5, halfHStart * (1 - tearRatio * 0.84));
+
+          // 接地影
+          ctx.fillStyle = 'rgba(20, 83, 45, 0.14)';
+          ctx.beginPath();
+          ctx.moveTo(startX, startY - halfHStart + 5);
+          ctx.lineTo(endX, endY - halfHEnd + 5);
+          ctx.lineTo(endX, endY + halfHEnd + 5);
+          ctx.lineTo(startX, startY + halfHStart + 5);
+          ctx.closePath(); ctx.fill();
+
+          // 半透明テープ本体（4層光学光沢！）
+          const stripG = ctx.createLinearGradient(startX, startY - 18, endX, endY + 18);
+          stripG.addColorStop(0, 'rgba(255, 255, 255, 0.72)');
+          stripG.addColorStop(0.5, 'rgba(224, 247, 255, 0.62)');
+          stripG.addColorStop(1, 'rgba(255, 253, 235, 0.76)');
+          ctx.fillStyle = stripG;
+          ctx.beginPath();
+          ctx.moveTo(startX, startY - halfHStart);
+          ctx.lineTo(endX, endY - halfHEnd);
+          ctx.lineTo(endX, endY + halfHEnd);
+          ctx.lineTo(startX, startY + halfHStart);
+          ctx.closePath();
+          ctx.fill();
+
+          // 斜めフィルム反射ツヤ
+          ctx.save();
+          ctx.clip();
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.62)';
+          for (let rx = startX + 18; rx < endX; rx += 42) {
+            ctx.beginPath();
+            ctx.moveTo(rx, startY - 30); ctx.lineTo(rx + 14, startY - 30);
+            ctx.lineTo(rx - 4, startY + 30); ctx.lineTo(rx - 18, startY + 30);
+            ctx.closePath(); ctx.fill();
+          }
+          ctx.restore();
+
+          // アウトライン（勝利時は黄金キラリ縁取り、危険時は赤線！）
+          ctx.strokeStyle = state === 'drama_win' ? '#059669' : (splitTension > 45 || failType === 'split' ? '#dc2626' : '#0284c7');
+          ctx.lineWidth = state === 'drama_win' ? 2.4 : 2.0;
+          ctx.beginPath();
+          ctx.moveTo(startX, startY - halfHStart);
+          ctx.lineTo(endX, endY - halfHEnd);
+          ctx.lineTo(endX, endY + halfHEnd);
+          ctx.lineTo(startX, startY + halfHStart);
+          ctx.closePath();
+          ctx.stroke();
+
+          // 勝利時：無傷8.0cm透明テープ上を走るゴールデン光沢キラリ！
+          if (state === 'drama_win') {
+            const gx = startX + ((simTime * 210) % Math.max(40, endX - startX));
+            ctx.save();
+            ctx.translate(gx, startY);
+            ctx.fillStyle = '#fef08a';
+            ctx.strokeStyle = '#d97706';
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            for (let i = 0; i < 4; i++) {
+              const a = (i * Math.PI) / 2;
+              ctx.lineTo(Math.cos(a) * 11, Math.sin(a) * 11);
+              ctx.lineTo(Math.cos(a + Math.PI / 4) * 3.2, Math.sin(a + Math.PI / 4) * 3.2);
+            }
+            ctx.closePath(); ctx.fill(); ctx.stroke();
+            ctx.restore();
+          }
+
+          // 細裂け失敗時：先端にクルクル丸まる絶望の3ミリ極細リボンを追加描画！
+          if (failType === 'split') {
+            ctx.save();
+            ctx.strokeStyle = '#dc2626';
+            ctx.lineWidth = 2.6;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(endX, endY);
+            for (let k = 1; k <= 8; k++) {
+              ctx.lineTo(endX + k * 5, endY + Math.sin(simTime * 16 + k * 1.1) * (3 + k * 0.8));
+            }
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          // 裂けかけのギザギザ白ライン演出
+          if (splitTension > 25 && failType !== 'split') {
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.92)';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(startX + (endX - startX) * 0.45, startY + (endY - startY) * 0.45);
+            ctx.lineTo(endX, endY - halfHEnd + 2);
+            ctx.stroke();
+          }
+
+          // 剥がし先端をつまむ爪先指＋リアルタイム操作フィードバック小バッジ
+          if (state !== 'drama_win') {
+            drawFingertip(endX + 4, endY, Math.PI);
+            if (state === 'playing' && isDragging) {
+              const yOff = Math.abs(pullFingerY - PEEL_LANE_Y);
+              const badgeTxt = yOff > 20 ? '斜め注意!' : (pullSpeed > 225 ? '急ぎすぎ!' : '水平OK!');
+              const badgeOk = badgeTxt === '水平OK!';
+              ctx.save();
+              ctx.fillStyle = badgeOk ? 'rgba(209, 250, 229, 0.94)' : 'rgba(254, 226, 226, 0.94)';
+              roundRectPath(ctx, Math.min(326, endX - 24), endY - 34, 54, 16, 8); ctx.fill();
+              ctx.strokeStyle = badgeOk ? '#059669' : '#dc2626'; ctx.lineWidth = 1.3; ctx.stroke();
+              ctx.fillStyle = badgeOk ? '#065f46' : '#b91c1c'; ctx.font = '900 8.5px sans-serif'; ctx.textAlign = 'center';
+              ctx.fillText(badgeTxt, Math.min(326, endX - 24) + 27, endY - 23);
+              ctx.restore();
+            }
+          }
+        }
+      }
+
+      function drawConfettiLayer() {
+        // 細裂けで千切れた3mm極細リボン片（Matter.js）
+        for (const tr of tornRibbons) {
+          ctx.save();
+          ctx.translate(tr.body.position.x, tr.body.position.y);
+          ctx.rotate(tr.body.angle);
+          ctx.fillStyle = 'rgba(224, 247, 255, 0.85)';
+          ctx.fillRect(-tr.w * 0.5, -tr.h * 0.5, tr.w, tr.h);
+          ctx.strokeStyle = '#dc2626'; ctx.lineWidth = 1.1;
+          ctx.strokeRect(-tr.w * 0.5, -tr.h * 0.5, tr.w, tr.h);
+          ctx.restore();
+        }
+
+        // クラフト祝い紙吹雪（HUDより背面に描画して文字被りをゼロに！）
+        for (const cf of confettiBodies) {
+          ctx.save();
+          ctx.translate(cf.body.position.x, cf.body.position.y);
+          ctx.rotate(cf.body.angle);
+          ctx.fillStyle = cf.color;
+          ctx.fillRect(-cf.w * 0.5, -cf.h * 0.5, cf.w, cf.h);
+          ctx.strokeStyle = INK; ctx.lineWidth = 1;
+          ctx.strokeRect(-cf.w * 0.5, -cf.h * 0.5, cf.w, cf.h);
+          ctx.restore();
+        }
+      }
+
+      function drawFXAndBanner() {
+
+        // キラキラ星
+        for (const sp of sparkles) {
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, sp.life);
+          ctx.translate(sp.x, sp.y);
+          ctx.fillStyle = sp.color;
+          ctx.beginPath();
+          for (let i = 0; i < 4; i++) {
+            const a = (i * Math.PI) / 2;
+            ctx.lineTo(Math.cos(a) * sp.size * 1.5, Math.sin(a) * sp.size * 1.5);
+            ctx.lineTo(Math.cos(a + Math.PI / 4) * sp.size * 0.45, Math.sin(a + Math.PI / 4) * sp.size * 0.45);
+          }
+          ctx.closePath(); ctx.fill();
+          ctx.restore();
+        }
+
+        // ポップアップ文字
+        for (const p of popups) {
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, Math.min(1, p.life * 1.3));
+          ctx.font = '900 13px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3.5;
+          ctx.strokeText(p.text, p.x, p.y);
+          ctx.fillStyle = p.color;
+          ctx.fillText(p.text, p.x, p.y);
+          ctx.restore();
+        }
+
+        // キャラ吹き出し（紙吹雪より最前面！）
+        if (speechTimer > 0 && speechText) {
+          ctx.save();
+          ctx.font = '900 10.2px sans-serif';
+          const tw = Math.min(252, ctx.measureText(speechText).width + 20);
+          const bx = 205 - tw / 2;
+          const by = 66;
+          ctx.fillStyle = state === 'drama_fail' ? '#fee2e2' : (state === 'drama_win' ? '#fef3c7' : '#ffffff');
+          roundRectPath(ctx, bx, by, tw, 24, 12);
+          ctx.fill();
+          ctx.strokeStyle = INK; ctx.lineWidth = 2; ctx.stroke();
+          ctx.fillStyle = state === 'drama_fail' ? '#b91c1c' : INK;
+          ctx.textAlign = 'center';
+          ctx.fillText(speechText, 205, by + 16);
+          ctx.restore();
+        }
+
+        // クライマックス祝福／失敗バナー
+        if (state === 'drama_win' || state === 'drama_fail') {
+          const isWin = state === 'drama_win';
+          const bannerY = 278;
+          ctx.save();
+          ctx.fillStyle = isWin ? '#fef3c7' : '#fee2e2';
+          roundRectPath(ctx, 20, bannerY, 360, 54, 16);
+          ctx.fill();
+          ctx.strokeStyle = INK; ctx.lineWidth = 3; ctx.stroke();
+
+          ctx.fillStyle = isWin ? '#b45309' : '#dc2626';
+          ctx.font = '900 17.5px sans-serif';
+          ctx.textAlign = 'center';
+          const titleTxt = isWin
+            ? '祝・完璧8.0cm無傷剥がし!!'
+            : (failType === 'split' ? 'ピィーーッ!! 3ミリ細裂け!!' : '時間切れ!!');
+          ctx.fillText(titleTxt, 200, bannerY + 25);
+
+          ctx.fillStyle = INK;
+          ctx.font = '900 11px sans-serif';
+          const subTxt = isWin
+            ? `記録 ${elapsedTime.toFixed(1)}秒！全人類がスタンディングオベーション！`
+            : (failType === 'split' ? '細く千切れた絶望の3ミリリボン…やり直し地獄へ！' : '透明の段差に翻弄されてしまった…');
+          ctx.fillText(subTxt, 200, bannerY + 44);
+          ctx.restore();
+        }
+      }
+
+      function drawHudAndPad() {
+        // 上部HUD
+        ctx.fillStyle = '#ffffff';
+        roundRectPath(ctx, 14, 10, 372, 48, 13); ctx.fill();
+        ctx.strokeStyle = INK; ctx.lineWidth = 2.4; ctx.stroke();
+
+        ctx.fillStyle = stage === 'search' ? '#065f46' : '#0369a1';
+        ctx.font = '900 11.8px sans-serif'; ctx.textAlign = 'left';
+        const stepTitle = stage === 'search' ? 'ステップ1：見えない端っこ探し' : `ステップ2：慎重剥がし ${peeledCm.toFixed(1)} / 8.0cm`;
+        ctx.fillText(stepTitle, 25, 29);
+
+        ctx.fillStyle = timeLeft < 7 ? '#dc2626' : '#d97706';
+        ctx.textAlign = 'right';
+        ctx.fillText(`残り ${Math.max(0, timeLeft).toFixed(1)}s`, 374, 29);
+
+        // 進捗バー（ステップ1: キャッチ度 / ステップ2: 剥がしcm進捗）
+        let subCol = '#64748b';
+        let subTxt = '外周をゆっくりなぞってキラリ＆カリッを探そう！（速いと素通り）';
+        if (state === 'drama_win') {
+          subCol = '#b45309';
+          subTxt = '祝・1ミリも細裂けせず 8.0cm 完全剥離達成!!';
+        } else if (state === 'drama_fail') {
+          subCol = '#dc2626';
+          subTxt = failType === 'split' ? '斜め／急ぎすぎで 3ミリ細裂け大惨事!!' : 'タイムアップ！落ち着いて探そう…';
+        } else if (stage === 'peel') {
+          if (splitTension > 35) {
+            subCol = '#dc2626';
+            subTxt = `細裂け危険 ${Math.round(splitTension)}%!! 真っ直ぐゆっくり引いて！`;
+          } else {
+            subCol = '#059669';
+            subTxt = `黄色レーンに沿って真っ直ぐ右へ（細裂け張力 ${Math.round(splitTension)}%）`;
+          }
+        } else if (seamGlint > 0.35) {
+          subCol = '#059669';
+          subTxt = 'あっキラリ光った！そこに爪先をそっと留めてキャッチ！';
+        }
+        ctx.fillStyle = subCol; ctx.font = '900 10px sans-serif'; ctx.textAlign = 'left';
+        ctx.fillText(subTxt, 25, 48);
+
+        // 下部1本指パッド（ステージ1: 1周スキャンパッド / ステージ2: 水平ピールパッド）
+        ctx.fillStyle = '#fffdf8';
+        roundRectPath(ctx, PAD_RECT.x, PAD_RECT.y, PAD_RECT.w, PAD_RECT.h, 15); ctx.fill();
+        ctx.strokeStyle = INK; ctx.lineWidth = 2.4; ctx.stroke();
+
+        if (stage === 'search') {
+          ctx.fillStyle = '#065f46'; ctx.font = '900 10.5px sans-serif'; ctx.textAlign = 'center';
+          ctx.fillText('ロールを直接ぐるぐる or 下のバーをゆっくりスライド！', 200, PAD_RECT.y + 20);
+
+          // 爪先手応えセンサーバー
+          ctx.fillStyle = '#f1f5f9';
+          roundRectPath(ctx, 34, PAD_RECT.y + 32, 332, 24, 12); ctx.fill();
+          ctx.strokeStyle = INK; ctx.lineWidth = 1.8; ctx.stroke();
+
+          // センサー強度（近づくほど緑〜金に光る）
+          if (seamGlint > 0.05) {
+            ctx.fillStyle = hookProgress > 0.1 ? '#10b981' : '#fde047';
+            roundRectPath(ctx, 36, PAD_RECT.y + 34, Math.max(12, 328 * seamGlint), 20, 10); ctx.fill();
+          }
+          ctx.fillStyle = INK; ctx.font = '900 10px sans-serif';
+          ctx.fillText(
+            hookProgress > 0.1 ? `爪先キャッチ中… ${Math.round(hookProgress * 100)}%` : (seamGlint > 0.25 ? '手応えアリ！ゆっくり止めて！' : '爪先手応えセンサー（まだツルツル…）'),
+            200, PAD_RECT.y + 48
+          );
+
+          // 現在の角度スライダーノブ
+          const u = (normalizeAngle(fingerAngle) + Math.PI) / (Math.PI * 2);
+          const knobX = PAD_RECT.x + 18 + u * (PAD_RECT.w - 36);
+          ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.moveTo(36, PAD_RECT.y + 78); ctx.lineTo(364, PAD_RECT.y + 78); ctx.stroke();
+          ctx.fillStyle = '#fbcfe8';
+          ctx.beginPath(); ctx.arc(knobX, PAD_RECT.y + 78, 11, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = INK; ctx.lineWidth = 2; ctx.stroke();
+          ctx.fillStyle = INK; ctx.font = '900 8.5px sans-serif';
+          ctx.fillText('爪', knobX, PAD_RECT.y + 81);
+        } else {
+          // ステージ2：水平ピール＆細裂けゲージ
+          ctx.fillStyle = '#0369a1'; ctx.font = '900 10.5px sans-serif'; ctx.textAlign = 'center';
+          ctx.fillText('緑の水平帯に沿って右へゆっくりドラッグ（8.0cmまで）', 200, PAD_RECT.y + 19);
+
+          // 水平安全帯（上下に外れると赤警告）
+          ctx.fillStyle = 'rgba(254, 202, 202, 0.45)';
+          roundRectPath(ctx, 28, PAD_RECT.y + 26, 344, 52, 10); ctx.fill();
+          ctx.fillStyle = 'rgba(134, 239, 172, 0.55)';
+          ctx.fillRect(28, PAD_RECT.y + 40, 344, 24);
+          ctx.strokeStyle = INK; ctx.lineWidth = 1.6;
+          roundRectPath(ctx, 28, PAD_RECT.y + 26, 344, 52, 10); ctx.stroke();
+
+          // 剥がし指ノブ
+          const pu = Math.max(0, Math.min(1, peeledCm / TARGET_CM));
+          const kx = 36 + pu * 328;
+          const ky = PAD_RECT.y + 52 + Math.max(-20, Math.min(20, (pullFingerY - PEEL_LANE_Y) * 0.4));
+          ctx.fillStyle = splitTension > 45 ? '#ef4444' : '#10b981';
+          ctx.beginPath(); ctx.arc(kx, ky, 11, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = INK; ctx.lineWidth = 2; ctx.stroke();
+          ctx.fillStyle = '#ffffff'; ctx.font = '900 8.5px sans-serif';
+          ctx.fillText('引', kx, ky + 3);
+
+          // 細裂け張力バー（最下部）
+          ctx.fillStyle = state === 'drama_win' ? '#d1fae5' : '#f1f5f9';
+          roundRectPath(ctx, 28, PAD_RECT.y + 84, 344, 12, 6); ctx.fill();
+          ctx.strokeStyle = INK; ctx.lineWidth = 1.4; ctx.stroke();
+          const tenW = Math.min(340, 340 * (splitTension / 100));
+          if (tenW > 2) {
+            ctx.fillStyle = splitTension > 55 ? '#dc2626' : '#f59e0b';
+            roundRectPath(ctx, 30, PAD_RECT.y + 86, tenW, 8, 4); ctx.fill();
+          }
+          ctx.fillStyle = state === 'drama_win' ? '#065f46' : INK;
+          ctx.font = '900 8px sans-serif';
+          ctx.fillText(state === 'drama_win' ? '無傷ピール達成！細裂け 0%！' : `細裂け危険度：${Math.round(splitTension)}%`, 200, PAD_RECT.y + 93);
+        }
+      }
+
+      // ---------- 更新ループ ----------
+      let lastTime = performance.now();
+
+      function update(rawDt) {
+        if (hitstopTimer > 0) {
+          hitstopTimer -= rawDt;
+          return;
+        }
+        const timeScale = (state === 'drama_win' || state === 'drama_fail') ? 0.28 : 1.0;
+        const dt = rawDt * timeScale;
+        simTime += dt;
+        shakeMag = Math.max(0, shakeMag - rawDt * 22);
+        if (speechTimer > 0) speechTimer -= rawDt;
+        seCooldown = Math.max(0, seCooldown - rawDt);
+        skimWarning = Math.max(0, skimWarning - rawDt * 2.2);
+
+        if (engine) Engine.update(engine, dt * 1000);
+
+        for (let i = popups.length - 1; i >= 0; i--) {
+          popups[i].y += popups[i].vy * rawDt;
+          popups[i].life -= rawDt * 1.1;
+          if (popups[i].life <= 0) popups.splice(i, 1);
+        }
+        for (let i = sparkles.length - 1; i >= 0; i--) {
+          sparkles[i].x += sparkles[i].vx * dt;
+          sparkles[i].y += sparkles[i].vy * dt;
+          sparkles[i].life -= rawDt * 1.1;
+          if (sparkles[i].life <= 0) sparkles.splice(i, 1);
+        }
+
+        // ロール位置の滑らかトランジション（ステージ1中央 → ステージ2左端）
+        const targetRollCx = stage === 'search' ? 200 : 90;
+        const targetRollR = stage === 'search' ? 72 : 54;
+        rollCx += (targetRollCx - rollCx) * Math.min(1, rawDt * 8);
+        rollR += (targetRollR - rollR) * Math.min(1, rawDt * 8);
+
+        if (state === 'playing') {
+          elapsedTime += rawDt;
+          timeLeft -= rawDt;
+          if (timeLeft <= 0) {
+            timeLeft = 0;
+            failType = stage === 'search' ? 'timeout_search' : 'timeout_peel';
+            state = 'drama_fail';
+            dramaTimer = 0;
+            playThinSplitFailSE();
+            speechText = stage === 'search' ? '端っこが見つからなかった…' : '時間切れだぁ…';
+            speechTimer = 4.0;
+            return;
+          }
+
+          if (stage === 'search') {
+            const dAng = normalizeAngle(fingerAngle - prevFingerAngle);
+            angVel = Math.abs(dAng) / Math.max(0.008, rawDt);
+            prevFingerAngle = fingerAngle;
+
+            const diff = shortestAngleDiff(fingerAngle, seamAngle);
+            if (isDragging && angVel > 4.2) {
+              skimWarning = 1.0;
+              seamGlint = Math.max(0, seamGlint - rawDt * 3);
+              hookProgress = Math.max(0, hookProgress - rawDt * 1.5);
+              if (seCooldown <= 0) {
+                playSkimSqueakSE();
+                seCooldown = 0.25;
+              }
+            } else if (diff < 0.72) {
+              const targetGlint = 1 - diff / 0.72;
+              seamGlint += (targetGlint - seamGlint) * Math.min(1, rawDt * 12);
+              if (isDragging && diff < 0.28) {
+                if (hookProgress === 0 && seCooldown <= 0) {
+                  playNailCatchSE();
+                  addPopup(rollCx + Math.cos(seamAngle) * rollR, rollCy + Math.sin(seamAngle) * rollR - 14, 'カリッ！発見！', '#059669');
+                  seCooldown = 0.32;
+                }
+                hookProgress = Math.min(1, hookProgress + rawDt / 0.36);
+                if (hookProgress >= 1) {
+                  enterStage2Peel();
+                  return;
+                }
+              } else {
+                hookProgress = Math.max(0, hookProgress - rawDt * 0.8);
+              }
+            } else {
+              seamGlint = Math.max(0, seamGlint - rawDt * 4);
+              hookProgress = Math.max(0, hookProgress - rawDt * 1.2);
+            }
+          } else {
+            // === ステージ2：ペリペリ剥がし物理 ===
+            const dx = pullFingerX - lastPullX;
+            const dy = pullFingerY - lastPullY;
+            const stepDist = Math.hypot(dx, dy);
+            const instSpeed = stepDist / Math.max(0.016, rawDt);
+            pullSpeed = pullSpeed * 0.72 + instSpeed * 0.28;
+            lastPullX = pullFingerX;
+            lastPullY = pullFingerY;
+
+            const yOffset = Math.abs(pullFingerY - PEEL_LANE_Y);
+            const activePull = isDragging && dx > 0.2;
+
+            if (activePull) {
+              const angleErr = Math.abs(Math.atan2(dy, Math.max(0.5, dx)));
+              pullAngleErr = angleErr;
+
+              const prevCm = peeledCm;
+              const targetCm = Math.max(peeledCm, (pullFingerX - RULER_START_X) / PX_PER_CM);
+              peeledCm = Math.min(TARGET_CM, targetCm);
+              rollSpin += (peeledCm - prevCm) * 0.45;
+
+              if (seCooldown <= 0 && (peeledCm - prevCm) > 0.05) {
+                playPeelHumSE();
+                seCooldown = 0.14;
+              }
+
+              // 斜め引っ張り OR 垂直ズレ OR 急ぎすぎ速度で細裂け張力上昇！
+              let gain = 0;
+              if (angleErr > 0.42) gain += (angleErr - 0.38) * 115;
+              if (yOffset > 20) gain += (yOffset - 18) * 2.9;
+              if (pullSpeed > 235) gain += (pullSpeed - 230) * 0.55;
+
+              if (gain > 0) {
+                splitTension = Math.min(100, splitTension + gain * rawDt);
+                maxSplitTension = Math.max(maxSplitTension, splitTension);
+              } else {
+                splitTension = Math.max(0, splitTension - 36 * rawDt);
+              }
+
+              if (splitTension >= 100) {
+                triggerThinSplitFail();
+                return;
+              }
+              if (peeledCm >= TARGET_CM - 0.02) {
+                triggerCleanPeelWin();
+                return;
+              }
+            } else {
+              // 止まって立て直すと少しずつ落ち着くが、斜め維持中は張力が残る
+              if (yOffset > 26 && isDragging) {
+                splitTension = Math.min(100, splitTension + (yOffset - 24) * 2.2 * rawDt);
+                maxSplitTension = Math.max(maxSplitTension, splitTension);
+                if (splitTension >= 100) {
+                  triggerThinSplitFail();
+                  return;
+                }
+              } else {
+                splitTension = Math.max(0, splitTension - 28 * rawDt);
+              }
+            }
+          }
+
+          updateBGM(rawDt);
+        } else if (state === 'drama_win' || state === 'drama_fail') {
+          dramaTimer += rawDt;
+          const targetZoom = state === 'drama_fail' ? 1.08 : 1.05;
+          camZoom += (targetZoom - camZoom) * Math.min(1, rawDt * 4.5);
+          if (dramaTimer >= 1.9) {
+            finishGame();
+          }
+        }
+      }
+
+      function render() {
+        ctx.save();
+        ctx.scale(SCALE, SCALE);
+
+        const sx = (Math.random() - 0.5) * shakeMag;
+        const sy = (Math.random() - 0.5) * shakeMag;
+        ctx.save();
+        ctx.translate(camFocusX + sx, camFocusY + sy);
+        ctx.scale(camZoom, camZoom);
+        ctx.translate(-camFocusX, -camFocusY);
+
+        drawCraftDesk();
+        drawCraftCharAndProps();
+        drawTapeRollAndPeel();
+        ctx.restore();
+
+        drawConfettiLayer();
+        drawHudAndPad();
+        drawFXAndBanner();
+        ctx.restore();
+      }
+
+      function loop(now) {
+        const rawDt = Math.min(0.05, (now - lastTime) / 1000);
+        lastTime = now;
+        update(rawDt);
+        render();
+        requestAnimationFrame(loop);
+      }
+
+      window.onGameStart = function () {
+        ensureAudio();
+        roundIndex += 1;
+        resetGame('playing');
+      };
+
+      resetGame('title');
+      requestAnimationFrame(loop);
+    })();
+  </script>
+</body>
+</html>
